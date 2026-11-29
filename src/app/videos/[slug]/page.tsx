@@ -15,6 +15,8 @@ import {
   getEpisode,
   getSeries,
   getNeighbours,
+  getEditions,
+  episodeLanguageLabel,
   getDistributionUrl,
   episodeCanonicalUrl,
   formatDuration,
@@ -153,6 +155,7 @@ export default async function EpisodePage({
   if (!episode) notFound();
   const series = getSeries(episode);
   const { earlier, later } = getNeighbours(episode);
+  const editions = getEditions(episode);
   const canonical = episodeCanonicalUrl(episode);
   /* the one action this episode leaves — its card in the /today deck */
   const card =
@@ -206,7 +209,8 @@ export default async function EpisodePage({
                 >
                   {series.name}
                 </Link>{" "}
-                · {series.form} · {series.languageLabel} · Ep. {episode.sequence}
+                · {series.form} · {episodeLanguageLabel(episode)} · Ep.{" "}
+                {episode.sequence}
               </span>
             </Kicker>
             <h1 className="mt-6 font-serif text-[32px] font-normal leading-[1.18] tracking-[-0.01em] min-[900px]:text-[44px] min-[900px]:leading-[1.15]">
@@ -230,6 +234,23 @@ export default async function EpisodePage({
                 : ""}
               {episode.topic ? ` · ${episode.topic}` : ""}
             </div>
+            {/* the same film in another language */}
+            {editions.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+                {editions.map((ed) => (
+                  <Link
+                    key={ed.slug}
+                    href={`/videos/${ed.slug}`}
+                    lang={ed.language}
+                    className="text-accent transition-colors duration-[250ms] hover:text-accent-deep"
+                  >
+                    {ed.language.startsWith("zh")
+                      ? `中文版 · ${ed.title} →`
+                      : `Watch the English edition · ${ed.title} →`}
+                  </Link>
+                ))}
+              </div>
+            )}
           </header>
 
           {episode.status === "draft" && (
@@ -321,7 +342,7 @@ export default async function EpisodePage({
             <section className="mt-14 border-t border-line pt-8">
               <h2 className="meta" lang="en">
                 Transcript
-                {series.language.startsWith("zh") ? " · 文字稿" : ""}
+                {episode.language.startsWith("zh") ? " · 文字稿" : ""}
               </h2>
               <div className="prose-read mt-6">
                 {episode.transcript.map((para, i) => (

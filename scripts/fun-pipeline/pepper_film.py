@@ -12,6 +12,8 @@ Cuts sit on the bar grid of the music (Movement Proposition, Kevin MacLeod, CC B
   pepper_film.py video                   work/video.mp4
   pepper_film.py audio                   work/audio.wav   (music + drawn UI sounds; no synth pads)
   pepper_film.py mux <out.mp4>           final file, -14 LUFS
+PEPPER_LANG=en in front of still / video / mux gives the English edition (work/video_en.mp4): the same cuts and
+the same soundtrack, every word on screen in English. PEPPER_POSTER=1 with `still 45.0` gives the site poster.
 Run with /usr/bin/python3 (cv2, PIL, numpy, scipy)."""
 import os, sys, json, math, subprocess, functools
 import numpy as np, cv2
@@ -22,6 +24,11 @@ WORK = os.path.join(ROOT, "work")
 MUSIC = os.path.join(ROOT, "music", "Movement_Proposition.mp3")
 MUSIC_T0 = 99.09                       # film second 0 = this second of the track (a bar line)
 W, H, FPS = 1080, 1920, 30
+EN = os.environ.get("PEPPER_LANG", "zh") == "en"   # the English edition: same cuts, same sound, the words on screen in English
+
+
+def Z(zh, en):
+    return en if EN else zh
 
 # ---------- timeline (seconds of film) ----------
 BAR = 1.904; BEAT = BAR / 4
@@ -254,6 +261,18 @@ def typed(s, t, t0, cps=12.0):
     return s[:int(clamp((t - t0) * cps, 0, len(s)))]
 
 
+def fit(s, size, maxw, latin="num", stroke=0):
+    """The largest size <= `size` at which s is no wider than maxw px (English lines run longer than the Chinese they replace)."""
+    while size > 14 and sprite(s, size, WHITE, latin, stroke).shape[1] - 2 * (stroke + 6) > maxw:
+        size -= 2
+    return size
+
+
+def en_only(s):
+    """'PHASE 2 · 测量 MEASURE' -> 'PHASE 2 · MEASURE'."""
+    return " ".join("".join(ch for ch in s if ord(ch) < 0x2E80).split())
+
+
 # ---------- HUD drawing (premultiplied BGRA layer) ----------
 def col(rgb, a=1.0):
     return (rgb[2] * a, rgb[1] * a, rgb[0] * a, 255 * a)
@@ -311,6 +330,8 @@ def bigline(L, zh, en, y, a=1.0, size=76, rgb=WHITE, en_rgb=CYAN, pad=34):
     """A plate with one Chinese line and its small English shadow."""
     if a <= 0.003 or not zh:
         return
+    if EN:
+        size = fit(zh, size + 8, 930)
     sp = sprite(zh, size, rgb, "num", 0)
     w = sp.shape[1]
     se = sprite(en, 25, en_rgb) if en else None
@@ -360,12 +381,12 @@ def chrome(L, t, a=1.0, phase=""):
     if int(t * 2) % 2 == 0:
         cv2.circle(L, (74, 181), 9, col(RED, a), -1, cv2.LINE_AA)
     text(L, "REC  CAM-01  4K", 94, 181, 24, WHITE, 0.92 * a, "lm")
-    text(L, "OP PEPPERFALL · 落椒行动", 64, 220, 24, CYAN, 0.9 * a * seg(t, 0.25, 0.6), "lm", zh_scale=0.95)
+    text(L, Z("OP PEPPERFALL · 落椒行动", "OP PEPPERFALL · EYES ONLY"), 64, 220, 24, CYAN, 0.9 * a * seg(t, 0.25, 0.6), "lm", zh_scale=0.95)
     mm, ss = int(t // 60), t % 60
     text(L, "T+%02d:%05.2f" % (mm, ss), W - 64, 181, 24, WHITE, 0.92 * a, "rm")
     text(L, "MELBOURNE 37.81°S 144.96°E", W - 64, 220, 22, CYAN, 0.9 * a * seg(t, 0.25, 0.6), "rm")
     if phase:
-        text(L, phase, 540, H - 292, 24, CYAN, 0.85 * a, "cm", zh_scale=0.95)
+        text(L, en_only(phase) if EN else phase, 540, H - 292, 24, CYAN, 0.85 * a, "cm", zh_scale=0.95)
     for i in range(0, 13):                                   # a ruler on the left edge that creeps with time
         y = 420 + i * 90 + (t * 14) % 90
         line(L, (m, y), (m + (22 if i % 3 == 0 else 12), y), CYAN, 0.5 * a * k, 2)
@@ -472,18 +493,20 @@ def sc_open(t):
     chrome(L, t, phase="PHASE 1 · 侦察 RECON")
     # mission line
     a1 = seg(t, 0.25, 0.4) * (1 - seg(t, 3.9, 4.2))
-    zh = typed("任务：往菜里撒点胡椒", t, 0.35, 10)
+    ms = Z("任务：往菜里撒点胡椒", "MISSION: PUT PEPPER ON THE FOOD")
+    msz = fit(ms, 84, 880) if EN else 76
+    zh = typed(ms, t, 0.35, len(ms) / 1.0)                       # typed over one second in either language
     if a1 > 0:
-        full = sprite("任务：往菜里撒点胡椒", 76, WHITE, "num")
+        full = sprite(ms, msz, WHITE, "num")
         w = full.shape[1]
         my = 384
         panel(L, 540 - w / 2 - 34, my - 66, 540 + w / 2 + 34, my + 104, a1)
-        text(L, zh, 540 - w / 2, my, 76, WHITE, a1, "lm", "num")
-        if len(zh) < 10 and int(t * 6) % 2 == 0:
-            cw = sprite(zh, 76, WHITE, "num").shape[1] - 12 if zh else 0
+        text(L, zh, 540 - w / 2, my, msz, WHITE, a1, "lm", "num")
+        if len(zh) < len(ms) and int(t * 6) % 2 == 0:
+            cw = sprite(zh, msz, WHITE, "num").shape[1] - 12 if zh else 0
             box(L, 540 - w / 2 + cw + 6, my - 36, 540 - w / 2 + cw + 30, my + 36, CYAN, a1)
-        text(L, typed("MISSION: PUT SOME PEPPER ON THE FOOD", t, 1.0, 40), 540, my + 74, 25, CYAN, a1, "cm")
-    text(L, "绝密 TOP SECRET", 64, 262, 26, RED, 0.95 * seg(t, 0.1, 0.3) * (1 - seg(t, 4.2, 4.5)), "lm", zh_scale=0.95)
+        text(L, typed(Z("MISSION: PUT SOME PEPPER ON THE FOOD", "EXPECTED DIFFICULTY: NONE"), t, 1.0, 40), 540, my + 74, 25, CYAN, a1, "cm")
+    text(L, Z("绝密 TOP SECRET", "TOP SECRET"), 64, 262, 26, RED, 0.95 * seg(t, 0.1, 0.3) * (1 - seg(t, 4.2, 4.5)), "lm", zh_scale=0.95)
     # searching reticle, then the lock
     x0, y0, x1, y1 = SHAKER_BOX
     if t < T_SW1:
@@ -504,23 +527,23 @@ def sc_open(t):
             line(L, (cxm - 26, cym), (cxm + 26, cym), GREEN, 0.8 * gone, 2); line(L, (cxm, cym - 26), (cxm, cym + 26), GREEN, 0.8 * gone, 2)
             pa = seg(t, T_SW1 + 0.3, T_SW1 + 0.5) * gone
             panel(L, 758, 800, 1040, 1108, pa, GREEN)
-            text(L, "目标锁定", 776, 846, 58, GREEN, pa, "lm", "num")
-            text(L, "TARGET LOCKED", 778, 902, 24, WHITE, pa, "lm")
+            text(L, Z("目标锁定", "TARGET LOCKED"), 776, 846, fit("TARGET LOCKED", 58, 250) if EN else 58, GREEN, pa, "lm", "num")
+            text(L, Z("TARGET LOCKED", "PEPPER SHAKER"), 778, 902, 24, WHITE, pa, "lm")
             line(L, (776, 928), (1022, 928), GREEN, 0.6 * pa, 1)
-            text(L, "类型  胡椒瓶", 778, 962, 26, WHITE, pa, "lm", zh_scale=1.0)
-            text(L, "数量  1", 778, 1002, 26, WHITE, pa, "lm")
-            text(L, "盖印  STAINLESS", 778, 1042, 26, WHITE, pa, "lm")
-            text(L, "威胁  未知", 778, 1082, 26, AMBER, pa, "lm")
+            text(L, Z("类型  胡椒瓶", "FILL  PEPPER"), 778, 962, 26, WHITE, pa, "lm", zh_scale=1.0)
+            text(L, Z("数量  1", "QTY   1"), 778, 1002, 26, WHITE, pa, "lm")
+            text(L, Z("盖印  STAINLESS", "MARK  STAINLESS"), 778, 1042, 26, WHITE, pa, "lm")
+            text(L, Z("威胁  未知", "RISK  UNKNOWN"), 778, 1082, 26, AMBER, pa, "lm")
             line(L, (x1, 900), (758, 900), GREEN, 0.7 * pa, 2)
     # the hand
     ah = seg(t, T_LIVE1 + 0.25, T_LIVE1 + 0.4) * (1 - seg(t, T_LIVE1 + 1.5, T_LIVE1 + 1.8))
     if ah > 0:
         panel(L, 60, 1400, 452, 1508, ah, AMBER)
-        text(L, "特工出手", 80, 1440, 52, AMBER, ah, "lm", "num")
-        text(L, "AGENT HAND DETECTED", 80, 1484, 22, WHITE, ah, "lm")
+        text(L, Z("特工出手", "AGENT MOVES IN"), 80, 1440, Z(52, 60), AMBER, ah, "lm", "num")
+        text(L, Z("AGENT HAND DETECTED", "HAND DETECTED"), 80, 1484, 22, WHITE, ah, "lm")
     af = seg(t, T_LIVE1 + 1.85, T_LIVE1 + 2.0)
     if af > 0:
-        text(L, "对焦中… ACQUIRING", 540, 384, 34, CYAN, af * (0.5 + 0.5 * (int(t * 8) % 2)), "cm", zh_scale=1.0)
+        text(L, Z("对焦中… ACQUIRING", "ACQUIRING…"), 540, 384, 34, CYAN, af * (0.5 + 0.5 * (int(t * 8) % 2)), "cm", zh_scale=1.0)
     return finish(base, L, glitch=glitch_at(t, 0.0, 0.12))
 
 
@@ -542,11 +565,11 @@ def sc_grain(t):
     chrome(L, t, phase="PHASE 2 · 测量 MEASURE")
     # captured / enhance tags
     ac = seg(t, T_GRAIN, T_GRAIN + 0.05) * (1 - seg(t, T_GRAIN + 0.9, T_GRAIN + 1.1))
-    text(L, "定格 IMAGE CAPTURED", 540, 300, 34, WHITE, ac, "cm", zh_scale=1.0)
+    text(L, Z("定格 IMAGE CAPTURED", "IMAGE CAPTURED"), 540, 300, 34, WHITE, ac, "cm", zh_scale=1.0)
     ae = seg(t, T_GRAIN + 0.5, T_GRAIN + 0.65) * (1 - seg(t, T_SW3 - 0.2, T_SW3))
     if ae > 0:
         panel(L, 250, 262, 830, 346, ae)
-        text(L, "图像增强 ENHANCE ×%.1f" % z1, 540, 304, 38, CYAN, ae, "cm", zh_scale=1.0)
+        text(L, Z("图像增强 ENHANCE ×%.1f", "ENHANCE ×%.1f") % z1, 540, 304, 38, CYAN, ae, "cm", zh_scale=1.0)
     # scan line and the grain outlines it leaves behind
     ts0, ts1 = T_GRAIN + 1.35, T_GRAIN + 3.35
     ys = lerp(1640 + 250, 1640 + 1900, seg(t, ts0, ts1))            # source y of the scan line
@@ -569,14 +592,14 @@ def sc_grain(t):
     an = seg(t, ts0, ts0 + 0.15) * (1 - seg(t, T_SW3 - 0.2, T_SW3))
     if an > 0:
         panel(L, 60, 1420, 470, 1560, an)
-        text(L, "已识别颗粒", 80, 1462, 34, WHITE, an, "lm", "num")
+        text(L, Z("已识别颗粒", "GRAINS FOUND"), 80, 1462, Z(34, 42), WHITE, an, "lm", "num")
         text(L, "%02d" % n, 300, 1488, 96, CYAN, an, "lm", "num")
-        text(L, "GRAINS OUTLINED", 80, 1524, 20, CYAN, an, "lm")
+        text(L, Z("GRAINS OUTLINED", "OUTLINED BY SCAN"), 80, 1524, 20, CYAN, an, "lm")
     # the sample list
     al = seg(t, ts1 - 0.4, ts1 - 0.1) * (1 - seg(t, T_SW3 - 0.2, T_SW3))
     if al > 0:
         panel(L, 760, 420, 1040, 1000, al)
-        text(L, "最窄处 mm", 780, 452, 24, CYAN, al, "lm", zh_scale=1.0)
+        text(L, Z("最窄处 mm", "NARROWEST, mm"), 780, 452, 24, CYAN, al, "lm", zh_scale=1.0)
         k0 = int((t - ts1 + 0.4) * 14)
         for r in range(13):
             q = GRAINS[(k0 + r) % len(GRAINS)]
@@ -584,7 +607,7 @@ def sc_grain(t):
     # one grain, one dimension — measured inside the glass
     if mag is not None:
         kk = eo(seg(t, T_SW3 + 0.1, T_SW3 + 0.5))
-        glass_rim(L, GC, GR_ * kk, 1.0, "图像增强 ENHANCE ×%.1f" % (GSI / view[2]), S(view, g["cx"], g["cy"]))
+        glass_rim(L, GC, GR_ * kk, 1.0, Z("图像增强 ENHANCE ×%.1f", "ENHANCE ×%.1f") % (GSI / view[2]), S(view, g["cx"], g["cy"]))
         pts = np.array([mag(x, y) for x, y in g["contour"]], np.float32).round().astype(np.int32)
         cv2.polylines(L, [pts], True, col(AMBER, 0.9 * seg(t, T_SW3 + 0.4, T_SW3 + 0.55)), 3, cv2.LINE_AA)
         (bx, by), (bw, bh), ang = cv2.minAreaRect(np.array(g["contour"], np.float32))
@@ -611,7 +634,8 @@ def sc_grain(t):
         ar = seg(t, T_SW3 + 0.55, T_SW3 + 0.75)
         land = T_SW3 + 1.2
         val = lerp(0.0, GRAIN_MM, eo(seg(t, T_SW3 + 0.65, land)))
-        readout(L, "胡椒颗粒 最窄", "%.1f" % val, "毫米", 372, ar, AMBER, "GRAIN MIN WIDTH · MEDIAN OF %d · 抽样 %d 粒" % (len(GRAINS), len(GRAINS)),
+        readout(L, Z("胡椒颗粒 最窄", "PEPPER GRAIN"), "%.1f" % val, Z("毫米", "mm"), 372, ar, AMBER,
+                Z("GRAIN MIN WIDTH · MEDIAN OF %d · 抽样 %d 粒" % (len(GRAINS), len(GRAINS)), "NARROWEST SIDE · MEDIAN OF %d GRAINS" % len(GRAINS)),
                 bump=1 + 0.12 * pulse(t, land, 0.25))
     return finish(base, L, flash=flash_at(t, T_GRAIN))
 
@@ -623,7 +647,7 @@ def sc_lid(t):
         base, view = live(96 + (t - T_LID_LIVE) * 30)
         base = grade(base)
         chrome(L, t, phase="PHASE 2 · 测量 MEASURE")
-        bigline(L, "下一步：检查出口", "NEXT: INSPECT THE EXITS", 330, seg(t, T_LID_LIVE, T_LID_LIVE + 0.1), 64)
+        bigline(L, Z("下一步：检查出口", "NEXT: INSPECT THE EXITS"), Z("NEXT: INSPECT THE EXITS", ""), 330, seg(t, T_LID_LIVE, T_LID_LIVE + 0.1), 64)
         return finish(base, L, glitch=glitch_at(t, T_LID_LIVE, 0.14))
     lc = LID["lid"]; h = REP_HOLE
     p1 = eio(seg(t, T_LID + 0.1, T_LID + 0.85))
@@ -638,7 +662,7 @@ def sc_lid(t):
     chrome(L, t, phase="PHASE 2 · 测量 MEASURE")
     sc = view[2]
     pre = 1 - seg(t, T_HOLE - 0.15, T_HOLE)
-    bigline(L, "下一步：检查出口", "NEXT: INSPECT THE EXITS", 330, 1 - seg(t, T_LID + 0.6, T_LID + 0.75), 64)
+    bigline(L, Z("下一步：检查出口", "NEXT: INSPECT THE EXITS"), Z("NEXT: INSPECT THE EXITS", ""), 330, 1 - seg(t, T_LID + 0.6, T_LID + 0.75), 64)
     # the lid outline = the scale reference
     pe = eo(seg(t, T_LID + 0.3, T_LID + 1.0))
     if pe > 0:
@@ -646,7 +670,7 @@ def sc_lid(t):
         cv2.ellipse(L, P(c), (int(lc["a"] / 2 * sc), int(lc["b"] / 2 * sc)), lc["angle"], 0, 360 * pe, col(CYAN, 0.85 * lerp(1.0, 0.5, p2)), 3, cv2.LINE_AA)
         ar = seg(t, T_LID + 0.8, T_LID + 1.0) * pre
         panel(L, 220, 262, 860, 346, ar)
-        text(L, "比例尺：瓶盖直径 38 毫米", 540, 304, 36, CYAN, ar, "cm", "num", zh_scale=1.0)
+        text(L, Z("比例尺：瓶盖直径 38 毫米", "SCALE: LID DIAMETER = 38 mm"), 540, 304, Z(36, 46), CYAN, ar, "cm", "num", zh_scale=1.0)
     # exits, one by one
     t0 = T_LID + 0.95; dt = 0.2
     n = 0
@@ -665,12 +689,12 @@ def sc_lid(t):
     ac = seg(t, t0 - 0.1, t0) * pre
     if ac > 0:
         panel(L, 60, 1420, 470, 1560, ac)
-        text(L, "出口数量", 80, 1462, 34, WHITE, ac, "lm", "num")
+        text(L, Z("出口数量", "EXITS FOUND"), 80, 1462, Z(34, 42), WHITE, ac, "lm", "num")
         text(L, "%02d" % n, 300, 1488, 96, CYAN, ac, "lm", "num")
-        text(L, "EXITS FOUND", 80, 1524, 20, CYAN, ac, "lm")
+        text(L, Z("EXITS FOUND", "HOLES IN THE LID"), 80, 1524, 20, CYAN, ac, "lm")
     # one hole, one diameter — measured inside the glass
     if mag is not None:
-        glass_rim(L, HC, HR * p2, 1.0, "图像增强 ENHANCE ×%.1f" % (HSI / sc), S(view, h["x"], h["y"]))
+        glass_rim(L, HC, HR * p2, 1.0, Z("图像增强 ENHANCE ×%.1f", "ENHANCE ×%.1f") % (HSI / sc), S(view, h["x"], h["y"]))
         c = mag(h["x"], h["y"])
         r = h["d_px"] / 2 * HSI * p2
         ae = seg(t, T_HOLE + 0.3, T_HOLE + 0.5)
@@ -685,7 +709,8 @@ def sc_lid(t):
         ar = seg(t, T_HOLE + 0.5, T_HOLE + 0.7)
         land = T_HOLE + 1.3
         val = lerp(0.0, HOLE_MM, eo(seg(t, T_HOLE + 0.75, land)))
-        readout(L, "出口孔径", "%.1f" % val, "毫米", 372, ar, AMBER, "EXIT DIAMETER · MEDIAN OF %d · 共 %d 孔" % (len(HOLES), len(HOLES)),
+        readout(L, Z("出口孔径", "EXIT HOLE"), "%.1f" % val, Z("毫米", "mm"), 372, ar, AMBER,
+                Z("EXIT DIAMETER · MEDIAN OF %d · 共 %d 孔" % (len(HOLES), len(HOLES)), "DIAMETER · MEDIAN OF %d HOLES" % len(HOLES)),
                 bump=1 + 0.12 * pulse(t, land, 0.25))
     return finish(base, L, flash=max(flash_at(t, T_LID), flash_at(t, T_HOLE, 0.16, 0.5)))
 
@@ -724,17 +749,17 @@ def sc_compare(t):
     yp = 960                                                # plate line
     hw = LID["hole_mm_median"] * PX / 2
     a0 = eo(seg(u, 0.0, 0.3))
-    bigline(L, "通过性分析", "PASS-THROUGH ANALYSIS · TO SCALE", 304, a0, 56)
+    bigline(L, Z("通过性分析", "PASS-THROUGH ANALYSIS"), Z("PASS-THROUGH ANALYSIS · TO SCALE", "DRAWN TO SCALE"), 304, a0, 56)
     # the lid in cross-section, with one hole
     line(L, (110, yp), (540 - hw, yp), CYAN, a0, 10); line(L, (540 + hw, yp), (970, yp), CYAN, a0, 10)
     for x in range(120, 970, 28):
         if not (540 - hw - 6 < x < 540 + hw + 6):
             line(L, (x, yp + 8), (x - 16, yp + 30), CYAN, 0.35 * a0, 2)
-    text(L, "瓶盖 LID", 126, yp - 34, 26, CYAN, a0, "lm", zh_scale=1.0)
+    text(L, Z("瓶盖 LID", "LID"), 126, yp - 34, 26, CYAN, a0, "lm", zh_scale=1.0)
     yd = yp + 86
     dim_line(L, (540 - hw, yd), (540 + hw, yd), AMBER, a0, 4, 20)
     line(L, (540 - hw, yp), (540 - hw, yd), AMBER, 0.6 * a0, 1); line(L, (540 + hw, yp), (540 + hw, yd), AMBER, 0.6 * a0, 1)
-    text(L, "孔 %.1f" % HOLE_MM, 540, yd + 58, 60, AMBER, a0, "cm", "num")
+    text(L, Z("孔 %.1f", "HOLE %.1f") % HOLE_MM, 540, yd + 58, 60, AMBER, a0, "cm", "num")
     # the grain falls, bounces twice, stays
     shp = _grain_shape() * PX
     hgt = shp[:, 1].max()
@@ -755,7 +780,7 @@ def sc_compare(t):
     gw = GR["short_mm_median"] * PX / 2
     ydg = y + shp[:, 1].min() - 54
     dim_line(L, (540 - gw, ydg), (540 + gw, ydg), AMBER, ag, 4, 20)
-    text(L, "胡椒 %.1f" % GRAIN_MM, 540, ydg - 52, 60, AMBER, ag, "cm", "num")
+    text(L, Z("胡椒 %.1f", "PEPPER %.1f") % GRAIN_MM, 540, ydg - 52, 60, AMBER, ag, "cm", "num")
     if u >= 0.72:                                            # where it jams
         for sx in (-1, 1):
             c = (540 + sx * hw, yp - 4)
@@ -764,11 +789,11 @@ def sc_compare(t):
     a1 = seg(u, B(3) - T_CMP, B(3) - T_CMP + 0.12)
     if a1 > 0:
         bl = 1.0 if (u > B(3) - T_CMP + 0.5 or int(u * 10) % 2 == 0) else 0.4
-        bigline(L, "%.1f ＞ %.1f  过不去" % (GRAIN_MM, HOLE_MM), "", 1232, a1 * bl, 80, RED, RED)
+        bigline(L, Z("%.1f ＞ %.1f  过不去", "%.1f ＞ %.1f  DOES NOT FIT") % (GRAIN_MM, HOLE_MM), "", 1232, a1 * bl, 80, RED, RED)
     a2 = seg(u, 2.42, 2.54)
     if a2 > 0:
-        readout(L, "通过率", "%.2f" % (100.0 * N_PASS / len(GRAINS)), "%", 1424, a2, RED,
-                "抽样 %d 粒 · 能过 %d 粒" % (len(GRAINS), N_PASS), vsize=150, lsize=58, bump=1 + 0.12 * pulse(u, 2.54, 0.25))
+        readout(L, Z("通过率", "PASS RATE"), "%.2f" % (100.0 * N_PASS / len(GRAINS)), "%", Z(1424, 1436), a2, RED,
+                Z("抽样 %d 粒 · 能过 %d 粒", "%d GRAINS SAMPLED · %d FIT") % (len(GRAINS), N_PASS), vsize=150, lsize=58, bump=1 + 0.12 * pulse(u, 2.54, 0.25))
     red = 0.8 * max(pulse(t, B(3), 0.5), 0.6 * pulse(t, B(3) + 0.5, 0.5))
     sh = (int(6 * hit * math.sin(u * 90)), int(8 * hit))
     return finish(base, L, red=red, shake=sh, glitch=glitch_at(t, T_CMP, 0.12))
@@ -780,14 +805,22 @@ def counter(L, t, n, a=1.0, y=1380, bump=0.0, tag=""):
         return
     panel(L, 60, y - 120, 528, y + 104, a)
     panel(L, 552, y - 120, 1020, y + 104, a, RED)
-    text(L, "已摇", 84, y - 4, 54, WHITE, a, "lm", "num")
-    text(L, "%02d" % n, 294, y + 4, 170, CYAN, a, "cm", "num", scale=1 + 0.16 * bump)
-    text(L, "下", 400, y - 4, 54, WHITE, a, "lm", "num")
-    text(L, "SHAKES", 84, y + 76, 22, CYAN, a, "lm")
-    text(L, "倒出", 576, y - 4, 54, WHITE, a, "lm", "num")
-    text(L, "0", 786, y + 4, 170, RED, a, "cm", "num", scale=1 + 0.08 * bump)
-    text(L, "粒", 892, y - 4, 54, WHITE, a, "lm", "num")
-    text(L, "GRAINS OUT", 576, y + 76, 22, RED, a, "lm")
+    if EN:                                                      # SHAKES 16 | PEPPER OUT 0
+        text(L, "SHAKES", 84, y - 4, 66, WHITE, a, "lm", "num")
+        text(L, "%02d" % n, 396, y + 4, 170, CYAN, a, "cm", "num", scale=1 + 0.16 * bump)
+        text(L, "STROKES COUNTED", 84, y + 76, 22, CYAN, a, "lm")
+        text(L, "PEPPER OUT", 576, y - 4, 66, WHITE, a, "lm", "num")
+        text(L, "0", 930, y + 4, 170, RED, a, "cm", "num", scale=1 + 0.08 * bump)
+        text(L, "GRAINS DELIVERED", 576, y + 76, 22, RED, a, "lm")
+    else:
+        text(L, "已摇", 84, y - 4, 54, WHITE, a, "lm", "num")
+        text(L, "%02d" % n, 294, y + 4, 170, CYAN, a, "cm", "num", scale=1 + 0.16 * bump)
+        text(L, "下", 400, y - 4, 54, WHITE, a, "lm", "num")
+        text(L, "SHAKES", 84, y + 76, 22, CYAN, a, "lm")
+        text(L, "倒出", 576, y - 4, 54, WHITE, a, "lm", "num")
+        text(L, "0", 786, y + 4, 170, RED, a, "cm", "num", scale=1 + 0.08 * bump)
+        text(L, "粒", 892, y - 4, 54, WHITE, a, "lm", "num")
+        text(L, "GRAINS OUT", 576, y + 76, 22, RED, a, "lm")
     if tag:
         text(L, tag, 540, y - 150, 26, CYAN, a, "cm", zh_scale=1.0)
 
@@ -808,12 +841,12 @@ def sc_flip(t):
     L = np.zeros((H, W, 4), np.uint8)
     chrome(L, t, phase="PHASE 4 · 强攻 BRUTE FORCE")
     p = eo(seg(u, 0.0, 0.16))
-    sp = sprite("特工决定：硬摇", 118, WHITE, "num", 10)
+    sp = sprite("SHAKE IT ANYWAY", fit("SHAKE IT ANYWAY", 190, 900, stroke=10), WHITE, "num", 10) if EN else sprite("特工决定：硬摇", 118, WHITE, "num", 10)
     a = 1 - seg(u, 1.6, 1.85)
     sc = lerp(1.7, 1.0, p)
     box(L, 0, 960 - 120, W, 960 + 150, INK, 0.5 * a * p)
     put(L, sp, 540, 960, a * p, "cm", sc)
-    text(L, "OVERRIDE · DATA IGNORED · 数据已无视", 540, 1078, 28, AMBER, a * seg(u, 0.25, 0.4), "cm", zh_scale=1.0)
+    text(L, Z("OVERRIDE · DATA IGNORED · 数据已无视", "AGENT OVERRIDE · DATA IGNORED"), 540, 1078, 28, AMBER, a * seg(u, 0.25, 0.4), "cm", zh_scale=1.0)
     hit = pulse(t, T_FLIP, 0.3)
     return finish(base, L, flash=flash_at(t, T_FLIP, 0.14, 0.6), red=0.5 * hit, shake=(int(10 * hit * math.sin(u * 80)), int(12 * hit * math.cos(u * 70))))
 
@@ -824,7 +857,7 @@ def sc_shake1(t):
     L = np.zeros((H, W, 4), np.uint8)
     chrome(L, t, phase="PHASE 4 · 强攻 BRUTE FORCE")
     k = last_stroke_pulse(t)
-    counter(L, t, n_strokes(t), seg(t, T_SHAKE1, T_SHAKE1 + 0.12), bump=k, tag="落点监测中 · DROP ZONE MONITORED")
+    counter(L, t, n_strokes(t), seg(t, T_SHAKE1, T_SHAKE1 + 0.12), bump=k, tag=Z("落点监测中 · DROP ZONE MONITORED", "DROP ZONE MONITORED"))
     return finish(base, L, shake=(0, int(9 * k)), glitch=glitch_at(t, T_SHAKE1, 0.08))
 
 
@@ -849,15 +882,15 @@ def sc_check(t):
         if u >= tk:
             ring(L, S(view, x, y), lerp(70, 44, eo(seg(u, tk, tk + 0.15))) * sc, GREEN, 0.95, 3)
     a1 = seg(u, 0.45, 0.57)
-    bigline(L, "孔没堵，胡椒就在孔后面", "RE-CHECK · 13 EXITS OPEN · PAYLOAD NOT LEAVING", 330, a1, 70, GREEN, GREEN)
+    bigline(L, Z("孔没堵，胡椒就在孔后面", "HOLES OPEN. PEPPER RIGHT THERE."), "RE-CHECK · 13 EXITS OPEN · PAYLOAD NOT LEAVING", 330, a1, 70, GREEN, GREEN)
     c = S(view, *CHECK_SPECK)                                  # a small aside for sharp eyes, not a line to read
     a3 = seg(u, 0.8, 0.95)
     if a3 > 0:
         ring(L, c, 30, AMBER, a3, 3)
         line(L, (c[0] - 30, c[1]), (c[0] - 56, c[1]), AMBER, a3, 2)
         panel(L, c[0] - 470, c[1] - 50, c[0] - 56, c[1] + 50, a3, AMBER)
-        text(L, "这粒：开摇前就在桌上", c[0] - 263, c[1] - 12, 34, WHITE, a3, "cm", "num")
-        text(L, "ON TABLE BEFORE SHAKE 01", c[0] - 263, c[1] + 28, 19, AMBER, a3, "cm")
+        text(L, Z("这粒：开摇前就在桌上", "ALREADY ON THE TABLE"), c[0] - 263, c[1] - 12, Z(34, 44), WHITE, a3, "cm", "num")
+        text(L, Z("ON TABLE BEFORE SHAKE 01", "BEFORE SHAKE 01 · SEE FRAME 184"), c[0] - 263, c[1] + 28, 19, AMBER, a3, "cm")
     return finish(base, L, flash=flash_at(t, T_CHECK_FREEZE))
 
 
@@ -867,7 +900,7 @@ def sc_shake2(t):
     L = np.zeros((H, W, 4), np.uint8)
     chrome(L, t, phase="PHASE 4 · 强攻 BRUTE FORCE")
     k = last_stroke_pulse(t)
-    counter(L, t, n_strokes(t), 1.0, bump=k, tag="加大力度 · FORCE INCREASED")
+    counter(L, t, n_strokes(t), 1.0, bump=k, tag=Z("加大力度 · FORCE INCREASED", "FORCE INCREASED"))
     return finish(base, L, shake=(0, int(9 * k)), glitch=glitch_at(t, T_SHAKE2, 0.1))
 
 
@@ -881,8 +914,8 @@ def sc_replay(t):
     L = np.zeros((H, W, 4), np.uint8)
     chrome(L, t, phase="PHASE 4 · 强攻 BRUTE FORCE")
     panel(L, 60, 262, 470, 350, 1.0, AMBER)
-    text(L, "回放 REPLAY %d/4" % (i + 1), 82, 306, 38, AMBER, 1.0, "lm", zh_scale=1.0)
-    text(L, "机位 %d · ×%.1f" % (i + 1, z), W - 64, 306, 28, WHITE, 0.9, "rm", zh_scale=1.0)
+    text(L, Z("回放 REPLAY %d/4", "REPLAY %d/4") % (i + 1), 82, 306, 38, AMBER, 1.0, "lm", zh_scale=1.0)
+    text(L, Z("机位 %d · ×%.1f", "CAM %d · ×%.1f") % (i + 1, z), W - 64, 306, 28, WHITE, 0.9, "rm", zh_scale=1.0)
     hit = pulse(v, 0.0, 0.2)
     counter(L, t, len(STROKES), 1.0, bump=hit)
     return finish(base, L, flash=0.55 * clamp(1 - v / 0.1) ** 2, red=0.55 * hit, shake=(int(8 * hit * math.sin(u * 90)), int(10 * hit)))
@@ -890,10 +923,12 @@ def sc_replay(t):
 
 @functools.lru_cache(maxsize=1)
 def _stamp():
-    sp = sprite("任务失败", 150, RED, "num")
-    se = sprite("MISSION FAILED", 44, RED)
+    sp = sprite(Z("任务失败", "MISSION FAILED"), Z(150, 156), RED, "num")
+    se = sprite(Z("MISSION FAILED", "OBJECTIVE NOT ACHIEVED"), Z(44, 38), RED)
     w = max(sp.shape[1], se.shape[1]) + 90; h = sp.shape[0] + se.shape[0] + 40
     Lc = np.zeros((h, w, 4), np.uint8)
+    if EN:                                                     # the condensed Latin face is thinner than the Chinese: give the stamp a dark ground
+        Lc[10:h - 10, 10:w - 10] = col(INK, 0.6)
     cv2.rectangle(Lc, (8, 8), (w - 9, h - 9), col(RED, 1.0), 9, cv2.LINE_AA)
     cv2.rectangle(Lc, (26, 26), (w - 27, h - 27), col(RED, 1.0), 3, cv2.LINE_AA)
     def blit(dst, s, x, y):
@@ -917,7 +952,7 @@ def sc_down(t):
     L = np.zeros((H, W, 4), np.uint8)
     chrome(L, t, a=1 - 0.0, phase="PHASE 5 · 清点 ASSESS")
     ac = 1.0 if t < T_STAMP else 0.0                           # the stamp lands on top of everything
-    counter(L, t, len(STROKES), ac, tag="停止摇动 · CEASE SHAKING")
+    counter(L, t, len(STROKES), ac, tag=Z("停止摇动 · CEASE SHAKING", "CEASE SHAKING"))
     ps = seg(u, 0.15, 0.85)                                    # table sweep
     if 0 < ps < 1:
         sy = lerp(420, 1230, ps)
@@ -925,9 +960,9 @@ def sc_down(t):
         for i in range(1, 9):
             line(L, (40, sy - i * 7), (W - 40, sy - i * 7), GREEN, 0.28 * (1 - i / 9), 2)
     a1 = seg(u, 0.1, 0.2) * (1 - seg(u, 0.85, 0.92))
-    bigline(L, "桌面扫描中…", "SWEEPING THE TABLE", 330, a1, 64)
+    bigline(L, Z("桌面扫描中…", "SWEEPING THE TABLE…"), Z("SWEEPING THE TABLE", ""), 330, a1, 64)
     a2 = seg(u, 0.9, 1.0) * ac
-    bigline(L, "桌面新增：0 粒", "NEW GRAINS ON TABLE: 0", 330, a2, 76, RED, RED)
+    bigline(L, Z("桌面新增：0 粒", "NEW PEPPER ON TABLE: 0"), Z("NEW GRAINS ON TABLE: 0", ""), 330, a2, 76, RED, RED)
     # the stamp
     if t >= T_STAMP:
         p = eo(seg(t, T_STAMP, T_STAMP + 0.13))
@@ -953,26 +988,28 @@ def sc_verdict(t):
     y0 = 430
     a0 = seg(t, T_V0, T_V0 + 0.05)
     if a0 > 0:
-        s = typed("鉴定结论", t, T_V0, 9)
-        full = sprite("鉴定结论", 52, WHITE, "num")
+        vs = Z("鉴定结论", "OFFICIAL FINDING")
+        vz = Z(52, 64)
+        s = typed(vs, t, T_V0, Z(9, len(vs) / 0.45))
+        full = sprite(vs, vz, WHITE, "num")
         w = full.shape[1]
         line(L, (540 - w / 2 - 150, y0), (540 - w / 2 - 24, y0), WHITE, 0.9 * a0, 3)
         line(L, (540 + w / 2 + 24, y0), (540 + w / 2 + 150, y0), WHITE, 0.9 * a0, 3)
-        text(L, s, 540 - w / 2, y0, 52, WHITE, a0, "lm", "num", stroke=5)
+        text(L, s, 540 - w / 2, y0, vz, WHITE, a0, "lm", "num", stroke=5)
     if t >= T_V1:
         p = eo(seg(t, T_V1, T_V1 + 0.14))
-        lead = sprite("这瓶胡椒，完全", 92, WHITE, "num", 9)
-        bw, bh = 196, 104
+        lead = sprite(Z("这瓶胡椒，完全", "THIS SHAKER DISPENSES"), Z(92, 90), WHITE, "num", 9)
+        bw, bh = Z((196, 104), (180, 88))
         tot = lead.shape[1] + bw + 6
         x = 540 - tot / 2
         ys = y0 + 132
         put(L, lead, x, ys, p, "lm", 1.0)
         bx = x + lead.shape[1] + 2
         box(L, bx, ys - bh / 2 + 4, bx + bw, ys + bh / 2 + 4, (0, 0, 0), 1.0 * p)       # the word that cannot be shown
-        text(L, "已涂黑 REDACTED", bx + bw / 2, ys + bh / 2 + 30, 20, WHITE, p, "cm", zh_scale=1.0, stroke=3)
+        text(L, Z("已涂黑 REDACTED", "REDACTED"), bx + bw / 2, ys + bh / 2 + 30, 20, WHITE, p, "cm", zh_scale=1.0, stroke=3)
     if t >= T_V2:
         p = eo(seg(t, T_V2, T_V2 + 0.16))
-        sp = sprite("屁也倒不出来", 166, GOLD, "num", 14)
+        sp = sprite("BUGGER ALL", fit("BUGGER ALL", 280, 900, stroke=14), GOLD, "num", 14) if EN else sprite("屁也倒不出来", 166, GOLD, "num", 14)
         put(L, sp, 540, y0 + 350, min(1.0, p * 1.5), "cm", lerp(1.8, 1.0, p))
     hit = max(pulse(t, T_V2, 0.4), 0.5 * pulse(t, T_V1, 0.25))
     return finish(base, L, shake=(int(10 * hit * math.sin(t * 90)), int(14 * hit * math.cos(t * 70))))
@@ -990,22 +1027,24 @@ def sc_end(t):
     brackets(L, lerp(60, c0[0], p), lerp(480, c0[1], p), lerp(1020, c1[0], p), lerp(1740, c1[1], p), GREEN, seg(u, 0.25, 0.35), ln=54, th=5)
     pa = seg(u, 0.6, 0.75)
     panel(L, 758, 800, 1040, 1010, pa, GREEN)
-    text(L, "目标状态", 776, 838, 34, WHITE, pa, "lm", "num")
-    text(L, "完好无损", 776, 896, 58, GREEN, pa, "lm", "num")
-    text(L, "TARGET INTACT", 778, 950, 24, WHITE, pa, "lm")
-    text(L, "胡椒  一粒没少", 778, 986, 24, AMBER, pa, "lm", zh_scale=1.0)
+    text(L, Z("目标状态", "TARGET STATUS"), 776, 838, Z(34, 40), WHITE, pa, "lm", "num")
+    text(L, Z("完好无损", "INTACT"), 776, 896, Z(58, 76), GREEN, pa, "lm", "num")
+    text(L, Z("TARGET INTACT", "NO DAMAGE"), 778, 950, 24, WHITE, pa, "lm")
+    text(L, Z("胡椒  一粒没少", "PEPPER LOST  0"), 778, 986, 24, AMBER, pa, "lm", zh_scale=1.0)
     line(L, (c1[0], 900), (758, 900), GREEN, 0.7 * pa, 2)
     a = seg(u, 0.0, 0.25)
     # PEPPER_POSTER=1 (site poster only, never the film): the title block sits ~50 px lower so the
     # site's 4:5 poster crop (rows 228-1578 of the frame) does not shave the first line
-    d1, d2, d3, d4, db = (50, 44, 38, 32, 18) if os.environ.get("PEPPER_POSTER") else (0, 0, 0, 0, 0)
+    d1, d2, d3, d4, db = (50 + Z(0, 22), 44, 38, 32, 18) if os.environ.get("PEPPER_POSTER") else (0, 0, 0, 0, 0)   # the Latin caps sit higher in their box
     box(L, 0, 170, W, 690 + db, INK, 0.5 * a)
-    text(L, "不可能的任务", 540, 268 + d1, 124, WHITE, a, "cm", "num", stroke=8)
-    text(L, typed("撒胡椒", t, T_END + 0.45, 6), 540, 410 + d1, 124, GOLD, a, "cm", "num", stroke=8)
-    text(L, "PEPPER : IMPOSSIBLE", 540, 516 + d2, 42, CYAN, seg(u, 0.9, 1.1), "cm")
+    es = Z("撒胡椒", "IMPOSSIBLE")
+    text(L, Z("不可能的任务", "PEPPER :"), 540, 268 + d1, Z(124, 146), WHITE, a, "cm", "num", stroke=8)
+    text(L, typed(es, t, T_END + 0.45, len(es) / 0.5), 540, 410 + d1, Z(124, 146), GOLD, a, "cm", "num", stroke=8)
+    text(L, Z("PEPPER : IMPOSSIBLE", "16 SHAKES · 0 GRAINS · A TRUE STORY"), 540, 516 + d2, Z(42, 34), CYAN, seg(u, 0.9, 1.1), "cm")
     a3 = seg(u, 1.4, 1.6)
     line(L, (300, 566 + d3), (780, 566 + d3), WHITE, 0.5 * a3, 1)
-    text(L, "拍摄期间，没有一粒胡椒离开瓶子。", 540, 622 + d4, 44, WHITE, a3, "cm", "num", stroke=5)
+    ds = Z("拍摄期间，没有一粒胡椒离开瓶子。", "No pepper left the shaker during the making of this film.")
+    text(L, ds, 540, 622 + d4, fit(ds, 52, 940, stroke=5) if EN else 44, WHITE, a3, "cm", "num", stroke=5)
     text(L, "Music: “Movement Proposition” Kevin MacLeod (incompetech.com) · CC BY 4.0", 540, 1650, 18, WHITE, 0.85 * a3, "cm", stroke=3)
     fade = seg(t, T_OUT - 0.35, T_OUT)
     out = finish(base, L, glitch=glitch_at(t, T_END, 0.12))
@@ -1260,6 +1299,9 @@ def build_audio(out_wav):
 
 
 # ---------- commands ----------
+VIDEO_FILE = "video_en.mp4" if EN else "video.mp4"            # one soundtrack (audio.wav) serves both editions
+
+
 def cmd_still(t, out):
     cv2.imwrite(out, render(t), [cv2.IMWRITE_JPEG_QUALITY, 92])
     print(out)
@@ -1282,7 +1324,7 @@ def cmd_video(out):
 def cmd_mux(out):
     """One gain to -14 LUFS, a limiter for the few peaks above -3 dB, video stream copied."""
     import re
-    v = os.path.join(WORK, "video.mp4"); a = os.path.join(WORK, "audio.wav")
+    v = os.path.join(WORK, VIDEO_FILE); a = os.path.join(WORK, "audio.wav")
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", a, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     i_now = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
     gain = -14.0 - i_now
@@ -1299,7 +1341,7 @@ if __name__ == "__main__":
     if c == "still":
         t = float(sys.argv[2]); cmd_still(t, sys.argv[3] if len(sys.argv) > 3 else os.path.join(WORK, "look", "t%05.2f.jpg" % t))
     elif c == "video":
-        cmd_video(os.path.join(WORK, "video.mp4"))
+        cmd_video(os.path.join(WORK, VIDEO_FILE))
     elif c == "audio":
         build_audio(os.path.join(WORK, "audio.wav"))
     elif c == "mux":

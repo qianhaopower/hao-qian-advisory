@@ -136,6 +136,14 @@ export type VideoEpisode = {
   series: VideoSeriesId;
   /** Episode number within the series (video numbering, not essay №). */
   sequence: number;
+  /**
+   * This entry is another-language EDITION of the film whose slug is given here
+   * (same cut, the words in another language). An edition has its own page,
+   * linked from the original and back, but it is not a second episode: it stays
+   * out of every listing, count and search result, and carries the original's
+   * sequence number.
+   */
+  editionOf?: string;
   title: string;
   /** English gloss of a non-English title — for readers of the library, and share cards. */
   titleEn?: string;
@@ -2448,6 +2456,46 @@ export const EPISODES: VideoEpisode[] = [
       "不可能的任务：撒胡椒。拍摄期间，没有一粒胡椒离开瓶子。目标状态：完好无损。",
     ],
     keyPoints: ["2.3 毫米 ＞ 1.6 毫米。过不去。"],
+    credits: [
+      {
+        label: "Music",
+        text: "“Movement Proposition” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
+  },
+  {
+    /* the English edition of the film above: same cut, same sound, the
+     * on-screen words in English (PEPPER_LANG=en in scripts/fun-pipeline) */
+    slug: "fun-pepper-impossible-en",
+    series: "fun",
+    sequence: 1,
+    editionOf: "fun-pepper-impossible",
+    title: "Pepper: Impossible",
+    status: "published",
+    publishedAt: "2026-11-29",
+    language: "en",
+    durationSeconds: 46,
+    hook: "The mission was simple: put some pepper on the food.",
+    summary:
+      "A pepper shaker at lunch that would not give up a single grain. Back home I measured the fifteen-second phone clip frame by frame and filed it as a spy thriller: how big the holes are, how big the pepper is, how many shakes, how many grains came out. Every number in the film is measured from the footage (scale: a standard 38 mm lid). A joke, not a complaint.",
+    videoUrl:
+      "https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/fun-pepper-impossible-en.mp4",
+    aspect: "9:16",
+    poster: "/videos/fun-pepper-impossible-en/poster.jpg",
+    /* no speech in this film — the record is the text on screen, in order */
+    transcript: [
+      "Mission: put pepper on the food. Expected difficulty: none. Target locked: pepper shaker, quantity 1, risk unknown. Agent moves in.",
+      "Measure. Grains found: 37. Pepper grain, narrowest side: 2.3 mm.",
+      "Next: inspect the exits. Scale: lid diameter = 38 mm. Exits found: 13. Exit hole: 1.6 mm.",
+      "Pass-through analysis: 2.3 ＞ 1.6 — does not fit. Pass rate 0.00 %. 37 grains sampled, 0 fit.",
+      "Shake it anyway. Agent override: data ignored. Shakes: 16. Pepper out: 0.",
+      "Holes open. Pepper right there. (This crumb: already on the table before shake 01.)",
+      "Cease shaking. New pepper on table: 0. Mission failed.",
+      "Official finding: this shaker dispenses [redacted] bugger all.",
+      "Pepper: Impossible. No pepper left the shaker during the making of this film. Target status: intact.",
+    ],
+    keyPoints: ["2.3 mm ＞ 1.6 mm. Does not fit."],
     credits: [
       {
         label: "Music",

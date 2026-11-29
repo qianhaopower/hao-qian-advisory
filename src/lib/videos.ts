@@ -15,10 +15,35 @@ import {
 
 export const SITE_URL = "https://haoqian.co";
 
+/* Editions (another-language cuts of the same film, `editionOf`) are not
+ * episodes of their own: every listing and count is built from this. */
 export function getPublishedEpisodes(): VideoEpisode[] {
-  return EPISODES.filter((e) => e.status === "published").sort(
+  return EPISODES.filter((e) => e.status === "published" && !e.editionOf).sort(
     (a, b) => b.sequence - a.sequence
   );
+}
+
+/** Published editions — they have pages (and sitemap entries) but sit in no listing. */
+export function getPublishedEditions(): VideoEpisode[] {
+  return EPISODES.filter((e) => e.status === "published" && !!e.editionOf);
+}
+
+/** The same film in its other languages: an edition's original, an original's editions. */
+export function getEditions(episode: VideoEpisode): VideoEpisode[] {
+  const root = episode.editionOf ?? episode.slug;
+  return EPISODES.filter(
+    (e) =>
+      e.status === "published" &&
+      e.slug !== episode.slug &&
+      (e.slug === root || e.editionOf === root)
+  );
+}
+
+/** How an episode's own language reads in the kicker — the series' label unless it is an edition. */
+export function episodeLanguageLabel(episode: VideoEpisode): string {
+  const series = VIDEO_SERIES[episode.series];
+  if (episode.language === series.language) return series.languageLabel;
+  return episode.language.startsWith("zh") ? "中文" : "English";
 }
 
 export function getAllEpisodes(): VideoEpisode[] {
@@ -98,7 +123,8 @@ export function getNeighbours(episode: VideoEpisode): {
   later?: VideoEpisode;
 } {
   const inSeries = EPISODES.filter(
-    (e) => e.series === episode.series && e.status === "published"
+    (e) =>
+      e.series === episode.series && e.status === "published" && !e.editionOf
   ).sort((a, b) => a.sequence - b.sequence);
   const i = inSeries.findIndex((e) => e.slug === episode.slug);
   if (i === -1) return {};

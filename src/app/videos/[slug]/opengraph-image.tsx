@@ -22,7 +22,7 @@ export default async function Image({
   const series = getSeries(episode);
   /* The OG fonts carry no CJK glyphs: a Chinese episode gets its English
    * gloss. (Published episodes point og:image at their poster anyway.) */
-  const latin = !series.language.startsWith("zh");
+  const latin = !episode.language.startsWith("zh");
   return ogCard({
     kicker: `${series.name} · ${series.form} · Ep. ${episode.sequence}`,
     title: latin ? episode.title : episode.titleEn ?? series.name,

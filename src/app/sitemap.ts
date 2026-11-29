@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getEssays } from "@/lib/essays";
 import { BOOKS } from "@/content/books";
-import { getPublishedEpisodes } from "@/lib/videos";
+import { getPublishedEpisodes, getPublishedEditions } from "@/lib/videos";
 
 const SITE_URL = "https://haoqian.co";
 
@@ -31,7 +31,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: e.date,
   }));
 
-  const episodeRoutes = getPublishedEpisodes().map((e) => ({
+  const episodeRoutes = [
+    ...getPublishedEpisodes(),
+    ...getPublishedEditions(),
+  ].map((e) => ({
     url: `${SITE_URL}/videos/${e.slug}`,
     lastModified: e.publishedAt,
   }));
