@@ -247,6 +247,7 @@ export default async function EpisodePage({
 
           <div className="prose-read mt-12">
             <p>{episode.summary}</p>
+            {episode.summaryEn && <p lang="en">{episode.summaryEn}</p>}
           </div>
 
           {episode.keyPoints && episode.keyPoints.length > 0 && (

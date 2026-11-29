@@ -150,6 +150,9 @@ export type VideoEpisode = {
   hook: string;
   /** 2–3 sentence summary for listings and metadata. */
   summary: string;
+  /** The same in English, shown under the summary — for a non-English film
+   * that readers of English are being sent to. */
+  summaryEn?: string;
   /**
    * Final video. Either a file URL (.mp4/.webm) rendered as a native player,
    * or a YouTube/Vimeo embed URL rendered as an iframe. Video files live on
@@ -2426,6 +2429,8 @@ export const EPISODES: VideoEpisode[] = [
     hook: "任务很简单：往菜里撒点胡椒。",
     summary:
       "出去吃饭，想往菜里撒点胡椒，怎么摇都一粒不出来。回来把这段 15 秒的手机视频一帧一帧量了一遍，按谍战片的规格立了个案：孔多大，胡椒多大，摇了多少下，倒出来多少粒。片子里的数字都是从画面上实测的（比例尺按标准瓶盖直径 38 毫米算）。这是个玩笑，不是差评。",
+    summaryEn:
+      "In English: a pepper shaker at lunch that would not give up a single grain. Back home I measured the fifteen-second phone clip frame by frame and filed it as a spy thriller — the holes come out at about 1.6 mm, the cracked pepper inside at about 2.3 mm at its narrowest, none of the 37 grains sampled would fit, and sixteen shakes produced nothing. The numbers are measured from the footage (scale: a standard 38 mm lid). A joke, not a complaint.",
     videoUrl:
       "https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/fun-pepper-impossible.mp4",
     aspect: "9:16",
