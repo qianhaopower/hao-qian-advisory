@@ -64,6 +64,25 @@ PEPPER_POSTER=1 /usr/bin/python3 scripts/fun-pipeline/pepper_film.py still 45.0 
 
 The page carries the CC BY credit through the episode's `credits` field; there is no speech, so its transcript is the on-screen text.
 
+### The English edition (2026-11-29, Hao: "把这个视频做成个英文版，然后再上线")
+
+Same cut, same soundtrack (`work/audio.wav` serves both), every word on screen in English. In `pepper_film.py` each line
+is `Z(zh, en)`; `PEPPER_LANG=en` picks the English, `fit()` shrinks a line that runs wider than the frame, and the
+counter, the stamp and the end title have their own English layouts (the condensed Latin face is thinner and sits
+higher in its box than the Chinese). The punchline 「屁也倒不出来」 is "BUGGER ALL" — the local idiom, same register.
+
+```sh
+PEPPER_LANG=en /usr/bin/python3 scripts/fun-pipeline/pepper_film.py still 41.0      # check a frame
+PEPPER_LANG=en /usr/bin/python3 scripts/fun-pipeline/pepper_film.py video           # work/video_en.mp4
+PEPPER_LANG=en /usr/bin/python3 scripts/fun-pipeline/pepper_film.py mux ~/Downloads/Pepper-Impossible-EN-v1.mp4
+PEPPER_POSTER=1 PEPPER_LANG=en /usr/bin/python3 scripts/fun-pipeline/pepper_film.py still 45.0 $S/poster-en-full.jpg
+```
+
+On the site it is an **edition**, not a second episode: entry `fun-pepper-impossible-en` with
+`editionOf: "fun-pepper-impossible"` — its own page, linked both ways, absent from listings, counts and search.
+Before rendering a new language, look at contact sheets of ~25 frames across the film: English lines are longer and
+every plate has to be seen once.
+
 Notes for the next one of these:
 - Measure, then joke. Numbers that are true are funnier and survive the comment section.
 - Full-screen ×6 dives into a phone frame are mush. Keep the picture and open a round magnifier over the detail.
