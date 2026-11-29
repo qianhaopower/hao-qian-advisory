@@ -22,6 +22,8 @@ import { getDeck } from "@/lib/today";
 /* The piano line joins the page copy only once it has a published film —
  * same honesty rule as the shelves. */
 const pianoLive = getLiveSeries().some((s) => s.id === "piano");
+/* The same for the films made only because something was funny. */
+const funLive = getLiveSeries().some((s) => s.id === "fun");
 
 /* The /today deck — linked from the Friends Intelligence shelf once it has cards. */
 const deckSize = getDeck().length;
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
   title: "Videos",
   description: `Short films, published here first: Friends Intelligence in Chinese, Working Theory in English${
     pianoLive ? ", and one series without words — Hao at the piano" : ""
-  }.`,
+  }.${funLive ? " Now and then, one made just for fun." : ""}`,
 };
 
 /* 2026-11-09: shelves became poster grids (the Chinese line passed forty
@@ -186,7 +188,9 @@ export default function VideosPage() {
             book, one everyday practice at a time; Working Theory in English —
             the theories, face to camera.
             {pianoLive &&
-              " And one series without words: at the piano, one unbroken take per film."}{" "}
+              " And one series without words: at the piano, one unbroken take per film."}
+            {funLive &&
+              " Now and then, a film with no idea in it at all — made because something was funny."}{" "}
             Every episode lives here first, with its captions and transcript;
             小红书 and LinkedIn are where it travels.
           </Lede>

@@ -330,6 +330,29 @@ export default async function EpisodePage({
             </section>
           )}
 
+          {episode.credits && episode.credits.length > 0 && (
+            <div
+              className="mt-12 flex flex-col gap-1 border-t border-line pt-6 text-[13px] leading-[1.6] text-ink-2"
+              lang="en"
+            >
+              {episode.credits.map((c) => (
+                <div key={`${c.label}-${c.text}`}>
+                  <span className="meta mr-3 !text-[10.5px]">{c.label}</span>
+                  {c.href ? (
+                    <a
+                      href={c.href}
+                      className="text-accent transition-colors duration-[250ms] hover:text-accent-deep"
+                    >
+                      {c.text}
+                    </a>
+                  ) : (
+                    c.text
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
           {episode.status === "published" &&
             (getDistributionUrl(episode) || series.platformUrl) && (
               <footer

@@ -28,6 +28,6 @@ export default async function Image({
     title: latin ? episode.title : episode.titleEn ?? series.name,
     sub: latin
       ? episode.hook
-      : `${series.name}, spoken in Chinese — episode ${episode.sequence}`,
+      : `${series.name}, in Chinese — episode ${episode.sequence}`,
   });
 }

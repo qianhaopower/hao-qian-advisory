@@ -5,12 +5,14 @@
  * home; platforms are distribution. Adding an episode = adding one entry to
  * EPISODES below. No CMS, ever.
  *
- * Three series live here, each with its own language and its own channel:
+ * Four series live here, each with its own language and its own channel:
  *   working-theory        English · distributed on LinkedIn
  *   friends-intelligence  中文     · distributed on 小红书 (Xiaohongshu)
  *   piano                 no words · LinkedIn + WeChat Moments
  *                         (production: scripts/piano-pipeline, docs/PIANO_FORMAT_REFERENCE.md)
- * Page code reads VIDEO_SERIES; adding a third line = one more entry here.
+ *   fun                   中文     · one-off gag films, WeChat Moments
+ *                         (production: scripts/fun-pipeline; no schedule, no format bible)
+ * Page code reads VIDEO_SERIES; adding a line = one more entry here.
  *
  * Draft episodes: status "draft" keeps an episode OUT of the index page,
  * home, search, sitemap and structured data, and its page is noindex —
@@ -19,7 +21,11 @@
  */
 import { SITE } from "@/content/site";
 
-export type VideoSeriesId = "working-theory" | "friends-intelligence" | "piano";
+export type VideoSeriesId =
+  | "working-theory"
+  | "friends-intelligence"
+  | "piano"
+  | "fun";
 
 export type VideoSeries = {
   id: VideoSeriesId;
@@ -84,6 +90,18 @@ export const VIDEO_SERIES: Record<VideoSeriesId, VideoSeries> = {
     platform: "LinkedIn",
     platformUrl: SITE.linkedin,
   },
+  fun: {
+    id: "fun",
+    name: "Just for Fun",
+    form: "Short film",
+    language: "zh-Hans",
+    languageLabel: "中文",
+    description:
+      "Films made for no reason except that something was funny — an ordinary phone clip, taken far more seriously than it deserves. No schedule: one appears when something happens.",
+    nativeDescription:
+      "没什么道理，就是好玩儿：随手拍的一段手机视频，用远超必要的严肃来对待。",
+    platform: "WeChat Moments",
+  },
 };
 
 /** Display order on /videos and the home index. */
@@ -91,6 +109,7 @@ export const VIDEO_SERIES_ORDER: VideoSeriesId[] = [
   "friends-intelligence",
   "working-theory",
   "piano",
+  "fun",
 ];
 
 export type SupportingVisual = {
@@ -164,6 +183,8 @@ export type VideoEpisode = {
   platformPublishedUrl?: string;
   /** Seven-day snapshot, recorded manually. */
   signals?: SevenDaySignals;
+  /** Credits the page must carry — e.g. CC BY music (title, author, source, licence). */
+  credits?: { label: string; text: string; href?: string }[];
 };
 
 export const EPISODES: VideoEpisode[] = [
@@ -2390,6 +2411,44 @@ export const EPISODES: VideoEpisode[] = [
       "减肥",
       "土豆",
       "碳水",
+    ],
+  },
+  {
+    slug: "fun-pepper-impossible",
+    series: "fun",
+    sequence: 1,
+    title: "胡椒瓶：不可完成的任务",
+    titleEn: "Pepper: Impossible",
+    status: "published",
+    publishedAt: "2026-11-29",
+    language: "zh-Hans",
+    durationSeconds: 46,
+    hook: "任务很简单：往菜里撒点胡椒。",
+    summary:
+      "出去吃饭，想往菜里撒点胡椒，怎么摇都一粒不出来。回来把这段 15 秒的手机视频一帧一帧量了一遍，按谍战片的规格立了个案：孔多大，胡椒多大，摇了多少下，倒出来多少粒。片子里的数字都是从画面上实测的（比例尺按标准瓶盖直径 38 毫米算）。这是个玩笑，不是差评。",
+    videoUrl:
+      "https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/fun-pepper-impossible.mp4",
+    aspect: "9:16",
+    poster: "/videos/fun-pepper-impossible/poster.jpg",
+    /* no speech in this film — the record is the text on screen, in order */
+    transcript: [
+      "任务：往菜里撒点胡椒。目标锁定：胡椒瓶，数量 1，威胁未知。特工出手。",
+      "测量。已识别颗粒 37 粒。胡椒颗粒，最窄 2.3 毫米。",
+      "下一步：检查出口。比例尺：瓶盖直径 38 毫米。出口数量 13。出口孔径 1.6 毫米。",
+      "通过性分析：2.3 ＞ 1.6，过不去。通过率 0.00 %。抽样 37 粒，能过 0 粒。",
+      "特工决定：硬摇。数据已无视。已摇 16 下，倒出 0 粒。",
+      "孔没堵，胡椒就在孔后面。（这粒：开摇前就在桌上。）",
+      "停止摇动。桌面新增：0 粒。任务失败。",
+      "鉴定结论：这瓶胡椒，完全【已涂黑】屁也倒不出来。",
+      "不可能的任务：撒胡椒。拍摄期间，没有一粒胡椒离开瓶子。目标状态：完好无损。",
+    ],
+    keyPoints: ["2.3 毫米 ＞ 1.6 毫米。过不去。"],
+    credits: [
+      {
+        label: "Music",
+        text: "“Movement Proposition” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
 ];
