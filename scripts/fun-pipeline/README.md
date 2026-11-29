@@ -1,6 +1,7 @@
 # fun-pipeline — one-off gag films
 
-Not a series, no site page. Films Hao makes for fun from a phone clip.
+Films Hao makes for fun from a phone clip. No schedule, no format bible. On the site since 2026-11-29 as the
+`fun` series ("Just for Fun") in `src/content/videos.ts`; archive in `~/Movies/Fun-videos/archive/` (+ Drive).
 
 ## 不可能的任务：撒胡椒 (2026-11-29)
 
@@ -46,6 +47,22 @@ ffmpeg -i $SRC -map 0:v:0 -vf "select='eq(n\,0)+eq(n\,77)+eq(n\,115)+eq(n\,264)+
 ```
 
 `music_scan.py` prints tempo and an energy contour for candidate tracks (used to choose the cue).
+
+### On the site
+
+`/videos/fun-pepper-impossible` (Hao's own name for it: 胡椒瓶：不可完成的任务; the end card keeps 不可能的任务：撒胡椒).
+
+```sh
+S=~/Movies/Fun-videos/pepper-shaker/site; mkdir -p $S
+# shelf copy: video re-encoded once, the audio stream copied (music never takes a second lossy pass)
+ffmpeg -i ~/Downloads/胡椒瓶-不可能的任务-v1.mp4 -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p \
+  -x264-params colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv -c:a copy -movflags +faststart $S/fun-pepper-impossible.mp4
+gh release upload media $S/fun-pepper-impossible.mp4 --repo qianhaopower/hao-qian-advisory --clobber
+# poster: the end card with its title block ~50 px lower, so the site's 4:5 card crop does not shave it
+PEPPER_POSTER=1 /usr/bin/python3 scripts/fun-pipeline/pepper_film.py still 45.0 $S/poster-full.jpg   # → public/videos/fun-pepper-impossible/poster.jpg
+```
+
+The page carries the CC BY credit through the episode's `credits` field; there is no speech, so its transcript is the on-screen text.
 
 Notes for the next one of these:
 - Measure, then joke. Numbers that are true are funnier and survive the comment section.

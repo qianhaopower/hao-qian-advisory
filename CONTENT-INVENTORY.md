@@ -94,6 +94,12 @@ The second video line (opened 2026-08-30): Hao speaks in Chinese, voice-first, o
 
 Ep. 5 (打印机 vs 买车, 财富 Financial) exists only as a recording skeleton — not filmed. Site pages for Eps 1–4 were backfilled on 2026-09-05; `publishedAt` carries each episode's finish date. **The 小红书 profile URL is not recorded anywhere in the repo** — `SITE.xiaohongshu` in `src/content/site.ts` is empty and the 小红书 links (footer, About, /videos, episode footers) render only once it is filled. Per-note URLs go on each entry's `platformPublishedUrl`.
 
+## Videos — Just for Fun, one-off gag films (added to the site 2026-11-29)
+
+The fourth video line: no schedule, no format bible — a phone clip treated far more seriously than it deserves. Series id `fun` in `src/content/videos.ts` (中文, WeChat Moments), episodes carry the `fun-` slug prefix. Pipeline `scripts/fun-pipeline/` (README there). Same shelf rule: mp4 on the `media` release, poster in `public/videos/<slug>/`.
+
+- **Ep. 1 「胡椒瓶：不可完成的任务」 (Pepper: Impossible)**: a 15 s restaurant clip shot by Hao 2026-11-25 (a pepper shaker whose holes are smaller than the cracked pepper inside) cut as a 46 s spy-thriller parody; every number on screen is measured from the footage (13 holes 1.6 mm, grain 2.3 mm at its narrowest, 0 of 37 fit, 16 shakes; scale = lid assumed 38 mm, stated on screen). Canonical `/videos/fun-pepper-impossible`, published 2026-11-29. Shelf copy = the master's video re-encoded once (crf 22), audio stream untouched; poster = the end card rendered with `PEPPER_POSTER=1`. No speech: the page's transcript is the on-screen text. Music: "Movement Proposition", Kevin MacLeod (incompetech.com), CC BY 4.0 — credited on the end card and on the page (`credits`). The restaurant is not named anywhere; Hao sends the link to its owner himself. Archive: `~/Movies/Fun-videos/archive/ep01-pepper-shaker/` (+ Drive).
+
 ## Projects (confirmed roster)
 
 | Project | Live | Notes |
