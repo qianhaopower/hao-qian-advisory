@@ -88,3 +88,43 @@ Notes for the next one of these:
 - Full-screen ×6 dives into a phone frame are mush. Keep the picture and open a round magnifier over the detail.
 - Text holds: one line per beat; an aside for sharp eyes (the crumb) is a small tag, not a caption.
 - AAC overshoots sub-booms by ~3 dB: `mux` limits at 0.7 before encoding.
+
+## 圣诞树 · The Christmas tree at the end of the hall (2026-11-29)
+
+One 35 s walk (`IMG_3404.MOV`, 4K 60 fps HLG): front door → a hallway about thirty metres long → the tree, which is
+visible from the first frame as a green dot. Hao's brief: a very deep space and a very long way ("缩地成寸"), then
+"哇，圣诞的感觉来了" — he half-remembered the look from a film; its names are **dolly zoom** (the corridor stretches
+while the subject keeps its size) and **crash zoom / speed ramp**. 20 s, 中文 + English end title, for 朋友圈.
+
+| Script | What it does |
+| --- | --- |
+| `xmas_track.py` | The tree's position, size and the hand's roll in every frame: LK corners inside a box seeded on the tree in frame 0, one similarity per frame (RANSAC). Colour was tried first and failed — the fish tank beside the tree is greener than the tree. |
+| `xmas_stab.py` | Takes the walking out. With the far tree pinned, each step's bounce, sway and surge show up as parallax in the near field (Hao on the first test: "树一直没变，但是四周…抖来抖去的"). Nearness `rho(p)` is read from the slow outward flow of the walk itself; per frame three numbers (surge, sway, bounce) are fitted to the dense flow and their gait-frequency part is undone in proportion to `rho`. `--refine` runs a second round on the corrected picture. Measured with an independent corner tracker: floor and wall points stray 55–60 % less from their own smooth paths. |
+| `xmas_map.py` | The one mapping every render uses: output pixel → pinned picture → parallax undone → source pixel. |
+| `xmas_film.py` | The film: timeline on the music, zoom plan, motion blur by averaging source frames, true in-between frames (dense flow) for the slow motion, grade, light bloom, titles, sound, mux. `still` reads the half-size proxy; `video` reads the 4K original and writes the 中文 and English versions in one pass. |
+| `xmas_test.py` | The first silent effect test sent to Hao (kept as the record of the plan before stabilisation). |
+
+Timeline (film second = music second; "Wish Background", Kevin MacLeod, CC BY 4.0 — a waltz whose bass enters at 7.89 s):
+0 door · 1.39 crash zoom on the first note · stretch until 6.39 (15 s of walking in 5 s, the tree one size) · rush until
+7.89 (half the hallway in one bar) · slow motion to the tree · 12.42 the greeting · 16 the walk stops, a slow push · 20 out.
+
+```sh
+W=~/Movies/Fun-videos/christmas-tree/work; LUT=scripts/video-pipeline/hlg709.cube
+ffmpeg -i ~/Downloads/IMG_3404.MOV -map 0:v:0 -vf "scale=1080:1920:in_color_matrix=bt2020:flags=area,format=rgb48le,lut3d=$LUT,format=yuv420p" \
+  -c:v libx264 -preset veryfast -crf 16 -an $W/proxy.mp4                       # every frame, half size, SDR
+/usr/bin/python3 scripts/fun-pipeline/xmas_track.py $W/proxy.mp4 $W           # look at $W/look/track_*.jpg
+/usr/bin/python3 scripts/fun-pipeline/xmas_stab.py  $W/proxy.mp4 $W && /usr/bin/python3 scripts/fun-pipeline/xmas_stab.py $W/proxy.mp4 $W --refine
+/usr/bin/python3 scripts/fun-pipeline/xmas_film.py still 13.2                 # check frames (XMAS_LANG=en for the English title)
+/usr/bin/python3 scripts/fun-pipeline/xmas_film.py audio && /usr/bin/python3 scripts/fun-pipeline/xmas_film.py video
+/usr/bin/python3 scripts/fun-pipeline/xmas_film.py mux zh ~/Downloads/圣诞树-走廊尽头-v1.mp4
+/usr/bin/python3 scripts/fun-pipeline/xmas_film.py mux en ~/Downloads/Christmas-Tree-Hallway-EN-v1.mp4
+```
+
+Lessons:
+- A locked far point is not a steady picture. Pinning the subject removes rotation and hands all the translation to
+  the near field; walking footage needs the parallax undone by depth, and the depth is already in the footage.
+- The correction field must be smooth. Used almost raw it bent the iron bars of the front door; blurred wide (48 px)
+  and switched off at the door (he is hardly moving there) the lines stay straight.
+- Slow motion below half speed needs in-between frames along the motion, not a cross-fade (double edges).
+- Light bloom: only small bright points. Lighting every bright ornament washed the tree out.
+- Leave the title its own room in the final framing (the tree stops lower and smaller than "as big as possible").
