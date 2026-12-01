@@ -788,7 +788,7 @@ export const EPISODES: VideoEpisode[] = [
     series: "working-theory",
     sequence: 26,
     title: "My 7-Year-Old Gave Me Feedback",
-    status: "draft",
+    status: "published",
     publishedAt: "2026-12-01",
     language: "en",
     durationSeconds: 63,
