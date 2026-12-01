@@ -783,6 +783,37 @@ export const EPISODES: VideoEpisode[] = [
       note: "Breakout: 14× the previous episode record (792); 92% out-of-network. 5,235 video views, 26s average watch, 38h total watch time, 10 saves.",
     },
   },
+  {
+    slug: "positive-feedback",
+    series: "working-theory",
+    sequence: 26,
+    title: "My 7-Year-Old Gave Me Feedback",
+    status: "draft",
+    publishedAt: "2026-12-01",
+    language: "en",
+    durationSeconds: 63,
+    hook: "This is how my 7-year-old daughter, using positive feedback, changed her 40-year-old dad.",
+    summary:
+      "Hao's daughter told him he spreads jam better than she does; the next morning he caught himself spreading her toast even smoother, hoping to hear it again. One minute on how powerful positive feedback is, how busy people forget to give it, and the rule he took from the jam toast: when you see good behaviour, at work or in life, say it, in public and out loud. You never know what it gets you; at minimum you brighten somebody's day.",
+    videoUrl:
+      "https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/positive-feedback.mp4",
+    aspect: "9:16",
+    poster: "/videos/positive-feedback/poster.jpg",
+    captions: "/videos/positive-feedback/captions.vtt",
+    transcript: [
+      "This is how my 7-year-old daughter, using positive feedback, changed her 40-year-old dad.",
+      "This morning, I was spreading jam on a piece of toast for my daughter. All of a sudden, I remembered she told me yesterday: \"Dad, you spread the jam much better than I do.\" And then I found myself trying really hard to spread the jam even smoother, because I really want to hear her praise me again.",
+      "This is how powerful positive feedback can be. We all know positive feedback can encourage good behaviour. But because we are so busy, a lot of the time we simply forget.",
+      "So next time, when you see some good behaviour, at work, in life, say it. Say it in public, and say it loud. Because you never know what you can get out of positive feedback. Or at minimum, you might brighten somebody's day."
+    ],
+    keyPoints: [
+      "Positive feedback changes behaviour even in the one giving it no thought: one sentence from a 7-year-old had her dad working harder on the toast.",
+      "We all know it works and forget to give it; when you see good behaviour, say it, in public and out loud.",
+    ],
+    linkedinCaption:
+      "My 7-year-old changed my behaviour with one sentence, and she wasn't even trying.\n\nYesterday she said: \"Dad, you spread the jam much better than I do.\"\n\nThis morning I caught myself working really hard on her toast. Spreading it smoother. Hoping to hear it again.\n\nThat's positive feedback doing its job on a 40-year-old. We all know it works. We're just too busy to say it.\n\nOne minute on the jam toast, and the only rule I took from it: when you see good work, say it. In public. Out loud.\n\nWho did you praise out loud this week?\n\nhttps://haoqian.co/videos/positive-feedback\n\n#WorkingTheory #Leadership\n\nMusic: Kevin MacLeod (incompetech.com)",
+    linkedinTags: ["WorkingTheory", "Leadership"],
+  },
   /* ------------------------------------------------------------------ */
   /* Friends Intelligence · 中文 · 小红书                                 */
   /* Captions and transcripts are Hao's spoken words (voice-first, no    */
