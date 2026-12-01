@@ -109,9 +109,11 @@ def main():
             first = norm(txt.split()[0]) if txt.split() else ""
             second = norm(txt.split()[1]) if len(txt.split()) > 1 else None
             cands = [w for w in words if a - 2.5 <= w[1] <= b + 0.5]
-            t = None
-            for k, w in enumerate(cands):
-                if w[0] == first and (second is None or (k + 1 < len(cands) and cands[k + 1][0] == second)): t = w[1]; break
+            # the match CLOSEST to the caption's own start — not the first in the window (Ep. 26: "say it." / "Say it in
+            # public" are neighbours, and the first match pulled the second caption onto the first one's words)
+            hits = [w[1] for k, w in enumerate(cands)
+                    if w[0] == first and (second is None or (k + 1 < len(cands) and cands[k + 1][0] == second))]
+            t = min(hits, key=lambda x: abs(x - a)) if hits else None
             if t is None or t >= a - 0.12: continue
             new_a = max(t - 0.05, flat[i - 1][0] + 0.25)
             if new_a < a - 0.1: flat[i][0] = new_a; flat[i - 1][1] = new_a; moved += 1
