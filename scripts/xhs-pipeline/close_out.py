@@ -9,7 +9,8 @@ Does, in order (everything by COPY — the export he is posting stays in ~/Downl
      and <dir>/transcript.txt + work/transcript_paras.json (a new paragraph at every pause >= 0.9 s
      once the paragraph holds ~120 characters)
   2. scripts/publish-video.sh <export> <slug> 0.1  → the 1080p site copy on the media release,
-     poster = frame 0.1 s → public/videos/<slug>/poster.jpg
+     poster → public/videos/<slug>/poster.jpg (a v3 film: frame 0 of the export, the frame the COVER EYES
+     GATE measured, measured again here; a CapCut-era film: frame 0.1 s)
   3. ~/Movies/FI-videos/archive/<ep>/: raw, master-posted, site-1080p, posting.md, edl/fx/captions/
      transcript and the caption-chain inputs (fix.json, caption_edits.json, tokens.json)
   4. archive README entry, rsync to Google Drive, release asset check
@@ -66,6 +67,16 @@ print(f"1. vtt {len(segs)} cues, transcript {len(paras)} paragraphs", flush=True
 r = subprocess.run(["bash", "scripts/publish-video.sh", EXPORT, A.slug, "0.1"], capture_output=True, text=True)
 print("2.", (r.stdout + r.stderr).strip().splitlines()[-1] if (r.stdout + r.stderr).strip() else "publish-video ran", flush=True)
 shutil.copy(f"{HOME}/Downloads/{A.slug}-poster.jpg", f"public/videos/{A.slug}/poster.jpg")
+# POSTER = THE MEASURED COVER FRAME (2026-12-05): the 0.1 s frame of the 1080p copy is three frames past the cover the
+# COVER EYES GATE measured, and twice it landed on a half-blink (Ep45 呼吸, Ep48 一千顿饭 0.21/0.20). A v3 film's
+# poster is frame 0 of the posted export itself, and it is measured again here — a shut poster stops the close-out.
+if not os.path.exists(_draft):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", EXPORT, "-frames:v", "1", "-vf", "scale=1080:-2", "-q:v", "3",
+                    f"public/videos/{A.slug}/poster.jpg"], check=True)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cover_eyes
+_ok, _l, _r = cover_eyes.check(f"public/videos/{A.slug}/poster.jpg", 0.0)
+print(f"   poster eyes: {'OPEN' if _ok else 'SHUT'} (EAR {_l:.2f}/{_r:.2f})", flush=True)
+if not _ok: sys.exit("!! the site poster is a blink — pick another frame (cover_eyes.py --pick) before going on")
 
 # 3 ---------------------------------------------------------------- archive by copy
 def cp(src, dst):

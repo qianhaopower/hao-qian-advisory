@@ -1396,6 +1396,25 @@ const SCENES: Record<string, (lang: Lang) => ReactNode> = {
       <Label lang={lang} x={270} y={86} s={18} zh="放凉" en="cool" es={15} />
     </>
   ),
+  "fi-thousand-meals": (lang) => (
+    <>
+      <Ground />
+      <path d="M52 150c0-44 104-44 104 0z" fill={PAPER} />
+      <path d="M36 148h136c0 42-26 62-68 62s-68-20-68-62z" fill={SUN} />
+      <g stroke="none">
+        <circle cx={82} cy={132} r={9} fill={GREEN} />
+        <circle cx={104} cy={124} r={9} fill={CORAL} />
+        <circle cx={126} cy={132} r={9} fill={GOLD} />
+      </g>
+      <Face x={104} y={172} eyes="happy" mouth="smile" gap={26} mw={18} />
+      <rect x={196} y={140} width={148} height={26} rx={13} fill={PAPER} />
+      <path d="M209 153h44" stroke={GREEN} strokeWidth={18} />
+      <path d="M262 140v26" strokeWidth={2} strokeDasharray="3 5" />
+      <path d="M262 124v-22M252 112l10-12 10 12" strokeWidth={4} fill="none" />
+      <Label lang={lang} x={270} y={84} s={20} zh="+1" en="+1" es={20} />
+      <Label lang={lang} x={270} y={196} s={15} zh="406 / 1000" en="406 / 1000" es={15} />
+    </>
+  ),
 };
 
 /* A card whose own drawing has not been made yet borrows its pillar's. */

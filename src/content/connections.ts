@@ -104,6 +104,7 @@ const EDGES: [string, string][] = [
   ["video:fi-stress-switch-breath", "book:friends-intelligence"],
   ["video:fi-stress-switch-senses", "book:friends-intelligence"],
   ["video:fi-resistant-starch", "book:friends-intelligence"],
+  ["video:fi-thousand-meals", "book:friends-intelligence"],
 ];
 
 function resolve(id: string): ConnectionRef | null {

@@ -514,4 +514,16 @@ export const TODAY_CARDS: TodayCard[] = [
       when: "When you cook the staple",
     },
   },
+  {
+    episode: "fi-thousand-meals",
+    pillar: "nutrition",
+    do: "好好吃一顿，\n进度条加一。",
+    why: "一天三顿，一年差不多一千顿。昨天吃多了，抹不掉前面吃过的健康饭——今天这顿接着往前推。",
+    when: "下一顿饭",
+    en: {
+      do: "Eat one good meal. Move the bar by one.",
+      why: "Three meals a day is about a thousand a year. Overeating yesterday does not erase the healthy meals already eaten — today's meal just moves the bar forward again.",
+      when: "At your next meal",
+    },
+  },
 ];
