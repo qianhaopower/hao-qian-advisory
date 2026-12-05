@@ -1,4 +1,4 @@
-# FI Ep49 · 降低阻力(头天晚上全备好) — 小红书发布包(2026-12-05 草稿 · 成片 ~/Downloads/FI-降低阻力-v1.mp4)
+# FI Ep49 · 降低阻力(头天晚上全备好) — 小红书发布包(2026-12-05 定稿 · Hao 看过说可以 · 成片 ~/Downloads/FI-降低阻力-v1.mp4)
 
 Render: `~/Movies/FI-videos/friction/final_v3.mp4`(v3 直出 + 逐字变黄 + 重定字幕,Heavy 封面字,封面睁眼门槛)· raw IMG_3453 · 真图 assets/real/ep49-friction(美国国家癌症研究所「Implementation Intentions」综述页、Entrepreneur 菲尔普斯六个秘诀、jamesclear.com《Atomic Habits》书页、GMA「每天两分钟养成好习惯」里五分钟健身房那段)· 示意图 fr_resist / fr_tonight / fr_gym · 片尾卡 fr_next(今晚三步)
 柱标 运动智慧;行为向:赖床不是怕累,是出门前的决定太多 → 头天晚上备好 + 脑子里过几遍 → 菲尔普斯 / Atomic Habits 两个故事。
