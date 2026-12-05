@@ -21,7 +21,7 @@
 | 21 | My Keyboard Is a Decoration | 2026-09-30 | ✅ 2026-09-30 | posted by Hao (URL not yet recorded) |
 | 22 | I Pushed Harder. It Got Worse. | 2026-10-04 | ✅ 2026-10-04 | URL not recorded |
 | 23 | The Day You Get Laid Off (cognitive defusion, English remake of FI Ep39) | 2026-11-02 | ✅ 2026-11-02 | ugcPost 7522960382462763008 |
-| 26 | My 7-Year-Old Gave Me Feedback (the jam toast) | 2026-12-01 | ✅ 2026-12-01 | URL not recorded |
+| 26 | My 7-Year-Old Gave Me Feedback (the jam toast) | 2026-12-01 | ✅ 2026-12-01 | ugcPost 7533466271921733632 |
 | 27 | Managers, You Can Code Again | 2026-12-05 | ✅ 2026-12-05 | ugcPost 7534940202968973312 (first post prepared through Claude in Chrome; Hao pressed Post) |
 
 Rule: Hao tells the cutting room when a post goes live (the session cannot
