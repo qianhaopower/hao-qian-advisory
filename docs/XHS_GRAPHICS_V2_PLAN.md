@@ -104,7 +104,7 @@ Hao 截了小Lin 免税 / HYROX 两集的 16 张图："为什么我们做不出�
 | 人+手机 split phone | 圆角人像 + 手机壳里真截图 | `fx_split_phone()`（本集没有真截图，未用） | 全屏 |
 | 纸面拼贴 desk collage | 真照片做拍立得贴在格纸上 | `fx_desk_collage()`（本集无真照片，未用） | 全屏 |
 | 海报章节 poster | 网点大字 + 英文小标 + 居中人像窗 | `halftone_text()`, `fx_poster_chapter()` | 章节 |
-| 卡片行 card row | 素材下沿一张张弹出的浅色卡 | `light_card()`, `chip()` / `"cardrow"` + steps | 盖在任何画面上 0.60H |
+| 卡片行 card row | 素材下沿一张张弹出的浅色卡 | `light_card()`, `chip()` / `"cardrow"` + steps | 盖在任何画面上 0.60H；卡宽 200，第二行标签 ≤ 4 个字（2026-12-05 起过长会自动缩字，但小了就看不清） |
 | 侧卡 side tag | 画面边缘滑入的竖卡 | `"sidetag"` | 胸口带，左/右 |
 | 名牌三卡 logo trio | 两张斜黑牌，再中间一张大的 | `plate()`, `skew_card()` / `"trio"` | 胸口带 |
 | 照片扇 photo fan | 三张真照片叠在下三分之一 | `fx_photo_fan()`（需真照片） | 脸镜头下部 |

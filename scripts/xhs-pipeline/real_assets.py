@@ -30,7 +30,8 @@ import argparse, datetime, json, os, shutil, subprocess, sys, urllib.request
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 UA_MOBILE = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
              "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")
-UA_FETCH = "FI-desk/1.0 (+haoqian.co; qianhaopower@gmail.com) real-asset fetch"
+# a generic client name: no personal address or site travels with a fetch (2026-12-05)
+UA_FETCH = "real-asset-fetch/1.0"
 
 
 def manifest_path(out):

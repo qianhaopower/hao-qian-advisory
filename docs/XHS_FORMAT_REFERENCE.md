@@ -220,6 +220,9 @@ The cover must look like a frame OF the film, not a paler cousin of it. Three th
   frame 0 of the final film and refuses the hand-over (exit 1) when shut. No open moment in the window → the
   render stops (`cover_eyes_override: true` is the only way past, and it goes in the hand-over note). The site
   poster takes the same pick on the posted file. A hand-over line reads «cover gate: frame 0 OPEN (EAR x/y)».
+  POSTER (2026-12-05, Ep48 一千顿饭: the site poster came from 0.1 s of the 1080p copy — three frames past the
+  measured cover — and read 0.21/0.20, a half-blink): `close_out.py` now takes a v3 film's poster from frame 0
+  of the posted export and measures it again; a shut poster stops the close-out.
 
 ## 8. Post text
 

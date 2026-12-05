@@ -615,7 +615,11 @@ def skew_card(im: Image.Image, k=0.10, side="left") -> Image.Image:
 def chip(txt, w=170, h=46, fill=(255, 250, 214), ink=(40, 36, 30)) -> Image.Image:
     """Her pale label pill with the little › disc."""
     im = rounded((w, h), h // 2, fill + (255,))
-    draw_text(im, (w / 2 - 14, 6), txt, cjk(28), ink + (255,), anchor="ma")
+    # the label must fit the pill left of the › disc (Ep49: 「袜子 · 衣服」 at 28 px ran under the disc and off
+    # both ends of a 156 px pill) — shrink the face until it does; keep labels to about four characters.
+    avail, sz = w - (h - 8) - 20, 28
+    while sz > 16 and text_w(txt, cjk(sz)) > avail: sz -= 1
+    draw_text(im, ((w - (h - 8)) / 2 + 2, 6 + (28 - sz) * 0.65), txt, cjk(sz), ink + (255,), anchor="ma")
     d = ImageDraw.Draw(im); d.ellipse([w - h + 8, 8, w - 8, h - 8], fill=ink + (255,))
     d.text((w - h // 2 - 6, 8), "›", font=latin(26), fill=fill + (255,))
     return im
@@ -624,8 +628,10 @@ def chip(txt, w=170, h=46, fill=(255, 250, 214), ink=(40, 36, 30)) -> Image.Imag
 def light_card(size, top, zh, tint=(246, 240, 212)) -> Image.Image:
     """Pale card over footage: a top line (logo text / flag word), then the label pill."""
     c = rounded(size, 18, tint + (255,), stroke=(255, 255, 255, 200), stroke_w=2)
-    draw_text(c, (size[0] / 2, size[1] * 0.16), top, cjk(42) if not top.isascii() else font(F_MONO, 36),
-              (48, 44, 40, 255), anchor="ma")
+    _tf = cjk(42) if not top.isascii() else font(F_MONO, 36)
+    _ts = _tf.size
+    while _ts > 24 and text_w(top, _tf) > size[0] - 24: _ts -= 2; _tf = cjk(_ts) if not top.isascii() else font(F_MONO, _ts)
+    draw_text(c, (size[0] / 2, size[1] * 0.16), top, _tf, (48, 44, 40, 255), anchor="ma")
     ch = chip(zh, int(size[0] * 0.78))
     c.alpha_composite(ch, ((size[0] - ch.width) // 2, int(size[1] * 0.62)))
     return shadow(c, 14, (0, 10), 130)
