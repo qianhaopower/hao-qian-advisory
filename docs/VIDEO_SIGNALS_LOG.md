@@ -22,6 +22,7 @@
 | 22 | I Pushed Harder. It Got Worse. | 2026-10-04 | ✅ 2026-10-04 | URL not recorded |
 | 23 | The Day You Get Laid Off (cognitive defusion, English remake of FI Ep39) | 2026-11-02 | ✅ 2026-11-02 | ugcPost 7522960382462763008 |
 | 26 | My 7-Year-Old Gave Me Feedback (the jam toast) | 2026-12-01 | ✅ 2026-12-01 | URL not recorded |
+| 27 | Managers, You Can Code Again | 2026-12-05 | ✅ 2026-12-05 | ugcPost 7534940202968973312 (first post prepared through Claude in Chrome; Hao pressed Post) |
 
 Rule: Hao tells the cutting room when a post goes live (the session cannot
 read LinkedIn — it is login-walled); the row flips and the post URL lands
@@ -993,6 +994,19 @@ the topic mix.
 Posted to LinkedIn 2026-12-01. 63 s, v3 look (second WT episode on the compose_v3 chain), cold open on
 the 7-vs-40 line, his own jam-toast photo as the evidence page. Eps 24/25 (One Thing Today, GA
 walk-through) are still awaiting his verdict, hence the number.
+
+| Snapshot | Age | Impressions | Reached | Video views | Watch total | Avg watch | Notes |
+|---|---|---|---|---|---|---|---|
+
+
+## Ep. 27 — Managers, You Can Code Again
+
+Posted to LinkedIn 2026-12-05 (evening, Melbourne). 117 s, v3 look, third WT episode on the compose_v3 chain.
+Brief from Hao: tips, not pressure — title gives permission, two numbered "superpowers" (context switching,
+patterns), the one "only way to stay on top of the trends" line cut, ends on the invitation. Two drawn inserts
+(20-agent console, an agent typing code). Caption opens on a confession ("I'm an engineering manager, and I'm
+writing code again.") and closes on "what would you build first?". AI-practical topic aimed at managers: the
+closest sibling of Ep. 20 (the outlier by out-of-network share) — watch the in-network share and avg watch.
 
 | Snapshot | Age | Impressions | Reached | Video views | Watch total | Avg watch | Notes |
 |---|---|---|---|---|---|---|---|

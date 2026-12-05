@@ -819,7 +819,7 @@ export const EPISODES: VideoEpisode[] = [
     series: "working-theory",
     sequence: 27,
     title: "Managers, You Can Code Again",
-    status: "draft",
+    status: "published",
     publishedAt: "2026-12-05",
     language: "en",
     durationSeconds: 117,
@@ -845,6 +845,8 @@ export const EPISODES: VideoEpisode[] = [
     linkedinCaption:
       "I'm an engineering manager, and I'm writing code again.\n\nNot because I suddenly remembered all the syntax. I haven't.\n\nIt's because the job has been training us for this without telling us.\n\nTwo things managers already do all day:\n\n1. Context switching.\nThe next one-on-one. The long Slack message that sounds urgent. The incident.\nRunning 20 AI agents feels a lot like that.\n\n2. Knowing patterns.\nWhen to add a test. When the cost is about to climb. When an incident is getting worse.\nThe agents take the details. You catch the signals.\n\nSo if you stopped coding years ago, you are less rusty than you think.\nAsk the agent to write it. Then review it.\n\nTwo minutes on why this is a good time to pick up the keyboard again (or just talk to it).\n\nIf you did, what would you build first?\n\nhttps://haoqian.co/videos/managers-code-again\n\n#WorkingTheory #Leadership #AI\n\nMusic: Kevin MacLeod (incompetech.com)",
     linkedinTags: ["WorkingTheory", "Leadership", "AI"],
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/posts/hao-qian-9ab0b04b_workingtheory-leadership-ai-ugcPost-7534940202968973312-CcJa/",
   },
   /* ------------------------------------------------------------------ */
   /* Friends Intelligence · 中文 · 小红书                                 */
