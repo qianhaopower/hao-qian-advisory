@@ -1525,6 +1525,13 @@ export const EPISODES: VideoEpisode[] = [
     platformCaption:
       "为什么总吃油炸食品,细胞会从晶莹剔透变得又僵又硬?\n细胞的表面是一层脂肪酸分子(磷脂双分子层)。脂肪酸是一条碳原子的链,从 Omega 端数,第一个双键在第 3 位叫 Omega-3,在第 6 位叫 Omega-6。\n细胞膜里 Omega-3 的比例越高,膜越柔韧、越通透,胰岛素抵抗和炎症也越低。\n而你细胞里的比例,基本就是你吃进去的比例:过一段时间,盘子里是什么,细胞膜就是什么。\nOmega-3:深海鱼、亚麻籽、核桃、新鲜的深色蔬菜。\nOmega-6:油炸食品、膨化零食、种子油、鸡皮。\n想换一身细胞,先换盘子。\n\n#Omega3 #脂肪酸 #油炸食品 #抗衰老 #健康饮食 #营养",
     platformTags: ["Omega3", "脂肪酸", "油炸食品", "抗衰老", "健康饮食", "营养"],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-also-sugar",
@@ -1665,6 +1672,13 @@ export const EPISODES: VideoEpisode[] = [
       "减脂",
       "营养智慧",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-bdnf",
@@ -1701,6 +1715,13 @@ export const EPISODES: VideoEpisode[] = [
       "大脑",
       "记忆力",
       "营养智慧",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -1741,6 +1762,13 @@ export const EPISODES: VideoEpisode[] = [
       "深蹲",
       "营养智慧",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-belly-fat",
@@ -1777,6 +1805,13 @@ export const EPISODES: VideoEpisode[] = [
       "饥饿素",
       "食欲",
       "营养智慧",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -1819,6 +1854,13 @@ export const EPISODES: VideoEpisode[] = [
       "主食",
       "营养智慧",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-gut-serotonin",
@@ -1856,6 +1898,13 @@ export const EPISODES: VideoEpisode[] = [
       "蔬菜",
       "营养智慧",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-fries-story",
@@ -1890,6 +1939,13 @@ export const EPISODES: VideoEpisode[] = [
       "健康饮食",
       "减脂",
       "营养智慧",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -1927,6 +1983,13 @@ export const EPISODES: VideoEpisode[] = [
       "雌激素",
       "维生素D",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-fitness-word",
@@ -1961,6 +2024,13 @@ export const EPISODES: VideoEpisode[] = [
       "力量训练",
       "柔韧性",
       "关节活动度",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -1999,6 +2069,13 @@ export const EPISODES: VideoEpisode[] = [
       "腹部脂肪",
       "减肥",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-water-nutrient",
@@ -2034,6 +2111,13 @@ export const EPISODES: VideoEpisode[] = [
       "喝水量",
       "减肥",
       "FriendsIntelligence",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -2071,6 +2155,13 @@ export const EPISODES: VideoEpisode[] = [
       "肠道菌群",
       "血糖",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-appetite-dial",
@@ -2105,6 +2196,13 @@ export const EPISODES: VideoEpisode[] = [
       "蛋白质",
       "饱腹感",
       "零食",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -2141,6 +2239,13 @@ export const EPISODES: VideoEpisode[] = [
       "卧推",
       "超量恢复",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-snack-portions",
@@ -2175,6 +2280,13 @@ export const EPISODES: VideoEpisode[] = [
       "卡路里",
       "小包装",
       "自控力",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -2211,6 +2323,13 @@ export const EPISODES: VideoEpisode[] = [
       "情绪管理",
       "灾难化",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-sleep-appetite",
@@ -2245,6 +2364,13 @@ export const EPISODES: VideoEpisode[] = [
       "减肥",
       "自控力",
       "刹车系统",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -2281,6 +2407,13 @@ export const EPISODES: VideoEpisode[] = [
       "情绪管理",
       "儒家文化",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-stress-switch-vision",
@@ -2315,6 +2448,13 @@ export const EPISODES: VideoEpisode[] = [
       "裁员",
       "房贷",
       "心理学",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -2351,6 +2491,13 @@ export const EPISODES: VideoEpisode[] = [
       "心理学",
       "神经科学",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-stress-switch-face",
@@ -2384,6 +2531,13 @@ export const EPISODES: VideoEpisode[] = [
       "微笑",
       "心理学实验",
       "情绪",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -2420,6 +2574,13 @@ export const EPISODES: VideoEpisode[] = [
       "焦虑",
       "心理学",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-stress-switch-senses",
@@ -2455,6 +2616,13 @@ export const EPISODES: VideoEpisode[] = [
       "sensorygrounding",
       "心理学",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-resistant-starch",
@@ -2489,6 +2657,13 @@ export const EPISODES: VideoEpisode[] = [
       "减肥",
       "土豆",
       "碳水",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
   {
@@ -2605,6 +2780,13 @@ export const EPISODES: VideoEpisode[] = [
       "暴饮暴食",
       "体重反弹",
     ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "fi-lower-friction",
@@ -2639,6 +2821,13 @@ export const EPISODES: VideoEpisode[] = [
       "自律",
       "拖延",
       "运动",
+    ],
+    credits: [
+      {
+        label: "Music",
+        text: "“Meditation Impromptu 01” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
     ],
   },
 ];

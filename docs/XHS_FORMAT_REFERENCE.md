@@ -260,7 +260,7 @@ Web, Chrome, `creator.rednote.com` (rednote 创作服务平台), already logged 
 4. 内容设置: 添加地点 (skip), 原创声明 toggle ON → confirm the 「笔记完成原创声明」 dialog (tick + 声明原创);
    自主声明 / 可见范围 / 定时发布 left at defaults (publish now, 公开).
 5. 发布 → 「发布成功」; the 笔记管理 grid then shows the new note first.
-6. 置顶评论: not in the web flow — posted from the phone app on the note after publishing (置顶 from the comment's menu).
+6. 置顶评论: RETIRED 2026-12-05 (he never posted them) — see the automation notes below.
 **Automated since 2026-12-05 (Ep49 降低阻力 — the desk posted it; Hao: 「每次我点也挺烦的」).** What actually works:
 - **Site: `https://creator.rednote.com/new/home`** — his Chrome is logged in there as 不内耗的人生. `creator.xiaohongshu.com` is
   logged OUT in that Chrome (it redirects to the SMS login page); never start there.
@@ -280,7 +280,14 @@ Web, Chrome, `creator.rednote.com` (rednote 创作服务平台), already logged 
   empty part of the page (Escape does nothing; the × clears the choice). 公开可见, 定时发布 off, no 地点.
 - **Step 5: STOP before 发布** (Hao: 「最后你点击那个发送的时候，你停一下吧，让我看一眼」) — send him screenshots of the filled
   form and wait for his word. After 发布 → 「发布成功」; 笔记管理 shows the note first, tagged 审核中.
-- **Step 6** (置顶评论) is still his, from the phone app.
+- **Step 6 is retired — no pinned comment** (Hao, 2026-12-05: 「置顶评论就算了吧…以前我都没有发…没有什么太多用」). He never
+  posted one, so 28 episodes' packages carried a comment nobody saw. From Ep50 a package has NO 置顶评论 section and the
+  hand-over never asks for one. What the comment used to carry now lives elsewhere:
+  the MUSIC CREDIT (the bed is Kevin MacLeod's "Meditation Impromptu 01", CC BY 4.0 — attribution is a licence
+  condition, not a courtesy) is one small grey line at the foot of the END CARD, baked into the film
+  (「音乐 Meditation Impromptu 01 · Kevin MacLeod (incompetech.com) · CC BY 4.0」), and a `credits` entry on the site
+  episode (added to seq 19 and 23–49 on 2026-12-05); SOURCES stay in the package's note lines for the desk's record,
+  and a source goes into the 正文 only when the claim needs it.
 - The 笔记管理 list gives every note's real post time (China time) — use it for `publishedAt` instead of guessing.
 
 ## 10. Integrity rules
