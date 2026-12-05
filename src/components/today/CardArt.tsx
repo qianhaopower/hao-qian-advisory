@@ -1415,6 +1415,25 @@ const SCENES: Record<string, (lang: Lang) => ReactNode> = {
       <Label lang={lang} x={270} y={196} s={15} zh="406 / 1000" en="406 / 1000" es={15} />
     </>
   ),
+  "fi-lower-friction": (lang) => (
+    <>
+      <Ground />
+      <path d="M62 44a30 30 0 1 0 30 40a25 25 0 0 1-30-40z" fill={SUN} />
+      <Spark x={118} y={56} r={6} />
+      <circle cx={58} cy={184} r={12} fill={GOLD} />
+      <path d="M70 184h30M90 184v10M98 184v8" strokeWidth={4} />
+      <rect x={136} y={196} width={96} height={14} rx={7} fill={PAPER} />
+      <path d="M140 196c0-24 12-36 28-36l10 12c10 10 30 12 46 16c6 2 6 8 6 8z" fill={BLUE} />
+      <path d="M176 172l10-7M185 180l10-7M194 186l10-6" stroke={PAPER} strokeWidth={3} />
+      <rect x={246} y={196} width={96} height={14} rx={7} fill={PAPER} />
+      <path d="M250 196c0-24 12-36 28-36l10 12c10 10 30 12 46 16c6 2 6 8 6 8z" fill={BLUE} />
+      <path d="M286 172l10-7M295 180l10-7M304 186l10-6" stroke={PAPER} strokeWidth={3} />
+      <path d="M196 146c14-34 60-52 104-58" strokeDasharray="3 8" />
+      <path d="M312 98V60" strokeWidth={4} />
+      <path d="M312 60l24 9-24 9z" fill={CORAL} />
+      <Label lang={lang} x={206} y={50} s={20} zh="今晚摆好" en="set out tonight" es={15} />
+    </>
+  ),
 };
 
 /* A card whose own drawing has not been made yet borrows its pillar's. */

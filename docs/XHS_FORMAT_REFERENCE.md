@@ -251,7 +251,7 @@ comment instead, once per episode.
    publish ~1/day.
 
 ### The posting click-path (from Hao's Loom of the Ep41 post, 2026-11-07 — the steps a future agent would replay)
-Web, Chrome, `creator.xiaohongshu.com` (rednote 创作服务平台), already logged in as 不内耗的人生:
+Web, Chrome, `creator.rednote.com` (rednote 创作服务平台), already logged in as 不内耗的人生 (the `creator.xiaohongshu.com` address is logged out in his Chrome):
 1. 发布笔记 → 上传视频: the file from `~/Downloads` (the exact upload file named in the posting .md). Wait for the
    upload bar; 设置封面 defaults to frame 1 — leave it (our cover IS frame 1).
 2. 标题: copy the `## 标题` line from the posting .md; paste. ≤ 20 字.
@@ -261,10 +261,27 @@ Web, Chrome, `creator.xiaohongshu.com` (rednote 创作服务平台), already log
    自主声明 / 可见范围 / 定时发布 left at defaults (publish now, 公开).
 5. 发布 → 「发布成功」; the 笔记管理 grid then shows the new note first.
 6. 置顶评论: not in the web flow — posted from the phone app on the note after publishing (置顶 from the comment's menu).
-Automation: this is a plain click/type sequence except step 1 — a browser extension cannot set a file input from disk,
-so the file picker needs desktop control (computer use) or a drag-and-drop from Finder; everything else is doable with
-Claude in Chrome. Neither tool is enabled in the desk session as of 2026-11-07; Hao would turn them on in the Claude
-desktop app first. Until then the agent hands over the .md link + file path and Hao clicks.
+**Automated since 2026-12-05 (Ep49 降低阻力 — the desk posted it; Hao: 「每次我点也挺烦的」).** What actually works:
+- **Site: `https://creator.rednote.com/new/home`** — his Chrome is logged in there as 不内耗的人生. `creator.xiaohongshu.com` is
+  logged OUT in that Chrome (it redirects to the SMS login page); never start there.
+- **Tools:** Claude in Chrome. In the VS Code chat they exist only after Hao sends a message starting with `@browser`
+  (mid-conversation is fine); `/chrome` → "Enabled by default" makes it permanent.
+- **Step 1, the file** (230 MB; the extension's own upload stops at 10 MB and its clicks never open the native chooser):
+  click 上传视频 with the extension so the button holds focus, then by OS keyboard (`osascript`, System Events): activate
+  Chrome, AXRaise the "rednote Creator Center" window, check it is frontmost, Space → the file sheet opens → Cmd+Shift+G,
+  paste the path, Return, Return. Check frontmost before every keystroke; save and restore his clipboard. Hao approved
+  this keyboard step (「选2，全交给你」); he must not touch the computer for that minute.
+- **Steps 2–3:** `type` the title (counter n/20), then each paragraph + Enter + one U+3000 + Enter.
+- **Tags, one at a time:** `type` "#tag", wait 2 s, screenshot, click the row that matches EXACTLY (#跑步 and #运动 were the
+  second row), zoom to see it turned blue, then the next. A click on a popup that has already closed lands on the
+  recommended-topic chips below and inserts a wrong topic (one Backspace removes a topic chip).
+- **Step 4:** 原创声明 switch → tick 「我已阅读并同意《原创声明须知》」 → 声明原创. Then 内容类型声明 (the dropdown under it) →
+  内容来源声明 → 自主拍摄 (row reads 「自主拍摄 · 拍摄于 <date>」) — Hao sets this every time. Close that menu by clicking an
+  empty part of the page (Escape does nothing; the × clears the choice). 公开可见, 定时发布 off, no 地点.
+- **Step 5: STOP before 发布** (Hao: 「最后你点击那个发送的时候，你停一下吧，让我看一眼」) — send him screenshots of the filled
+  form and wait for his word. After 发布 → 「发布成功」; 笔记管理 shows the note first, tagged 审核中.
+- **Step 6** (置顶评论) is still his, from the phone app.
+- The 笔记管理 list gives every note's real post time (China time) — use it for `publishedAt` instead of guessing.
 
 ## 10. Integrity rules
 

@@ -526,4 +526,16 @@ export const TODAY_CARDS: TodayCard[] = [
       when: "At your next meal",
     },
   },
+  {
+    episode: "fi-lower-friction",
+    pillar: "exercise",
+    do: "今晚把鞋摆好，\n脑子里过几遍。",
+    why: "早上不想动，多半不是怕累，是出门前要做的决定太多。头天晚上备好、过一遍，阻力就降下来。",
+    when: "睡前",
+    en: {
+      do: "Tonight, set out your shoes and run the morning through in your head.",
+      why: "What stops a morning run is rarely the run. It is the dozen small decisions before the door. Set things out and rehearse the night before, and the resistance drops.",
+      when: "Before bed",
+    },
+  },
 ];
