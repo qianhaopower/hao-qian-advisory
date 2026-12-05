@@ -58,6 +58,7 @@ const EDGES: [string, string][] = [
   ["video:pushed-harder", "series:working-theory"],
   ["video:cognitive-defusion", "series:working-theory"],
   ["video:positive-feedback", "series:working-theory"],
+  ["video:managers-code-again", "series:working-theory"],
   // Friends Intelligence, spoken: the book's chapters, on camera in Chinese
   ["video:fi-sleep-daylight", "book:friends-intelligence"],
   ["video:fi-coffee", "book:friends-intelligence"],

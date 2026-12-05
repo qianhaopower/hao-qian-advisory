@@ -864,7 +864,9 @@
   "file": "/Users/haoqian/Movies/broll-library/4804.mp4",
   "url": "https://mixkit.co/free-stock-video/two-people-working-in-a-large-office-4804/",
   "license": "Mixkit Free License (commercial OK, no attribution)",
-  "used_in": []
+  "used_in": [
+   "ep27"
+  ]
  },
  {
   "id": "1803",
@@ -1087,7 +1089,9 @@
   "file": "/Users/haoqian/Movies/broll-library/4904.mp4",
   "url": "https://mixkit.co/free-stock-video/man-and-woman-commenting-on-an-image-on-a-laptop-4904/",
   "license": "Mixkit Free License (commercial OK, no attribution)",
-  "used_in": []
+  "used_in": [
+   "ep27"
+  ]
  },
  {
   "id": "42649",
@@ -2301,7 +2305,7 @@
    "ep18"
   ],
   "mood": "serious",
-  "note": "ends in a collar grab from ~4.4 s — too aggressive for workplace-tension beats (Hao, Ep. 22)"
+  "note": "ends in a collar grab from ~4.4 s \u2014 too aggressive for workplace-tension beats (Hao, Ep. 22)"
  },
  {
   "id": "248",
@@ -2890,7 +2894,9 @@
   "file": "/Users/haoqian/Movies/broll-library/46763.mp4",
   "url": "https://mixkit.co/free-stock-video/woman-replying-to-messages-on-her-phone-46763/",
   "license": "Mixkit Free License (commercial OK, no attribution)",
-  "used_in": [],
+  "used_in": [
+   "ep27"
+  ],
   "mood": "neutral"
  },
  {
@@ -10050,6 +10056,68 @@
   "bright": true,
   "file": "/Users/haoqian/Movies/broll-library/47968.mp4",
   "url": "https://mixkit.co/free-stock-video/woman-talking-on-the-phone-stressed-next-to-a-broken-down-47968/",
+  "license": "Mixkit Free License (commercial OK, no attribution)",
+  "used_in": []
+ },
+ {
+  "id": "1735",
+  "slug": "a-developer-typing-on-a-laptop-top-view",
+  "tags": [
+   "code",
+   "developer",
+   "software",
+   "typing",
+   "laptop",
+   "programming",
+   "a",
+   "developer",
+   "typing",
+   "on",
+   "a",
+   "laptop",
+   "top",
+   "view"
+  ],
+  "width": 1280,
+  "height": 720,
+  "duration": 15.0,
+  "luma": 133,
+  "bright": true,
+  "file": "/Users/haoqian/Movies/broll-library/1735.mp4",
+  "url": "https://mixkit.co/free-stock-video/a-developer-typing-on-a-laptop-top-view-1735/",
+  "license": "Mixkit Free License (commercial OK, no attribution)",
+  "used_in": [
+   "ep27"
+  ]
+ },
+ {
+  "id": "50609",
+  "slug": "hands-working-with-mouse-and-keyboard-over-a-white-desk",
+  "tags": [
+   "software",
+   "keyboard",
+   "mouse",
+   "desk",
+   "computer",
+   "hands",
+   "hands",
+   "working",
+   "with",
+   "mouse",
+   "and",
+   "keyboard",
+   "over",
+   "a",
+   "white",
+   "desk"
+  ],
+  "width": 1280,
+  "height": 720,
+  "duration": 9.6,
+  "luma": 173,
+  "bright": true,
+  "file": "/Users/haoqian/Movies/broll-library/50609.mp4",
+  "url": "https://mixkit.co/free-stock-video/hands-working-with-mouse-and-keyboard-over-a-white-desk-50609/",
   "license": "Mixkit Free License (commercial OK, no attribution)",
   "used_in": []
  }

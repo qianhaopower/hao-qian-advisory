@@ -814,6 +814,38 @@ export const EPISODES: VideoEpisode[] = [
       "My 7-year-old changed my behaviour with one sentence, and she wasn't even trying.\n\nYesterday she said: \"Dad, you spread the jam much better than I do.\"\n\nThis morning I caught myself working really hard on her toast. Spreading it smoother. Hoping to hear it again.\n\nThat's positive feedback doing its job on a 40-year-old. We all know it works. We're just too busy to say it.\n\nOne minute on the jam toast, and the only rule I took from it: when you see good work, say it. In public. Out loud.\n\nWho did you praise out loud this week?\n\nhttps://haoqian.co/videos/positive-feedback\n\n#WorkingTheory #Leadership\n\nMusic: Kevin MacLeod (incompetech.com)",
     linkedinTags: ["WorkingTheory", "Leadership"],
   },
+  {
+    slug: "managers-code-again",
+    series: "working-theory",
+    sequence: 27,
+    title: "Managers, You Can Code Again",
+    status: "draft",
+    publishedAt: "2026-12-05",
+    language: "en",
+    durationSeconds: 117,
+    hook: "It's the best time for IT managers to pick up their keyboards and start writing code again.",
+    summary:
+      "Most engineering managers stopped coding when the job filled up with one-on-ones, urgent messages and incidents. Hao's case is that the same job trained the two skills working with AI agents asks for. Context switching: driving twenty agents that each want your attention is a manager's ordinary day. And patterns: when to add a test, when the cost is about to climb, when reliability will drop, when an incident is getting worse. The agents take the details, you catch the signals. You no longer need to remember what a factory method looks like; have the agent write it, then review the code. An invitation rather than a warning: pick up the keyboard, or use your voice, and start coding again.",
+    videoUrl:
+      "https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/managers-code-again.mp4",
+    aspect: "9:16",
+    poster: "/videos/managers-code-again/poster.jpg",
+    captions: "/videos/managers-code-again/captions.vtt",
+    transcript: [
+      "It's the best time for IT managers to pick up their keyboards and start writing code again. Why? Because we have two superpowers. The first one is context switching, the second one is patterns in our head, and both are necessary in the age of AI.",
+      "Because as managers, we are forced to context switch very frequently. What is my next one-on-one? I have to think about the previous one-on-one things. What is this Slack message saying? It's a text wall, and I have to reply in a few minutes because it sounds urgent. Constantly, we load things into our head and deal with emergencies. This is exactly what's needed when you're driving an army of agents. Imagine you have 20 agents running, and a lot of them need your attention, and you switch contexts in your head to check what is going on in each of them. You are using your muscle memory of context switching.",
+      "The second thing is about patterns. We might not know the details of the code as well as others. However, we know patterns: when to apply a test, when the cost is likely going to increase, when it is likely the reliability is going to drop, so we have to pay special attention, what are the signals that the incident is deteriorating, so we have to do something immediately. These patterns will help us in the age of AI very fast, because essentially you can offload a lot of details to the agents, and you can pick up the signal for the patterns. You know exactly when to push the tests to the left, so you're not relying on customers to detect your problems.",
+      "You don't really have to know what a factory method design pattern is in detail anymore, because you can force your agents to do it, and then you review the code. So with these two superpowers, it's the best time for managers to pick up your keyboards, or use voice input, to start coding again.",
+    ],
+    keyPoints: [
+      "Context switching is a manager's muscle memory, and it is exactly what running many agents at once asks for.",
+      "Managers may not know the details of the code, but they know the patterns: when to add a test, when cost or reliability is about to move, when an incident is getting worse. The agents take the details; you catch the signals.",
+      "You do not need the syntax back: have the agent write it, then review the code.",
+    ],
+    linkedinCaption:
+      "I'm an engineering manager, and I'm writing code again.\n\nNot because I suddenly remembered all the syntax. I haven't.\n\nIt's because the job has been training us for this without telling us.\n\nTwo things managers already do all day:\n\n1. Context switching.\nThe next one-on-one. The long Slack message that sounds urgent. The incident.\nRunning 20 AI agents feels a lot like that.\n\n2. Knowing patterns.\nWhen to add a test. When the cost is about to climb. When an incident is getting worse.\nThe agents take the details. You catch the signals.\n\nSo if you stopped coding years ago, you are less rusty than you think.\nAsk the agent to write it. Then review it.\n\nTwo minutes on why this is a good time to pick up the keyboard again (or just talk to it).\n\nIf you did, what would you build first?\n\nhttps://haoqian.co/videos/managers-code-again\n\n#WorkingTheory #Leadership #AI\n\nMusic: Kevin MacLeod (incompetech.com)",
+    linkedinTags: ["WorkingTheory", "Leadership", "AI"],
+  },
   /* ------------------------------------------------------------------ */
   /* Friends Intelligence · 中文 · 小红书                                 */
   /* Captions and transcripts are Hao's spoken words (voice-first, no    */

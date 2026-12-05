@@ -1,0 +1,118 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.820
+It's the best time for IT managers to pick up their keyboards
+
+00:00:03.820 --> 00:00:06.500
+and start writing code again.
+
+00:00:06.500 --> 00:00:06.940
+Why?
+
+00:00:06.940 --> 00:00:09.220
+Because we have two superpowers.
+
+00:00:09.220 --> 00:00:11.560
+The first one is context switching,
+
+00:00:11.560 --> 00:00:13.560
+the second one is patterns in our head,
+
+00:00:13.560 --> 00:00:17.060
+and both are necessary in the age of AI.
+
+00:00:17.060 --> 00:00:21.320
+Because as managers, we are forced to context switch very frequently.
+
+00:00:21.320 --> 00:00:23.680
+What is my next one-on-one?
+
+00:00:23.680 --> 00:00:26.320
+I have to think about the previous one-on-one things.
+
+00:00:26.320 --> 00:00:28.520
+What is this Slack message saying?
+
+00:00:28.520 --> 00:00:29.740
+It's a text wall,
+
+00:00:29.740 --> 00:00:33.500
+and I have to reply in a few minutes because it sounds urgent.
+
+00:00:33.500 --> 00:00:37.420
+Constantly, we load things into our head and deal with emergencies.
+
+00:00:37.420 --> 00:00:41.260
+This is exactly what's needed when you're driving an army of agents.
+
+00:00:41.260 --> 00:00:43.280
+Imagine you have 20 agents running,
+
+00:00:43.280 --> 00:00:45.940
+and a lot of them need your attention,
+
+00:00:45.940 --> 00:00:50.180
+and you switch contexts in your head to check what is going on in each of them.
+
+00:00:50.180 --> 00:00:53.960
+You are using your muscle memory of context switching.
+
+00:00:53.960 --> 00:00:55.200
+The second thing is about patterns.
+
+00:00:55.200 --> 00:00:58.980
+We might not know the details of the code as well as others.
+
+00:00:58.980 --> 00:01:00.240
+However, we know patterns:
+
+00:01:00.240 --> 00:01:02.020
+when to apply a test,
+
+00:01:02.020 --> 00:01:05.320
+when the cost is likely going to increase,
+
+00:01:05.320 --> 00:01:08.580
+when it is likely the reliability is going to drop,
+
+00:01:08.580 --> 00:01:10.740
+so we have to pay special attention,
+
+00:01:10.740 --> 00:01:14.960
+what are the signals that the incident is deteriorating,
+
+00:01:14.960 --> 00:01:16.960
+so we have to do something immediately.
+
+00:01:16.960 --> 00:01:20.420
+These patterns will help us in the age of AI very fast,
+
+00:01:20.420 --> 00:01:24.720
+because essentially you can offload a lot of details to the agents,
+
+00:01:24.720 --> 00:01:27.740
+and you can pick up the signal for the patterns.
+
+00:01:27.740 --> 00:01:30.680
+You know exactly when to push the tests to the left,
+
+00:01:30.680 --> 00:01:34.360
+so you're not relying on customers to detect your problems.
+
+00:01:34.360 --> 00:01:39.600
+You don't really have to know what a factory method design pattern is in detail anymore,
+
+00:01:39.600 --> 00:01:42.300
+because you can force your agents to do it,
+
+00:01:42.300 --> 00:01:44.860
+and then you review the code.
+
+00:01:44.860 --> 00:01:46.080
+So with these two superpowers,
+
+00:01:46.080 --> 00:01:49.200
+it's the best time for managers to pick up your keyboards,
+
+00:01:49.200 --> 00:01:52.500
+or use voice input, to start coding again.

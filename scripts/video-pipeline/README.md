@@ -114,3 +114,22 @@ to one or two words anyway.
 B-ROLL TEMPERATURE (Hao, Ep. 22: a clip of one man grabbing another's collar was "太夸张"): real footage
 must never be more dramatic than what he says. Workplace tension = a serious conversation, not a fight —
 no grabbing, shoving, shouting, thrown papers. Watch the WHOLE window you bake, not only its first frame.
+
+## English v3 chain helpers (since Ep. 27, 2026-12-05)
+
+The WT look is the FI v3 compositor in English mode (`docs/XHS_GRAPHICS_V2_PLAN.md` §11). Two helpers live here so the
+chain is not re-typed every episode:
+
+- `wt_post_cut.py <episode dir> ["whisper prompt"]` — run with `/usr/bin/python3` right after
+  `scripts/xhs-pipeline/cut_by_edl.py`: the simple voice chain (HP80 → 1.7:1 comp → linear gain to −14 LUFS → oversampled
+  limiter), mux to `source_ready.mp4`, `work/audio.wav`, and mlx-whisper English word times in `work/mlx_words.json`.
+  Then `blocks_to_captions_en.py` → `kara_align_en.py --retime` → `compose_v3.py fx_v3_en.json`.
+- `make_agents_grid.py` — Ep. 27's drawn inserts (a console of 20 agents with a focus ring hopping between the ones
+  that ask for attention; `--write` = one agent typing greeked code). A mechanism beat gets a drawn sim; use the file as
+  a compose_v3 `footage` clip (4:3 fills the 1000 px box).
+
+Whisper skips a repeated sentence now and then on a full-take pass (Ep. 27: the third read of the opening line was
+missing). Before choosing "the last read", run `silencedetect` on the take and transcribe any speech island the full
+pass left without words.
+
+The final mix can peak within 0.1 dB of full scale; the upload encode takes `-af volume=-0.8dB` (linear, nothing else).
