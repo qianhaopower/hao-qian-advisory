@@ -128,3 +128,42 @@ Lessons:
 - Slow motion below half speed needs in-between frames along the motion, not a cross-fade (double edges).
 - Light bloom: only small bright points. Lighting every bright ornament washed the tree out.
 - Leave the title its own room in the final framing (the tree stops lower and smaller than "as big as possible").
+
+## 2026，记一笔 / The year, written down (2026-12-10)
+
+Hao's year review: 69 s, 1080×1920, 中文 + English, no take ("先不出镜，直接出 v1"; tone 认真走心). `year_film.py`
+draws every frame in the library's own look — paper, ink, Newsreader / Songti SC, Plex Mono dates, the twelve months
+across the top with the page's months in ink — and nothing on screen is new material:
+
+| On screen | Where it comes from |
+| --- | --- |
+| 52 essays, 01.31 — 07.25, the running index | `src/content/writing.ts` (the script asserts 52) |
+| the Valentine's night market | `public/projects/balloons/street-2.jpg` (EXIF 2026-02-14, Box Hill Twilight Markets) |
+| "My book is finally published. It feels good." | the title of his own LinkedIn launch note, June 2026 |
+| pencil drawing → printed page | `original-092.jpg` (photographed upside down, turned upright) → `page-092.jpg` |
+| the 400-page hardcover in hand | the Fish Fun flip-through on the media shelf |
+| the first film | the archived Ep. 1 master, whole frame, as posted |
+| 68 films | published, non-edition entries of `src/content/videos.ts`, in order of publication (asserts 68) |
+| the music and the last scene | his own Passacaglia: the archived raw `IMG_2838`, the passage he approved for the piano film |
+
+The clock is the piano take (`src = T + OFF`): pages turn on onsets measured from the take, the last scene is the
+room the sound was recorded in — the same seconds of the same file, so picture and sound are in sync by construction —
+and the last page arrives after the final chord. The pull-out from the hands to the whole room is one eased move
+(exponential zoom), not the hard hands → person cut he flagged on the piano film. Audio is the piano line's chain
+(take untouched, linear gain to −16 LUFS, safety limiter); the grade of the piano scene is `piano-pipeline/build.py`'s.
+
+The closing line 「但行好事，莫问前程」 is his own working motto (2026-11-02); the English rendering is the desk's.
+The film says what happened, not what it meant — any "what I learned" line has to come from him.
+
+```sh
+P=scripts/fun-pipeline/year_film.py          # work folder ~/Movies/Fun-videos/year-2026/{src,work}
+curl -L -o ~/Movies/Fun-videos/year-2026/src/fish-fun-flip-through.mp4 \
+  https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/fish-fun-flip-through.mp4
+/usr/bin/python3 $P prep                     # audio.wav + the three frame folders (piano ≈ 1 min)
+/usr/bin/python3 $P sheet                    # one frame per chapter
+/usr/bin/python3 $P video && /usr/bin/python3 $P mux ~/Downloads/2026-记一笔-v1.mp4
+YEAR_LANG=en /usr/bin/python3 $P video && YEAR_LANG=en /usr/bin/python3 $P mux ~/Downloads/2026-The-Year-Written-Down-EN-v1.mp4
+```
+
+Every headline is checked to fit at one size per language (zh 82 px, en 70 px) — a line that has to shrink is rewritten,
+not shrunk. Frame 0 already carries "2026": WeChat Moments uses the first frame as the thumbnail.
