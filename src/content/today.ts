@@ -538,4 +538,16 @@ export const TODAY_CARDS: TodayCard[] = [
       when: "Before bed",
     },
   },
+  {
+    episode: "fi-dealing-dwelling",
+    pillar: "emotion",
+    do: "问自己一句：\n我在哪个D？",
+    why: "Dealing 是在处理，能导出一个行动；Dwelling 是反复咀嚼，没有行动。在 Dealing 就继续，在 Dwelling 就停。",
+    when: "焦虑放不下时",
+    en: {
+      do: "Ask yourself: which D am I in?",
+      why: "Dealing ends in an action. Dwelling chews the same thought and ends in nothing. If you are dealing, keep going; if you are dwelling, stop.",
+      when: "When a worry won't let go",
+    },
+  },
 ];

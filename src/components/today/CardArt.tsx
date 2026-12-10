@@ -1434,6 +1434,21 @@ const SCENES: Record<string, (lang: Lang) => ReactNode> = {
       <Label lang={lang} x={206} y={50} s={20} zh="今晚摆好" en="set out tonight" es={15} />
     </>
   ),
+  "fi-dealing-dwelling": (lang) => (
+    <>
+      <Ground />
+      <Buddy x={70} y={150} r={40} eyes="dot" mouth="o" />
+      <path d="M124 110c40-18 82-20 122-16" strokeWidth={4} />
+      <path d="M232 80l16 13-17 9" strokeWidth={4} />
+      <Tick x={290} y={92} r={15} />
+      <Label lang={lang} x={186} y={66} s={18} zh="处理" en="dealing" es={15} />
+      <path d="M124 176h56" strokeWidth={4} />
+      <circle cx={206} cy={176} r={24} strokeWidth={4} strokeDasharray="5 7" />
+      <path d="M224 152l10 8-11 8" strokeWidth={4} />
+      <Cross x={290} y={176} r={15} />
+      <Label lang={lang} x={330} y={150} s={16} zh="瞎琢磨" en="dwelling" es={13} a="end" />
+    </>
+  ),
 };
 
 /* A card whose own drawing has not been made yet borrows its pillar's. */
