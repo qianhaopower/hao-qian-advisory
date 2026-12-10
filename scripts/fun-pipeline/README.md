@@ -129,41 +129,81 @@ Lessons:
 - Light bloom: only small bright points. Lighting every bright ornament washed the tree out.
 - Leave the title its own room in the final framing (the tree stops lower and smaller than "as big as possible").
 
-## 2026，记一笔 / The year, written down (2026-12-10)
+## 2026 · 我的 AI 元年 / My year one with AI (2026-12-10)
 
-Hao's year review: 69 s, 1080×1920, 中文 + English, no take ("先不出镜，直接出 v1"; tone 认真走心). `year_film.py`
+Hao's year review: 70 s, 1080×1920, 中文 + English, no take ("先不出镜，直接出 v1"; tone 认真走心). `year_film.py`
 draws every frame in the library's own look — paper, ink, Newsreader / Songti SC, Plex Mono dates, the twelve months
-across the top with the page's months in ink — and nothing on screen is new material:
+across the top with the page's months in ink.
+
+**v1** (the morning's first pass, `2026-记一笔-v1`) was a plain ledger: essays, balloons, the two books, the first film,
+68 films, piano, a motto. **v2** follows the notes on his year he then sent (a summary from another thread): the theme is
+his — 「我的 AI 元年」 — each thing done carries its small true number (9 balloons, thirty-odd copies, an auto-reply),
+and the turn at the piano is his own closing paragraph, cut to the bone: one of these used to be a full year → with AI,
+ideas get built before they cool → almost 39, probably an ordinary guy → so what? → if it's fun, do it; just play.
 
 | On screen | Where it comes from |
 | --- | --- |
-| 52 essays, 01.31 — 07.25, the running index | `src/content/writing.ts` (the script asserts 52) |
-| the Valentine's night market | `public/projects/balloons/street-2.jpg` (EXIF 2026-02-14, Box Hill Twilight Markets) |
-| "My book is finally published. It feels good." | the title of his own LinkedIn launch note, June 2026 |
+| the Valentine's night market | `public/projects/balloons/street-2.jpg` (EXIF 2026-02-14, Box Hill) |
+| 9 balloons, A$75 · thirty-odd copies sold · "Goldie should be bigger" · almost ten years a manager | **his word** (his notes; Square / KDP not checked) |
 | pencil drawing → printed page | `original-092.jpg` (photographed upside down, turned upright) → `page-092.jpg` |
 | the 400-page hardcover in hand | the Fish Fun flip-through on the media shelf |
-| the first film | the archived Ep. 1 master, whole frame, as posted |
+| 17 repos · 950 commits, the calendar | `prep github`: every 2026 commit on the default branches of his own GitHub, one square per Melbourne day (counted 2026-12-10; his notes said "at least 518") |
 | 68 films | published, non-edition entries of `src/content/videos.ts`, in order of publication (asserts 68) |
+| "a few hundred fans" | 小红书 219 followers on 2026-11-26 (signals log); LinkedIn's 2,875 are mostly older connections — which is why the line says fans, not followers |
+| the potholes site | `prep site`: spotandfix.au, a phone-width screenshot on the day |
+| the email to the Premier, "an auto-reply" | his sent mail of 2026-12-05, read to check the wording: subject and paragraph are verbatim; the only answer so far is the office's automatic reply. **Re-check before posting — a real reply changes the line.** |
 | the music and the last scene | his own Passacaglia: the archived raw `IMG_2838`, the passage he approved for the piano film |
+
+Kept out on purpose: his daughter's health, client names and fees, family money (his own instruction); the Premier is
+not named and the polling-booth story is not told; no revenue figures.
 
 The clock is the piano take (`src = T + OFF`): pages turn on onsets measured from the take, the last scene is the
 room the sound was recorded in — the same seconds of the same file, so picture and sound are in sync by construction —
-and the last page arrives after the final chord. The pull-out from the hands to the whole room is one eased move
-(exponential zoom), not the hard hands → person cut he flagged on the piano film. Audio is the piano line's chain
+and 「但是，管他呢？」 / "So what?" lands on the final chord. The pull-out from the hands to the whole room is one eased
+move (exponential zoom), not the hard hands → person cut he flagged on the piano film. Audio is the piano line's chain
 (take untouched, linear gain to −16 LUFS, safety limiter); the grade of the piano scene is `piano-pipeline/build.py`'s.
-
-The closing line 「但行好事，莫问前程」 is his own working motto (2026-11-02); the English rendering is the desk's.
-The film says what happened, not what it meant — any "what I learned" line has to come from him.
 
 ```sh
 P=scripts/fun-pipeline/year_film.py          # work folder ~/Movies/Fun-videos/year-2026/{src,work}
 curl -L -o ~/Movies/Fun-videos/year-2026/src/fish-fun-flip-through.mp4 \
   https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/fish-fun-flip-through.mp4
-/usr/bin/python3 $P prep                     # audio.wav + the three frame folders (piano ≈ 1 min)
+/usr/bin/python3 $P prep                     # audio, frame folders (piano ≈ 1 min), GitHub year, site screenshot
 /usr/bin/python3 $P sheet                    # one frame per chapter
-/usr/bin/python3 $P video && /usr/bin/python3 $P mux ~/Downloads/2026-记一笔-v1.mp4
-YEAR_LANG=en /usr/bin/python3 $P video && YEAR_LANG=en /usr/bin/python3 $P mux ~/Downloads/2026-The-Year-Written-Down-EN-v1.mp4
+/usr/bin/python3 $P check                    # no headline has to shrink (YEAR_LANG=en for the other edition)
+/usr/bin/python3 $P video && /usr/bin/python3 $P mux ~/Downloads/2026-我的AI元年-v2.mp4
+YEAR_LANG=en /usr/bin/python3 $P video && YEAR_LANG=en /usr/bin/python3 $P mux ~/Downloads/2026-My-Year-One-with-AI-EN-v2.mp4
 ```
 
-Every headline is checked to fit at one size per language (zh 82 px, en 70 px) — a line that has to shrink is rewritten,
-not shrunk. Frame 0 already carries "2026": WeChat Moments uses the first frame as the thumbnail.
+Every headline fits at one size per language (zh 82 px, en 70 px) — a line that has to shrink is rewritten, not
+shrunk. Frame 0 already carries "2026": WeChat Moments uses the first frame as the thumbnail.
+
+## 星期二晚上 · TUESDAY NIGHT — a music video (2026-12-10)
+
+One evening's photos (2026-12-08, 20:05–20:47, at home: Hao and Isabelle dancing against a white wall, jumping in
+the playroom, flying the toy drone, then chaos and Mum coming home) → a 52 s 9:16 music video for 朋友圈. Hao's
+brief: "炫酷…鼓点…一看就是专业的 music video", 电影感. **Home footage: never on the site.** Music: "Funkorama",
+Kevin MacLeod (incompetech.com), CC BY 4.0 — 101.1 bpm, first downbeat 2.351 s, band in at 7.10 s; film second =
+music second and every cut sits on that grid.
+
+Source: `Photos-1-001.zip` (616 Live Photos = HEIC + a 1.6–2.9 s MP4 each, 11 MOVs). Prep:
+
+```sh
+W=~/Movies/Fun-videos/jump-mv; mkdir -p $W/src $W/still $W/small $W/mask
+(cd $W/src && unzip -q ~/Downloads/Photos-1-001.zip)
+(cd $W/src && ls *.HEIC | xargs -P 8 -I{} sh -c 'sips -s format jpeg -Z 3024 "$1" --out "'$W'/still/${1%.HEIC}.jpg"' _ {})
+# make them upright: PIL ImageOps.exif_transpose on every still (409 of 616 carry an orientation tag)
+(cd $W/still && ls | xargs -P 8 -I{} sips -Z 1512 {} --out $W/small/{})
+xcrun swiftc -O -o scripts/fun-pipeline/bin/person_mask scripts/fun-pipeline/person_mask.swift -framework Vision -framework AppKit
+(cd $W/small && ls | xargs -n 80 ~/Documents/hao-qian-advisory/scripts/fun-pipeline/bin/person_mask $W/mask)   # ~1 min for 616
+# index.json: per photo, shooting time (sips creation), sharpness, people box — see the session that built it
+/usr/bin/python3 scripts/fun-pipeline/mv_film.py video 0 51.68 $W/work_full.mp4
+/usr/bin/python3 scripts/fun-pipeline/mv_film.py mux $W/work_full.mp4 ~/Downloads/星期二晚上-MV-v1.mp4
+```
+
+Lessons:
+- Person masks on the full 3024 px photo took 6 s each; at 1512 px, 0.17 s. Mask small, upscale the matte.
+- Live Photo MP4s are variable frame rate and decode at 1744×1308 (clean aperture): read them with
+  `-fps_mode passthrough` and scale to a known size.
+- Centre on the people by area-weighted mask x (the nearer person wins); for a pair, centre on the box of both.
+- A drone in a vertical crop gets lost: show the whole 16:9 frame in a widescreen window, words on the black.
+- White words on a white wall disappear; colour letters over a soft dark halo, no plate.

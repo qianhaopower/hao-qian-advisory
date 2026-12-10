@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""2026, written down — Hao's year in 69 seconds (one-off film, fun line).
+"""2026 · 我的 AI 元年 / My year one with AI — Hao's year in 70 seconds (one-off film, fun line).
 
-A quiet year review in the library's own look (paper, ink, Newsreader / Songti, Plex Mono
-dates). No take: every picture is something that already exists — the essay index, the
-street stall, the two books, the first film, the 68 posters — and the music is Hao's own
-Passacaglia (the passage he approved for the piano film), so the last scene is the room
-the sound was recorded in, in sync.
+A year review in the library's own look (paper, ink, Newsreader / Songti, Plex Mono dates).
+No take: every picture is something that already exists — the street stall, the two books,
+his GitHub year, the 68 posters, the potholes site, his email to the Premier — and the music
+is his own Passacaglia (the passage he approved for the piano film), so the last scene is the
+room the sound was recorded in, in sync.
 
-Nothing on screen is invented: counts come from src/content (52 essays, 68 published
-films), dates from the same files, the June line is the title of his own launch note.
+v1 (the same morning) was a plain ledger with no thesis. v2 follows Hao's own notes on the
+year: the theme is his (AI 元年), each thing done carries its small true number, and the turn
+at the piano is his own paragraph. Nothing on screen is invented — the README lists where
+every picture and number comes from, and which ones are his word alone.
 
-    year_film.py prep                 # audio + frame folders (once, ~3 min)
+    year_film.py prep                 # audio, frame folders, GitHub year, site screenshot (once)
     year_film.py still 23.5 [out.jpg] # one frame, to check
     year_film.py sheet                # contact sheet of every chapter
+    year_film.py check                # every headline fits at its one size
     year_film.py video                # work/video_<lang>.mp4
     year_film.py mux <out.mp4>        # + the music, bt709-tagged
     YEAR_LANG=en ...                  # the English edition (same cut, same sound)
@@ -32,7 +35,6 @@ LANG = os.environ.get("YEAR_LANG", "zh")
 PUB = f"{REPO}/public"
 
 PIANO_RAW = os.path.expanduser("~/Movies/Piano-videos/archive/ep01-passacaglia/ep01-passacaglia-raw-IMG_2838.MOV")
-EP1 = os.path.expanduser("~/Movies/WT-videos/archive/ep01-speaker-theory/ep01-speaker-theory-master.mp4")
 FLIP = f"{SRC}/fish-fun-flip-through.mp4"   # the media-shelf copy (books.ts → Fish Fun → video.src)
 LUT = f"{REPO}/scripts/video-pipeline/hlg709.cube"
 
@@ -61,7 +63,7 @@ C1, C2, C3, C4, C5 = T(361.44), T(366.44), T(371.48), T(379.81), T(384.69)
 C6, C7, C7B, C8, C9 = T(390.44), T(397.78), T(402.45), T(407.31), T(413.25)
 CHORD = T(419.55)                         # the final chord
 END = CHORD + 2.1                         # the room gives way to the last page
-TOTAL = T(MUSIC_OUT) + 1.2
+TOTAL = T(MUSIC_OUT) + 2.2
 PIANO_A, PIANO_B = 406.8, 423.2           # src span of the one long pull-out
 NFRAMES = round(TOTAL * FPS)
 
@@ -225,15 +227,6 @@ def blend(a, b, k):
 
 
 # ---- content read from the site's own files ----------------------------------------------------
-def essays():
-    s = open(f"{REPO}/src/content/writing.ts").read()
-    rows = re.findall(r'no: "([^"]+)",\s*title: "((?:[^"\\]|\\.)*)",\s*date: "([\d-]+)"', s)
-    rows = [(no, title.replace('\\"', '"'), date) for no, title, date in rows]
-    rows.sort(key=lambda r: (r[2], r[0]))
-    assert len(rows) == 52, len(rows)
-    return rows
-
-
 def episodes():
     s = open(f"{REPO}/src/content/videos.ts").read()
     eps = []
@@ -276,64 +269,20 @@ def words(canvas, t, t0, date, l1, l2=None, t2=None, sub=None):
 
 
 # ---- chapters: each draws its whole page for film time t ------------------------------------------
-def ch_intro(t):
+# v2 (2026-12-10, after Hao's own notes on the year): the theme is his — 「我的 AI 元年」 — and every
+# thing done comes with its small true number. The turn at the piano is his paragraph, in his words.
+def ch_title(t):
     im = page()
     put(im, line("2026", 300, INK), MX - 8, 900)             # there from frame 0: Moments shows the first frame
-    fade_up(im, line(Z("年底了，记一笔。", "The year, written down."), 62, INK2), MX, 1010, t, 0.7, dur=0.7)
-    return im
-
-
-def essay_strip():
-    if "essays" not in _imgs:
-        rows, rh = essays(), 72
-        im = Image.new("RGB", (WIN[2], rh * len(rows) + 4), PAPER)
-        d = ImageDraw.Draw(im)
-        fn, ft = font("mono", 22), font("serif", 38)
-        for i, (no, title, date) in enumerate(rows):
-            y = i * rh
-            d.line([(0, y), (WIN[2], y)], fill=HAIR, width=2)
-            d.text((0, y + 46), f"№ {no}", font=fn, fill=FAINT, anchor="ls")
-            while ft.getlength(title) > WIN[2] - 150:
-                title = title[:-2].rstrip() + "…"
-            d.text((150, y + 48), title, font=ft, fill=INK, anchor="ls")
-        d.line([(0, rh * len(rows)), (WIN[2], rh * len(rows))], fill=HAIR, width=2)
-        _imgs["essays"] = np.asarray(im, dtype=np.float32)
-    return _imgs["essays"]
-
-
-def ch_essays(t):
-    im = page(range(1, 8))
-    words(im, t, C1, "01.31 — 07.25", Z("一月，开始写。", "In January, I started writing."),
-          Z("到七月，52 篇。", "By July, 52 essays."), C1 + 2.9)
-    strip = essay_strip()
-    x, y, w, h = WIN
-    travel = strip.shape[0] - h
-    a, b = C1 + 0.5, C2 - 1.1                                  # the run from № 1 to № 52
-
-    def pos(tt):
-        return travel * smooth((tt - a) / (b - a))
-    # shutter blur: average the list over the frame's exposure, so the run does not strobe
-    acc = np.zeros((h, w, 3), np.float32)
-    n = 8
-    for k in range(n):
-        p = pos(t + (k / n - 0.5) / FPS)
-        p0 = int(p)
-        fr = p - p0
-        seg = strip[p0:p0 + h + 1]
-        acc += seg[:h] * (1 - fr) + seg[1:h + 1] * fr if seg.shape[0] > h else seg[:h]
-    edge = np.clip(np.minimum(np.arange(h), h - 1 - np.arange(h)) / 44.0, 0, 1)[:, None, None]   # rows fade in and out of the page
-    acc = acc / n * edge + np.array(PAPER, np.float32) * (1 - edge)
-    lst = Image.fromarray(np.clip(acc + 0.5, 0, 255).astype(np.uint8))
-    k = ease((t - C1) / 0.6)
-    im.paste(blend(Image.new("RGB", (w, h), PAPER), lst, k), (x, y))
+    fade_up(im, line(Z("我的 AI 元年。", "My year one with AI."), 80, INK), MX, 1030, t, 0.7, dur=0.7)
     return im
 
 
 def ch_balloons(t):
     im = page([2])
-    words(im, t, C2, "02.14", Z("二月，情人节的夜市，", "In February, a night market."),
-          Z("我在街边扎气球。", "I was twisting balloons."), C2 + 1.5)
-    k = (t - C2) / (C3 - C2)
+    words(im, t, C1, "02.14", Z("二月，情人节夜市卖气球。", "In February, a night market."),
+          Z("卖了 9 个，收入 75 澳元。", "I sold 9 balloons. A$75."), C1 + 2.0)
+    k = (t - C1) / (C2 - C1)
     pic = cover_crop(load(f"{PUB}/projects/balloons/street-2.jpg"), WIN[2], WIN[3], 1.0 + 0.05 * k, 0.5, 0.5)
     framed(im, pic, WIN[0], WIN[1])
     return im
@@ -341,27 +290,25 @@ def ch_balloons(t):
 
 def ch_book(t):
     im = page([6])
-    # the June lines are his own: the launch note was titled "My book is finally published. It feels good."
-    words(im, t, C3, "06.21", Z("六月，书终于出版了。", "My book is finally published."),
-          Z("感觉真好。", "It feels good."), C3 + 3.6)
+    words(im, t, C2, "06.21", Z("六月，我的书出版了。", "In June, my book came out."),
+          Z("到年底，卖了三十几本。", "It has sold thirty-odd copies."), C2 + 2.0)
     x, y, w, h = WIN
     ImageDraw.Draw(im).rectangle([x, y, x + w - 1, y + h - 1], fill=SURFACE, outline=LINE, width=2)
-    k = (t - C3) / (C4 - C3)
-    ch = round(800 * (1.0 + 0.035 * k))
+    k = (t - C2) / (C3 - C2)
+    ch = round(800 * (1.0 + 0.03 * clamp(k, 0, 1.2)))
     cov = load(f"{PUB}/friendsintelligence/cover.jpg")
     cw = round(ch * cov.width / cov.height)
-    c = cov.resize((cw, ch), Image.LANCZOS)
-    framed(im, c, x + (w - cw) // 2, y + (h - ch) // 2, BTN)
+    framed(im, cov.resize((cw, ch), Image.LANCZOS), x + (w - cw) // 2, y + (h - ch) // 2, BTN)
     return im
 
 
 def ch_daughter(t):
     im = page([7])
-    words(im, t, C4, "07.24", Z("七月，女儿的书也出版了。", "In July, my daughter's book"),
-          Z(None, "came out, too."), C4 + 0.3)
+    words(im, t, C3, "07.24", Z("七月，女儿的书也出版了。", "In July, my daughter's book"),
+          Z("她六岁。400 页。", "came out, too. She was six."), Z(C3 + 4.6, C3 + 0.3))
     x, y, w, h = WIN
     ImageDraw.Draw(im).rectangle([x, y, x + w - 1, y + h - 1], fill=SURFACE, outline=LINE, width=2)
-    k = (t - C4) / (C5 - C4)
+    k = (t - C3) / (C4 - C3)
     z = 1.0 + 0.03 * k
     pw = 884
     # her pencil original (photographed upside down — turned the right way up), then the printed page
@@ -370,39 +317,66 @@ def ch_daughter(t):
         _imgs["pencil"] = o.crop((40, 40, o.width - 40, o.height - 60))
     pencil, printed = _imgs["pencil"], load(f"{PUB}/books/fish-fun/page-092.jpg")
     ph = round(pw * printed.height / printed.width)
-    a = cover_crop(pencil, pw, ph, z)
-    b = cover_crop(printed, pw, ph, z)
-    pic = blend(a, b, smooth((t - (C4 + 2.0)) / 1.5))
+    pic = blend(cover_crop(pencil, pw, ph, z), cover_crop(printed, pw, ph, z), smooth((t - (C3 + 3.0)) / 1.6))
     framed(im, pic, x + (w - pw) // 2, y + (h - ph) // 2, BTN)
     return im
 
 
-def ch_six(t):
+def ch_notes(t):
     im = page([7])
-    words(im, t, C5, "07.24", Z("她六岁。", "She was six."),
-          Z("一本 400 页的精装书。", "A 400-page hardcover."), C5 + 1.9)
-    framed(im, seq_frame("flip", round((t - C5 + 0.25) * FPS)), WIN[0], WIN[1])
+    words(im, t, C4, "07.24", Z("她负责提修改意见：", "Her notes for me:"),
+          Z("“Goldie 要再大一点。”", "“Make Goldie bigger.”"), C4 + 1.5)
+    framed(im, seq_frame("flip", round((t - C4 + 0.25) * FPS)), WIN[0], WIN[1])   # the 400-page hardcover in hand
     return im
 
 
-def ch_camera(t):
-    im = page([8])
-    words(im, t, C6, "08.16", Z("八月，开始对着镜头说话。", "In August, I started"),
-          Z(None, "talking to a camera."), C6 + 0.3)
-    x, y, w, h = WIN
-    ImageDraw.Draw(im).rectangle([x, y, x + w - 1, y + h - 1], fill=SURFACE, outline=LINE, width=2)
-    f = seq_frame("ep1", round((t - C6 + 0.25) * FPS))        # the first film, whole, as it was posted
-    framed(im, f, x + (w - f.width) // 2, y + (h - f.height) // 2, BTN)
+def github():
+    if "gh" not in _imgs:
+        import json
+        _imgs["gh"] = json.load(open(f"{WORK}/gh/year.json"))
+    return _imgs["gh"]
+
+
+def shade(n):
+    return HAIR if n == 0 else BTN if n <= 2 else FAINT if n <= 5 else INK2 if n <= 11 else INK
+
+
+def ch_code(t):
+    """The year on GitHub, drawn from the commits themselves (prep github): one square a day."""
+    import datetime
+    g = github()
+    im = page(range(1, 13))
+    words(im, t, C5, f"{g['repos']} REPOS · {g['commits']} COMMITS",
+          Z("当了快十年经理，", "Almost ten years a manager."),
+          Z("今年又开始写代码了。", "This year, I wrote code again."), C5 + 0.45)
+    d = ImageDraw.Draw(im)
+    cell, pitch = 29, 33
+    bw, bh = 7 * pitch - (pitch - cell), 6 * pitch + 44
+    gapx = (WIN[2] - 3 * bw) // 2
+    fm = font("mono", 22)
+    a, b = C5 + 0.5, C5 + 3.9                                  # the year inks in, January to December
+    day0 = datetime.date(2026, 1, 1)
+    for m in range(1, 13):
+        ox = WIN[0] + ((m - 1) % 3) * (bw + gapx)
+        oy = WIN[1] + 6 + ((m - 1) // 3) * bh
+        d.text((ox, oy + 24), f"{m:02d}", font=fm, fill=FAINT, anchor="ls")
+        first = datetime.date(2026, m, 1)
+        nd = ((datetime.date(2026 + m // 12, m % 12 + 1, 1)) - first).days
+        for dd in range(nd):
+            day = first + datetime.timedelta(dd)
+            col, row = day.weekday(), (first.weekday() + dd) // 7
+            n = g["days"].get(day.isoformat(), 0)
+            k = ease((t - (a + (b - a) * (day - day0).days / 365)) / 0.3) if n else 0.0
+            c = tuple(round(HAIR[i] + (shade(n)[i] - HAIR[i]) * k) for i in range(3))
+            px, py = ox + col * pitch, oy + 44 + row * pitch
+            d.rectangle([px, py, px + cell - 1, py + cell - 1], fill=c)
     return im
 
 
 def wall_tiles():
     if "tiles" not in _imgs:
         tw, th = 86, 124
-        tiles = []
-        for _, _, poster in episodes():
-            p = load(poster)
-            tiles.append(cover_crop(p, tw, th, 1.0, 0.5, 0.42))
+        tiles = [cover_crop(load(poster), tw, th, 1.0, 0.5, 0.42) for _, _, poster in episodes()]
         assert len(tiles) == 68, len(tiles)
         _imgs["tiles"] = tiles
     return _imgs["tiles"]
@@ -410,17 +384,16 @@ def wall_tiles():
 
 def ch_wall(t):
     im = page(range(8, 13))
-    words(im, t, C7, "08.16 — 12.05", Z("然后，一条接一条。", "Then one after another."),
-          Z("到十二月，68 条。", "By December, 68 films."), C7B)
+    words(im, t, C6, "08.16 — 12.05", Z("八月，开始对着镜头说话。", "In August, I faced a camera."),
+          Z("68 条，新粉丝几百个。", "68 films, a few hundred fans."), C6 + 4.1)
     tiles = wall_tiles()
     cols, gap, tw, th = 10, 8, 86, 124
     x0 = WIN[0] + (WIN[2] - (cols * tw + (cols - 1) * gap)) // 2
     y0 = WIN[1] + 20
-    a, b = C7 + 0.35, C7B - 0.15                               # first tile … the 68th lands on the onset
+    a, b = C6 + 0.35, C6 + 3.9                                 # first tile … the 68th
     bg = Image.new("RGB", (tw, th), PAPER)
     for i, tile in enumerate(tiles):
-        ti = a + (b - a) * i / (len(tiles) - 1)
-        k = ease((t - ti) / 0.35)
+        k = ease((t - (a + (b - a) * i / (len(tiles) - 1))) / 0.35)
         if k <= 0.003:
             continue
         px, py = x0 + (i % cols) * (tw + gap), y0 + (i // cols) * (th + gap)
@@ -428,16 +401,82 @@ def ch_wall(t):
     return im
 
 
+def ch_potholes(t):
+    im = page([12])
+    words(im, t, C7, "12.01", Z("十二月，做了个数坑网站，", "In December, I built a site"),
+          Z("发给了州长。", "that counts potholes."), C7 + 1.5)
+    k = (t - C7) / (C8 - C7)
+    shot = load(f"{SRC}/spotandfix-phone.png")                 # spotandfix.au as it is today (prep site)
+    framed(im, cover_crop(shot, WIN[2], WIN[3], 1.0 + 0.03 * k, 0.5, 0.0), WIN[0], WIN[1])
+    return im
+
+
+LINK = (72, 105, 140)                                         # the site's blue: links only
+
+
+def email_card():
+    """His email of 2026-12-05, set in type: the real subject, the real paragraph."""
+    if "email" not in _imgs:
+        w, h = WIN[2], WIN[3]
+        im = Image.new("RGB", (w, h), SURFACE)
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, w - 1, h - 1], outline=LINE, width=2)
+        cx0, cy0, cx1, cy1 = 44, 84, w - 44, h - 84
+        d.rectangle([cx0, cy0, cx1, cy1], fill=PAPER, outline=BTN, width=2)
+        px, y = cx0 + 52, cy0 + 86
+        for label, val in (("TO", "THE PREMIER OF VICTORIA"), ("CC", "THE MINISTER FOR ROADS"), ("DATE", "05 DEC 2026")):
+            put(im, mono(label, 22, FAINT), px, y)
+            put(im, mono(val, 22, INK2), px + 110, y)
+            y += 46
+        y += 8
+        d.line([(px, y), (cx1 - 52, y)], fill=LINE, width=2)
+        y += 86
+        for s in ("One million potholes:", "an IT guy reporting for duty"):
+            put(im, line(s, 52, INK, cx1 - cx0 - 104), px, y)
+            y += 68
+        y += 26
+        body = ("You've promised to eliminate one million potholes. I'd like to help. I work in IT, "
+                "so I'm no use with a shovel, but I can build a website. So I did:")
+        f, cur = font("serif", 40), ""
+        rows = []
+        for wd in body.split():
+            if f.getlength((cur + " " + wd).strip()) > cx1 - cx0 - 104:
+                rows.append(cur)
+                cur = wd
+            else:
+                cur = (cur + " " + wd).strip()
+        rows.append(cur)
+        for r in rows:
+            put(im, line(r, 40, INK2, cx1 - cx0 - 104), px, y)
+            y += 56
+        y += 12
+        put(im, line("spotandfix.au", 40, LINK), px, y)
+        _imgs["email"] = im
+    return _imgs["email"]
+
+
+def ch_email(t):
+    im = page([12])
+    words(im, t, C7B, "12.05", Z("“铁锹不会用，网站会做。”", "I emailed it to the Premier."),
+          Z("州长回了：一封自动回复。", "I got a reply. An auto-reply."), C7B + 2.0)
+    im.paste(email_card(), (WIN[0], WIN[1]))
+    return im
+
+
 def scrim():
     if "scrim" not in _imgs:
-        g = np.zeros((H, W), np.float32)
         ys = np.arange(H, dtype=np.float32)
-        g[:] = (np.clip((ys - 1040) / 520, 0, 1) ** 1.5 * 0.62 * 255)[:, None]
+        g = np.repeat((np.clip((ys - 1040) / 520, 0, 1) ** 1.5 * 0.62 * 255)[:, None], W, axis=1)
         _imgs["scrim"] = Image.fromarray(g.astype(np.uint8))
     return _imgs["scrim"]
 
 
 LIGHT = (247, 243, 234)
+SAY = [   # (in, out, line 1, line 2) over the piano: his own paragraph, cut to the bone
+    (C8 + 0.45, C8 + 3.75, Z("以前，一年做成一件，", "One of these used to be"), Z("就算很充实了。", "a full year.")),
+    (C8 + 4.15, C8 + 7.75, Z("今年有了 AI，", "This year, with AI,"), Z("想法还没凉，就做出来了。", "ideas get built before they cool.")),
+    (C8 + 8.15, CHORD - 1.0, Z("我快 39 岁了，", "I'm almost 39."), Z("大概就是个普通人。", "Probably an ordinary guy.")),
+]
 
 
 def ch_piano(t):
@@ -445,35 +484,29 @@ def ch_piano(t):
     im = seq_frame("piano", round((t + OFF - PIANO_A) * FPS)).copy()
     im.paste((0, 0, 0), (0, 0, W, H), scrim())
     y1, y2 = 1400, 1492
-    # 1: the music is his, from September
-    fade_up(im, mono("09.21", 26, LIGHT), MX, y1 - 104, t, C8 + 0.55, C9 - 0.5)
-    fade_up(im, line(Z("你听到的这段钢琴，", "The piano you're hearing?"), HSIZE - 6, LIGHT), MX, y1, t, C8 + 0.65, C9 - 0.5)
-    fade_up(im, line(Z("是九月在家里录的。", "Recorded at home, in September."), HSIZE - 6, LIGHT), MX, y2, t, C8 + 1.7, C9 - 0.5)
-    # 2: the piece, and who is playing — gone before the last chord
-    fade_up(im, mono("PASSACAGLIA · HANDEL – HALVORSEN", 24, LIGHT), MX, y1 - 104, t, C9 + 0.75, CHORD - 1.5)
-    fade_up(im, line(Z("我自己弹的。", "That's me playing."), HSIZE - 6, LIGHT), MX, y1, t, C9 + 0.9, CHORD - 1.5)
+    credit = line("配乐 · Passacaglia · 我自己弹的", 34, LIGHT) if LANG == "zh" else mono("MUSIC · PASSACAGLIA · PLAYED BY ME", 24, LIGHT)
+    fade_up(im, credit, MX, y1 - 108, t, C8 + 0.45, CHORD - 1.0)
+    for t_in, t_out, a, b in SAY:
+        fade_up(im, line(a, HSIZE - 6, LIGHT), MX, y1, t, t_in, t_out)
+        fade_up(im, line(b, HSIZE - 6, LIGHT), MX, y2, t, t_in + 0.45, t_out)
+    # the last chord and the turn land together
+    fade_up(im, line(Z("但是，管他呢？", "So what?"), Z(104, 120), LIGHT), MX, 1470, t, CHORD - 0.05, dur=0.3)
     return im
 
 
 def ch_end(t):
     im = page(range(1, 13))
     t0 = END + 0.35
-    if LANG == "zh":
-        fade_up(im, line("但行好事，", 96, INK), MX, 820, t, t0, dur=0.8)
-        fade_up(im, line("莫问前程。", 96, INK), MX, 950, t, t0 + 0.25, dur=0.8)
-    else:
-        fade_up(im, line("Do good work.", 88, INK), MX, 800, t, t0, dur=0.8)
-        fade_up(im, line("Don't ask where", 88, INK), MX, 916, t, t0 + 0.25, dur=0.8)
-        fade_up(im, line("the road leads.", 88, INK), MX, 1032, t, t0 + 0.25, dur=0.8)
-    yb = 1100 if LANG == "zh" else 1180
-    fade_up(im, line(Z("2027 见。", "See you in 2027."), 58, INK2), MX, yb, t, t0 + 1.9, dur=0.7)
-    fade_up(im, mono("HAO QIAN · HAOQIAN.CO", 24, FAINT), MX, 1500, t, t0 + 2.4, dur=0.7)
+    fade_up(im, line(Z("有意思就去做，", "If it's fun, do it."), 92, INK), MX, 830, t, t0, dur=0.8)
+    fade_up(im, line(Z("想试就试，玩儿呗。", "Just play."), 92, INK), MX, 956, t, t0 + 0.3, dur=0.8)
+    fade_up(im, line(Z("2027 见。", "See you in 2027."), 58, INK2), MX, 1100, t, t0 + 2.0, dur=0.7)
+    fade_up(im, mono("HAO QIAN · HAOQIAN.CO", 24, FAINT), MX, 1500, t, t0 + 2.5, dur=0.7)
     return im
 
 
 # (start, page) — a page gives way to the next with a short dissolve that ends just after the onset
-CHAPTERS = [(0.0, ch_intro), (C1, ch_essays), (C2, ch_balloons), (C3, ch_book), (C4, ch_daughter),
-            (C5, ch_six), (C6, ch_camera), (C7, ch_wall), (C8, ch_piano), (END, ch_end)]
+CHAPTERS = [(0.0, ch_title), (C1, ch_balloons), (C2, ch_book), (C3, ch_daughter), (C4, ch_notes), (C5, ch_code),
+            (C6, ch_wall), (C7, ch_potholes), (C7B, ch_email), (C8, ch_piano), (END, ch_end)]
 
 
 def frame(t):
@@ -511,15 +544,47 @@ TO_RGB = "in_color_matrix=bt709:in_range=tv"
 
 
 def prep_clips():
-    os.makedirs(f"{WORK}/ep1", exist_ok=True)
     os.makedirs(f"{WORK}/flip", exist_ok=True)
-    # the first film (Ep. 1), whole frame, 484×860
-    run(["ffmpeg", "-v", "error", "-y", "-ss", "1.0", "-t", f"{C7 - C6 + 1.2:.2f}", "-i", EP1, "-vf",
-         f"fps={FPS},scale=518:920:{TO_RGB}:flags=lanczos,format=rgb24", *JPG, f"{WORK}/ep1/f%05d.jpg"])
     # Fish Fun in hand: the cover, the thickness of 400 pages
-    run(["ffmpeg", "-v", "error", "-y", "-ss", "0.9", "-t", f"{C6 - C5 + 1.2:.2f}", "-i", FLIP, "-vf",
+    run(["ffmpeg", "-v", "error", "-y", "-ss", "0.9", "-t", f"{C5 - C4 + 1.2:.2f}", "-i", FLIP, "-vf",
          f"fps={FPS},crop=1080:1130:0:360,scale={WIN[2]}:{WIN[3]}:{TO_RGB}:flags=lanczos,format=rgb24", *JPG,
          f"{WORK}/flip/f%05d.jpg"])
+
+
+def prep_github():
+    """The year's commits on Hao's own GitHub (default branches), one count per Melbourne day.
+    Needs the `gh` CLI logged in as him. Only totals reach the screen: no repo names."""
+    import json, datetime, collections
+    os.makedirs(f"{WORK}/gh", exist_ok=True)
+    gh = lambda *a: subprocess.run(["gh", *a], capture_output=True, text=True).stdout
+    repos = [r["name"] for r in json.loads(gh("repo", "list", "qianhaopower", "--limit", "200", "--json", "name,pushedAt,isFork"))
+             if not r["isFork"] and r["pushedAt"] >= "2026-01-01"]
+    seen, days, active = set(), collections.Counter(), set()
+    for r in repos:
+        out = gh("api", f"repos/qianhaopower/{r}/commits?since=2026-01-01T00:00:00Z&per_page=100", "--paginate",
+                 "-q", ".[] | [.sha, .commit.author.date] | @tsv")
+        for row in out.splitlines():
+            sha, iso = row.split("\t")[:2]
+            if sha in seen:
+                continue
+            seen.add(sha)
+            u = datetime.datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ")
+            dst = u < datetime.datetime(2026, 4, 4, 16) or u >= datetime.datetime(2026, 10, 3, 16)   # AEDT / AEST
+            d = (u + datetime.timedelta(hours=11 if dst else 10)).date()
+            if d.year == 2026:
+                days[d.isoformat()] += 1
+                active.add(r)
+    json.dump({"repos": len(active), "commits": sum(days.values()), "active_days": len(days), "days": days},
+              open(f"{WORK}/gh/year.json", "w"))
+    print(f"{len(active)} repos · {sum(days.values())} commits · {len(days)} days")
+
+
+def prep_site():
+    """spotandfix.au as a phone sees it today."""
+    chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
+         "--window-size=500,700", "--virtual-time-budget=12000", f"--user-data-dir={WORK}/chrome",
+         f"--screenshot={SRC}/spotandfix-phone.png", "https://spotandfix.au"], stderr=subprocess.DEVNULL)
 
 
 def prep_piano():
@@ -582,8 +647,8 @@ def mux(out):
 
 
 def sheet(out):
-    ts = [1.9, C1 + 1.2, C2 - 0.9, C2 + 3.5, C3 + 5.5, C4 + 1.6, C5 - 0.6, C5 + 4.0, C6 + 4.0, C7 + 2.5, C8 - 0.5,
-          C8 + 3.5, C9 + 3.2, CHORD + 0.5, END + 0.1, TOTAL - 1.0]
+    ts = [1.9, C1 + 3.6, C2 + 3.8, C3 + 1.8, C3 + 6.8, C4 + 3.6, C5 + 4.6, C6 + 5.6, C7 + 3.6, C7B + 3.8,
+          C8 + 2.6, C8 + 6.4, C8 + 10.2, CHORD + 0.6, END + 0.1, TOTAL - 1.0]
     cw, chh = 270, 480
     sh = Image.new("RGB", (cw * 8, chh * 2), (120, 120, 120))
     for i, t in enumerate(ts):
@@ -596,10 +661,18 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "info"
     os.makedirs(WORK, exist_ok=True)
     if cmd == "prep":
-        which = sys.argv[2:] or ["audio", "clips", "piano"]
+        which = sys.argv[2:] or ["audio", "clips", "piano", "github", "site"]
         "audio" in which and prep_audio()
         "clips" in which and prep_clips()
         "piano" in which and prep_piano()
+        "github" in which and prep_github()
+        "site" in which and prep_site()
+    elif cmd == "check":                                       # no headline may have to shrink to fit
+        for n in range(0, NFRAMES, 6):
+            frame(n / FPS)
+        bad = [k[0] for k in _lines if k[0] != "mono" and
+               sum(font(kk, k[1] if kk == "serif" else round(k[1] * 0.94)).getlength(x) for kk, x in runs(k[0])) > k[3]]
+        print(LANG, "lines that had to shrink:", bad or "none")
     elif cmd == "still":
         t = float(sys.argv[2])
         out = sys.argv[3] if len(sys.argv) > 3 else f"{WORK}/still_{LANG}_{t:.2f}.jpg"
