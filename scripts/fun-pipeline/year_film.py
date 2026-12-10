@@ -26,7 +26,15 @@ dozen things at walking pace, a page that says "thirty-six things; not done yet"
 more at a run, the room, his paragraph. Moving pictures are his own films (prep eps) and the take itself
 (prep live: him playing the piece you are hearing).
 
-    year_film.py prep                 # audio, frame folders, his films' clips, screenshots, GitHub year (once)
+v6 (2026-12-10, Hao: "用钢琴开始…大家明显知道是我在弹，然后逐渐渐变…大家就知道整个钢琴都是我弹的"; "国际象棋那个去掉";
+"那4个地点公开弹琴用 Google Maps"; "加一些 placeholder，到时候我再给你点照片") is a working cut, not for posting yet
+("不着急发，一点点慢慢做"). It opens on the pianist: the take, full frame, from the second he reaches for the keys;
+on a note the picture closes in and becomes the window of a page that says the piano is his, and only then does
+the count begin (forty-eight things now — chess is out). The public pianos are two pages: Google Maps of the
+four places (prep maps), then four frames waiting for his photographs. A page whose picture he has promised
+keeps its drawing and wears a dashed "photo slot" tag until the file is in src/photos/ (see SLOTS).
+
+    year_film.py prep                 # audio, frame folders, his films' clips, screenshots, maps, GitHub year (once)
     year_film.py still 23.5 [out.jpg] # one frame, to check
     year_film.py sheet                # contact sheet of every chapter
     year_film.py check                # every headline fits at its one size
@@ -72,7 +80,7 @@ WIN = (MX, 664, W - 2 * MX, 980)          # the picture window: x, y, w, h
 #   B  Passacaglia     361.40 – 426.2   the passage he approved for the piano film: forte … final chord
 # 357.5 – 361.4 is the stumble (docs/PIANO_FORMAT_REFERENCE.md) and is never played.
 GAP = 1.05                                # the silence between two pieces
-K_IN, K_OUT, K_FADE, K_T = 115.75, 184.6, 183.0, 1.0
+K_IN, K_OUT, K_FADE, K_T = 115.75, 184.6, 183.0, 1.7   # the film starts at 114.05: he reaches for the keys, then plays
 L_IN, L_OUT, L_FADE = 11.33, 99.6, 97.9
 L_T = round(K_T + (K_OUT - K_IN) + GAP, 2)
 A_IN, A_OUT, A_FADE = 306.66, 352.3, 350.6
@@ -99,7 +107,8 @@ def T(src):
 
 
 # pages turn on notes of the take (spectral-flux + bass onsets, src seconds)
-BEATSK = [120.73, 128.25, 133.66, 138.91, 143.17, 147.21, 151.78, 156.74, 161.56, 164.86, 169.95, 174.22, 178.05]
+OPEN_NOTE = 120.73                         # the note on which the opening picture starts closing in
+BEATSK = [128.25, 133.66, 138.91, 143.17, 147.21, 151.78, 156.74, 161.56, 164.86, 169.95, 174.22, 178.05]
 BEATSL = [11.35, 20.26, 24.41, 28.35, 32.66, 40.71, 44.85, 49.32, 53.97, 58.10, 66.73, 70.87, 75.18, 79.28, 83.67, 87.92]
 BEATS1 = [306.70, 315.29, 320.26, 326.26, 331.30, 336.36, 341.23]
 HINGE, CADENCE = T1(346.50), T1(349.43)   # the page before the forte; the cadence its second line lands on
@@ -110,6 +119,9 @@ CHORD = T(419.55)                         # the final chord
 END = CHORD + 2.1                         # the room gives way to the last page
 TOTAL = T(MUSIC_OUT) + 2.2
 PIANO_A, PIANO_B = 406.8, 423.2           # src span of the one long pull-out
+OPEN_SHRINK = TK(OPEN_NOTE)               # v6: the film opens on him playing, full frame, until this note …
+OPEN_PAGE = OPEN_SHRINK + 2.6             # … then the picture closes in, and by now it is the window of a page
+OPEN_BAND = 300                           # the top of the band of the full frame that ends up in the window
 NFRAMES = round(TOTAL * FPS)
 
 
@@ -380,10 +392,36 @@ def window(key, w, h, title=None, body=None):
 
 
 # ---- the seventeen things: each draws its whole page for film time t (t0 = its start, n = its number)
-def ch_title(t):
-    im = page()
-    put(im, line("2026", 300, INK), MX - 8, 900)             # there from frame 0: Moments shows the first frame
-    fade_up(im, line(Z("我的 AI 元年。", "My year one with AI."), 80, INK), MX, 1030, t, 0.7, dur=0.7)
+def ch_open(t):
+    """The film opens on the pianist (Hao: "用钢琴开始…大家明显知道是我在弹，然后逐渐渐变…大家就知道整个钢琴都是
+    我弹的"): the take, full frame, from the second he reaches for the keys — the title over it, there from frame 0
+    because Moments shows the first frame. On a note the picture closes in and becomes the window of a page that
+    says the piano is his; the first thing of the year dissolves in over that window."""
+    fr = seq_frame("open", round(t * FPS))
+    k = smooth((t - OPEN_SHRINK) / (OPEN_PAGE - OPEN_SHRINK))
+    if k <= 0.0:
+        im = fr.copy()
+    else:
+        im = page(ALLY)
+        fx, fy, fw, fh = (a + (b - a) * k for a, b in zip((0, 0, W, H), WIN))
+        x, y, w, h = round(fx), round(fy), round(fw), round(fh)
+        sh = W * fh / fw                                       # the band of the frame that fits the shrinking picture
+        sy = min(OPEN_BAND * k, H - sh)
+        im.paste(fr.resize((w, h), Image.LANCZOS, box=(0, sy, W, sy + sh)), (x, y))
+        ImageDraw.Draw(im).rectangle([x, y, x + w - 1, y + h - 1], outline=LINE, width=2)
+    a = 1 - smooth((t - (OPEN_SHRINK - 0.7)) / 0.7)             # the title lets go before the picture moves
+    if a > 0.003:
+        im.paste((0, 0, 0), (0, 0, W, H), scrim().point(lambda v: int(v * a)))
+        put(im, line("2026", 300, LIGHT), MX - 8, 1560, a)
+        k1 = ease((t - 0.7) / 0.7)
+        put(im, line(Z("我的 AI 元年。", "My year one with AI."), 80, LIGHT), MX, 1690, a * k1, (1 - k1) * 14)
+        k2 = ease((t - (K_T + 1.0)) / 0.7)
+        cr = line("配乐 · Kiss the Rain · 我自己弹的", 30, LIGHT) if LANG == "zh" else mono("MUSIC · KISS THE RAIN · PLAYED BY ME", 22, LIGHT)
+        put(im, cr, MX, 1800, a * k2, (1 - k2) * 14)
+    tw = OPEN_PAGE - 0.5
+    fade_up(im, mono("ONE EVENING · ONE TAKE", 26, FAINT), MX, DATE_Y, t, tw)
+    fade_up(im, line(Z("这条片子里的琴，", "All the piano in this film"), HSIZE, INK), MX, H1, t, tw + 0.1)
+    fade_up(im, line(Z("都是我自己弹的。", "is me, playing."), HSIZE, INK), MX, H2, t, tw + 1.1)
     return im
 
 
@@ -818,6 +856,8 @@ def ch_gym(t, t0, n):
     im = page(range(1, 13))
     words(im, t, t0, n, "PUSH · PULL · LEGS", Z("卧推加了 20 公斤。", "Bench press: up 20 kg."),
           Z("深蹲和硬拉也是。", "Squat and deadlift, too."), t0 + 1.2, slow=True)
+    if shown(im, t, t0, "gym"):
+        return im
     x, y, w, h = panel(im)
     d = ImageDraw.Draw(im)
     cy = y + 210
@@ -846,10 +886,11 @@ def ch_gym(t, t0, n):
         put(im, line(name, 40, INK2) if LANG == "zh" else mono(name, 26, INK2), x + 56, by)
         v = mono(val, 30, INK)
         put(im, v, x + w - 50 - v[0].width, by)
+    waiting(im, "gym")
     return im
 
 
-# -- the tank (Goldie, Zoey, Lulu and Stella in the colours of the site's FishSwim) and the chessboard --
+# -- the tank (Goldie, Zoey, Lulu and Stella in the colours of the site's FishSwim) --
 FISH = [   # (body, belly, width, x at t0, y, px/s, marks)
     ((227, 164, 39), (244, 205, 116), 240, 60, 150, 70, None),
     ((51, 49, 43), (87, 83, 74), 180, 560, 240, -52, None),
@@ -883,55 +924,140 @@ def fish(i):
     return _imgs[("fishL", i)] if v < 0 else spr
 
 
-def chess_pieces():
+# -- public pianos: the four places he names (year notes §9), on Google Maps (Hao: "那4个地点…用 Google Maps") --
+MAPS = f"{SRC}/maps"
+PLACES = [   # name on the page, lat, lng, map, photo slot — each checked against Google's own pin at street level
+    ("MELBOURNE CENTRAL", -37.8103, 144.9630, "melbourne", "piano-melbourne-central"),
+    ("FOREST HILL", -37.8356, 145.1649, "melbourne", "piano-forest-hill"),
+    ("WESTFIELD DONCASTER", -37.7850, 145.1262, "melbourne", "piano-doncaster"),
+    ("MARTIN PLACE · SYDNEY", -33.8678, 151.2097, "sydney", "piano-martin-place"),
+]
+MAP_VIEW = {   # map: (view centre lat, lng, zoom, where the pin is parked for the clean shot, panel w, h in film px)
+    "melbourne": (-37.82, 144.98, 11, (-37.669, 144.841), 936, 600),
+    "sydney": (-33.864, 151.175, 13, (-33.891, 151.277), 936, 372),
+}
+TAG_AT = [(0, -1), (0, 1), (0, -1), (0, 1)]                    # each name tag: above (−1) or below (+1) its pin
+G_RED, G_DARK = (234, 67, 53), (165, 30, 22)
+
+
+def gpin():
     def draw(d, s, im):
-        # the king, in ink
-        d.rounded_rectangle([14 * s, 196 * s, 126 * s, 220 * s], 6 * s, fill=INK)
-        d.polygon([(34 * s, 196 * s), (50 * s, 84 * s), (90 * s, 84 * s), (106 * s, 196 * s)], fill=INK)
-        d.rounded_rectangle([36 * s, 62 * s, 104 * s, 86 * s], 8 * s, fill=INK)
-        d.rectangle([64 * s, 8 * s, 76 * s, 64 * s], fill=INK)
-        d.rectangle([48 * s, 24 * s, 92 * s, 36 * s], fill=INK)
-        # a pawn, in paper
-        ox = 170
-        d.rounded_rectangle([(ox + 4) * s, 196 * s, (ox + 104) * s, 220 * s], 6 * s, fill=PAPER, outline=INK, width=4 * s)
-        d.polygon([((ox + 24) * s, 198 * s), ((ox + 40) * s, 124 * s), ((ox + 68) * s, 124 * s), ((ox + 84) * s, 198 * s)], fill=PAPER, outline=INK, width=4 * s)
-        d.ellipse([(ox + 24) * s, 70 * s, (ox + 84) * s, 130 * s], fill=PAPER, outline=INK, width=4 * s)
-    return aa("chess", 290, 228, draw)
+        for grow, col in ((3, (255, 255, 255)), (0, G_RED)):
+            d.polygon([((7 - grow) * s, 34 * s), (26 * s, (66 + grow * 1.6) * s), ((45 + grow) * s, 34 * s)], fill=col)
+            d.ellipse([(4 - grow) * s, (2 - grow) * s, (48 + grow) * s, (46 + grow) * s], fill=col)
+        d.ellipse([19 * s, 17 * s, 33 * s, 31 * s], fill=G_DARK)
+    return aa("gpin", 52, 72, draw)
 
 
-# -- public pianos: the four places he names, pinned to a keyboard --
-PLACES = ["MELBOURNE CENTRAL", "FOREST HILL", "WESTFIELD DONCASTER", "MARTIN PLACE · SYDNEY"]
-
-
-def ch_public(t, t0, n):
+def ch_map(t, t0, n):
     im = page(range(1, 13))
-    words(im, t, t0, n, "EVERY FEW WEEKS", Z("去商场、车站弹琴，", "Played pianos in public."),
-          Z("有路人加了我 LinkedIn。", "Made a LinkedIn contact."), t0 + 0.9)
+    words(im, t, t0, n, "MELBOURNE · SYDNEY", Z("每隔两三周，", "Every few weeks,"),
+          Z("去公共场所弹一次琴。", "I play a public piano."), t0 + 0.9, slow=True)
     x, y, w, h = panel(im)
+    if "pins" not in _imgs:
+        import json
+        _imgs["pins"] = json.load(open(f"{MAPS}/pins.json"))
     d = ImageDraw.Draw(im)
-    kx, ky, kw, kh = x + 68, y + 610, 800 / 14, 300
-    keys = (1, 5, 9, 13)
-    shown = [ease((t - (t0 + 0.2 + i * 0.3)) / 0.3) for i in range(4)]
-    for i in range(14):
-        k = shown[keys.index(i)] if i in keys else 0.0
-        d.rectangle([kx + i * kw, ky, kx + (i + 1) * kw, ky + kh], fill=mix(PAPER, BTN, k), outline=INK, width=3)
-    for i in range(14):
-        if i % 7 in (0, 1, 3, 4, 5) and i < 13:
-            d.rectangle([kx + (i + 1) * kw - 17, ky, kx + (i + 1) * kw + 17, ky + 186], fill=INK)
-    for i, name in enumerate(PLACES):
-        k = shown[i]
+    tops = {"melbourne": y, "sydney": y + h - MAP_VIEW["sydney"][5]}
+    for name, top in tops.items():
+        framed(im, load(f"{MAPS}/{name}.png"), x, top)
+    for i, (name, _, _, where, _) in enumerate(PLACES):
+        k = ease((t - (t0 + 0.5 + i * 0.45)) / 0.4)
         if k <= 0.003:
             continue
-        strip = mono(name, 22, INK)
-        bw, bh = strip[0].width + 28, 60
-        sx = kx + (keys[i] + 0.5) * kw
-        bx = clamp(sx - bw / 2, x + 30, x + w - 30 - bw)
-        by = y + 440 - i * 124 - (1 - k) * 10
-        col = mix(SURFACE, INK, k)
-        d.line([(sx, by + bh), (sx, ky + 200)], fill=col, width=3)
-        d.ellipse([sx - 8, ky + 192, sx + 8, ky + 208], fill=col)
-        d.rectangle([bx, by, bx + bw, by + bh], fill=PAPER, outline=col, width=3)
-        put(im, strip, bx + 16, by + 39, k)
+        px, py = _imgs["pins"][name]
+        px, py = x + px, tops[where] + py
+        paste_a(im, gpin(), px - 26, py - 68 - (1 - k) * 34, k)
+        k2 = ease((t - (t0 + 0.75 + i * 0.45)) / 0.35)
+        if k2 > 0.003:
+            strip = mono(name, 22, INK)
+            bw, bh = strip[0].width + 28, 54
+            bx = clamp(px - bw / 2 + TAG_AT[i][0], x + 12, x + w - 12 - bw)
+            by = py - 68 - 12 - bh if TAG_AT[i][1] < 0 else py + 12
+            col = mix(SURFACE, INK, k2)
+            d.rectangle([bx, by, bx + bw, by + bh], fill=PAPER, outline=col, width=3)
+            put(im, strip, bx + 16, by + 36, k2)
+    cr = mono("MAP · GOOGLE MAPS", 18, FAINT)
+    put(im, cr, x + w - cr[0].width - 4, y + h + 34, ease((t - (t0 + 0.5)) / 0.5))
+    return im
+
+
+# -- his photographs: pages whose picture he has promised (Hao: "加一些 placeholder，到时候我再给你点照片") --
+PHOTOS = f"{SRC}/photos"
+SLOTS = {   # slot → what it is waiting for; a file src/photos/<slot>*.jpg fills it (one fills the window, 2–4 share it)
+    "tank": Z("鱼缸", "FISH TANK"), "gym": Z("健身房", "GYM"),
+    "piano-melbourne-central": "MELBOURNE CENTRAL", "piano-forest-hill": "FOREST HILL",
+    "piano-doncaster": "WESTFIELD DONCASTER", "piano-martin-place": "MARTIN PLACE · SYDNEY",
+}
+
+
+def photos(slot):
+    return sorted(f for f in glob.glob(f"{PHOTOS}/{slot}*") if f.lower().endswith((".jpg", ".jpeg", ".png")))
+
+
+def dashed(d, box, col=BTN, dash=20, gap=14, wd=3):
+    x0, y0, x1, y1 = box
+    for ax, ay, bx, by in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
+        L = math.hypot(bx - ax, by - ay)
+        u = 0.0
+        while u < L:
+            v = min(L, u + dash)
+            d.line([(ax + (bx - ax) * u / L, ay + (by - ay) * u / L), (ax + (bx - ax) * v / L, ay + (by - ay) * v / L)], fill=col, width=wd)
+            u += dash + gap
+
+
+def shown(im, t, t0, slot):
+    """His photograph(s) for a slot in the picture window, if they have arrived; False = the page keeps its drawing."""
+    ps = photos(slot)[:4]
+    if not ps:
+        return False
+    x, y, w, h = WIN
+    push = 1.0 + 0.01 * max(0.0, t - t0)
+    if len(ps) == 1:
+        framed(im, cover_crop(load(ps[0]), w, h, push), x, y)
+    elif len(ps) == 2:
+        for i, f in enumerate(ps):
+            framed(im, cover_crop(load(f), w, (h - 8) // 2, push), x, y + i * ((h - 8) // 2 + 8))
+    else:
+        panel(im)
+        for i, f in enumerate(ps):
+            framed(im, cover_crop(load(f), 462, 484, push), x + 4 + (i % 2) * 466, y + 4 + (i // 2) * 488)
+    return True
+
+
+def waiting(im, slot):
+    """The dashed tag a stand-in drawing wears while his photograph has not arrived (a working cut only)."""
+    x, y, w, h = WIN
+    lab = SLOTS[slot]
+    strip = line(f"照片位 · {lab}", 30, INK2) if LANG == "zh" else mono(f"PHOTO SLOT · {lab}", 22, INK2)
+    bw, bh = strip[0].width + 36, 60
+    bx, by = x + w - bw - 20, y + 20
+    d = ImageDraw.Draw(im)
+    d.rectangle([bx, by, bx + bw, by + bh], fill=PAPER)
+    dashed(d, (bx, by, bx + bw, by + bh), INK2)
+    put(im, strip, bx + 18, by + 41)
+
+
+def ch_heard(t, t0, n):
+    """The people who stopped: four frames, one per place, each his photograph once he has sent it."""
+    im = page(range(1, 13))
+    words(im, t, t0, n, "STRANGERS", Z("有人停下来，有人鼓掌，", "Some stop. Some clap."),
+          Z("有路人加了我 LinkedIn。", "Made a LinkedIn contact."), t0 + 1.2, slow=True)
+    x, y, w, h = panel(im)
+    d = ImageDraw.Draw(im)
+    push = 1.0 + 0.01 * max(0.0, t - t0)
+    for i, (name, _, _, _, slot) in enumerate(PLACES):
+        cx, cy = x + 4 + (i % 2) * 466, y + 4 + (i // 2) * 488
+        ps = photos(slot)
+        if ps:
+            framed(im, cover_crop(load(ps[0]), 462, 484, push), cx, cy)
+            continue
+        d.rectangle([cx, cy, cx + 461, cy + 483], fill=PAPER)
+        dashed(d, (cx + 14, cy + 14, cx + 447, cy + 469))
+        a = line("照片待补", 44, INK2) if LANG == "zh" else mono("PHOTO TO COME", 24, INK2)
+        put(im, a, cx + (462 - a[0].width) / 2, cy + 236)
+        b = mono(name, 20, FAINT)
+        put(im, b, cx + (462 - b[0].width) / 2 + 2, cy + 290)
     return im
 
 
@@ -1154,6 +1280,8 @@ def ch_run(t, t0, n):
 def ch_tank(t, t0, n):
     im = page(range(1, 13))
     words(im, t, t0, n, "180 L", Z("养了一缸热带鱼，180 升。", "A fish tank. 180 litres."), slow=True)
+    if shown(im, t, t0, "tank"):
+        return im
     x, y, w, h = panel(im)
     d = ImageDraw.Draw(im)
     tx, ty, tw, th = x + 70, y + 110, w - 140, 760
@@ -1172,23 +1300,7 @@ def ch_tank(t, t0, n):
     for j in range(5):
         by = ty + th - 90 - ((tt + 3 + j * 0.9) * 95) % (th - 160)
         paste_a(im, bub, tx + tw - 250 + j * 34 + 8 * math.sin(tt * 3 + j), by)
-    return im
-
-
-def ch_chess(t, t0, n):
-    im = page(range(1, 13))
-    words(im, t, t0, n, "BEGINNER", Z("学了国际象棋。", "Learned chess."), slow=True)
-    x, y, w, h = panel(im)
-    d = ImageDraw.Draw(im)
-    sq = 62
-    bx, by = x + 52, y + (h - 8 * sq) // 2
-    for r in range(8):
-        for c in range(8):
-            d.rectangle([bx + c * sq, by + r * sq, bx + (c + 1) * sq - 1, by + (r + 1) * sq - 1], fill=BTN if (r + c) % 2 else PAPER)
-    d.rectangle([bx - 3, by - 3, bx + 8 * sq + 2, by + 8 * sq + 2], outline=INK, width=3)
-    if "chessbig" not in _imgs:
-        _imgs["chessbig"] = chess_pieces().resize((348, 274), Image.LANCZOS)
-    paste_a(im, _imgs["chessbig"], x + 564, by + 8 * sq - 270)
+    waiting(im, "tank")
     return im
 
 
@@ -1504,11 +1616,10 @@ PART_K = [   # Kiss the Rain: hands, body, the piano itself
            fill(f"{B}/street-1.jpg", 0.5, 0.5)),
     ch_balloons,
     simple([3], "03.13", Z("平时管工程师，", "By day: managing engineers."), Z("周末拧马里奥。", "Weekends: twisting Mario."), fill(f"{B}/street-6.jpg")),
-    ch_gym, ch_scale, ch_run, ch_tank, ch_chess, ch_public,
+    ch_gym, ch_scale, ch_run, ch_tank, ch_map, ch_heard,
     simple(ALLY, "4 PIECES", Z("能公开弹的曲子：四首。", "Four pieces I can play"), Z("这是其中一首。", "in public. This is one."), live, t2=1.4),
     simple(ALLY, "PRACTICE", Z("以前逼自己天天练，", "I stopped forcing practice."), Z("现在想弹才弹。", "Now I play when I want to."), live, t2=1.3),
-    simple(ALLY, "ONE EVENING · ONE TAKE", Z("这条片子里的琴，", "All the piano in this film"), Z("都是我自己弹的。", "is me, playing."), live, t2=1.4),
-]
+]   # "all the piano in this film is me" is the opening's line now (ch_open)
 PART_L = [   # Love Story: paper, then the camera
     ch_essays, ch_book, ch_shelf, ch_pencil, ch_daughter, ch_notes,
     simple([7], "HER NOTES", Z("她负责提修改意见：", "Her notes for me:"), Z("“Goldie 要再大一点。”", "“Make Goldie bigger.”"),
@@ -1548,13 +1659,16 @@ ITEMS = PART_K + PART_L + PART_A + PART_B
 STARTS = [TK(b) for b in BEATSK] + [TL(b) for b in BEATSL] + [T1(b) for b in BEATS1] + [T(b) for b in BEATS]
 assert (len(PART_K), len(PART_L), len(PART_A), len(PART_B)) == (len(BEATSK), len(BEATSL), len(BEATS1), len(BEATS))
 FORTE = T(BEATS[0])
+# v6: where a piece ends the picture leaves with the sound — the page dissolves to the next one's bare paper while the
+# music fades, so nobody watches hands play in silence (the window on the take is still running at the end of Kiss the Rain)
+CLEAR = {TL(BEATSL[0]): TK(K_FADE) + 0.3, T1(BEATS1[0]): TL(L_FADE) + 0.3}
 
 
 def _item(fn, t0, n):
     return lambda t: fn(t, t0, n)
 
 
-CHAPTERS, NAMES = [(0.0, ch_title)], ["title"]
+CHAPTERS, NAMES = [(0.0, ch_open)], ["open"]
 for _i, (_s, _fn) in enumerate(zip(STARTS, ITEMS)):
     if _s == FORTE:
         CHAPTERS.append((HINGE, ch_hinge))
@@ -1572,6 +1686,8 @@ def dissolve(k):
         return t0 - 0.45, t0 + 0.45
     if t0 == FORTE:
         return t0 - 0.07, t0 + 0.03                            # the forte entrance: as good as a cut
+    if t0 in CLEAR:
+        return CLEAR[t0], t0 - 0.1                             # a new piece: the page clears while the last one fades
     if t0 < FORTE or fn is ch_piano:
         return t0 - 0.3, t0 + 0.1                              # walking pace
     return t0 - 0.2, t0 + 0.08                                 # at a run
@@ -1582,7 +1698,7 @@ PIECES = [(K_T, "Kiss the Rain"), (L_T, "Love Story"), (A_T, "Passacaglia")]
 
 def credit(im, t):
     """As each piece begins, its name at the foot of the page for a few seconds."""
-    for t0, name in PIECES:
+    for t0, name in PIECES[1:]:                                 # the first piece is credited over the opening picture
         a = ease((t - (t0 + 0.8)) / 0.6) * (1 - clamp((t - (t0 + 6.0)) / 0.8))
         if a > 0.003:
             strip = line(f"配乐 · {name} · 我自己弹的", 30, FAINT) if LANG == "zh" else mono(f"MUSIC · {name.upper()} · PLAYED BY ME", 22, FAINT)
@@ -1610,7 +1726,11 @@ def prep_audio():
     compression, no EQ. The approved passage is put at −16 LUFS (as in v1–v4). The other stretches measure
     K −22.5, L −19.4, A −16.8 LUFS in the take; each gets its own linear trim (below, relative to the passage's
     gain) so the film opens at about −19.5 and builds: −19.5 → −17.5 → −16.4 → −16. Kiss the Rain and Love
-    Story peak at −4 / −3.4 dBFS, so their trims never reach the limiter."""
+    Story peak at −4 / −3.4 dBFS, so their trims never reach the limiter.
+    v6: a stretch may start before its first note (`pre` seconds of the room). Kiss the Rain's first note sounds at
+    115.735 and Love Story's at 11.345 — the old in-points (115.75, 11.33) put the attack under the fade-in. Kiss the
+    Rain now runs from the film's first frame (the room, his hands finding the keys, then the note, whole); Love
+    Story from 0.1 s before its note. The film's clock does not move."""
     dur = MUSIC_OUT - MUSIC_IN
     b = f"atrim={MUSIC_IN}:{MUSIC_OUT},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={dur - 3.5}:d=3.5"
     base = ["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", PIANO_RAW]
@@ -1619,10 +1739,11 @@ def prep_audio():
     i_lufs = float([l for l in r.stderr.splitlines() if l.strip().startswith("I:")][-1].split()[1])
     gain = -16.0 - i_lufs
     print(f"the passage measures {i_lufs} LUFS -> gain {gain:+.1f} dB")
-    parts = [f"[s{i}]atrim={a}:{o},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st={f - a:.3f}:d={o - f:.3f},"
-             f"volume={gain + trim:.2f}dB,adelay={int(round(t * 1000))}:all=1[a{i}]"
-             for i, (a, o, f, t, trim) in enumerate(((K_IN, K_OUT, K_FADE, K_T, 1.6), (L_IN, L_OUT, L_FADE, L_T, 0.5),
-                                                     (A_IN, A_OUT, A_FADE, A_T, -1.0)))]
+    parts = [f"[s{i}]atrim={a - pre}:{o},asetpts=PTS-STARTPTS,afade=t=in:d={fin},afade=t=out:st={f - a + pre:.3f}:d={o - f:.3f},"
+             f"volume={gain + trim:.2f}dB,adelay={int(round((t - pre) * 1000))}:all=1[a{i}]"
+             for i, (a, o, f, t, trim, pre, fin) in enumerate(((K_IN, K_OUT, K_FADE, K_T, 1.6, K_T, 0.5),
+                                                               (L_IN, L_OUT, L_FADE, L_T, 0.5, 0.1, 0.03),
+                                                               (A_IN, A_OUT, A_FADE, A_T, -1.0, 0.0, 0.03)))]
     fc = ("[0:a:0]asplit=4[s0][s1][s2][s3];" + ";".join(parts) +
           f";[s3]{b},volume={gain:.2f}dB,adelay={int(round(MUSIC_T * 1000))}:all=1[a3];"
           f"[a0][a1][a2][a3]amix=inputs=4:normalize=0:duration=longest,apad=whole_dur={TOTAL:.3f},"
@@ -1727,18 +1848,15 @@ def prep_site():
          f"--screenshot={SRC}/spotandfix-phone.png", "https://spotandfix.au"], stderr=subprocess.DEVNULL)
 
 
-def prep_piano():
-    """One eased pull-out, hands → the whole room, graded exactly as the piano film
-    (piano-pipeline/build.py: HLG→SDR LUT, supersampled zoom, GRADE). A pull-out, not a cut:
-    the hard cut from hands to person was the one thing Hao flagged on that film."""
+def _move(name, src_a, dur, a, b, m0, m1):
+    """work/<name>/: `dur` seconds of the take from src_a as ONE eased camera move between two framings
+    (((x, y) centre in 1080-space, zoom)), starting m0 and ending m1 seconds in — graded exactly as the piano film
+    (piano-pipeline/build.py: HLG→SDR LUT, supersampled zoom, GRADE)."""
     sys.path.insert(0, f"{REPO}/scripts/piano-pipeline")
     os.environ.setdefault("PIANO_EP", ROOT)
     import build as pb
-    os.makedirs(f"{WORK}/piano", exist_ok=True)
-    (ax, ay), z0 = pb.HANDS, 2.70
-    (bx, by), z1 = pb.WIDE, 1.20
-    dur = PIANO_B - PIANO_A
-    m0, m1 = 407.71 - PIANO_A, CHORD + OFF - PIANO_A + 0.6     # the move: from before the cut-in … to the chord
+    os.makedirs(f"{WORK}/{name}", exist_ok=True)
+    ((ax, ay), z0), ((bx, by), z1) = a, b
     wins = [(2 * x, 2 * y, 2160 / z, 3840 / z) for (x, y, z) in ((ax, ay, z0), (bx, by, z1))]
     wins = [(min(max(cx, w / 2), 2160 - w / 2), min(max(cy, h / 2), 3840 - h / 2), w, h) for cx, cy, w, h in wins]
     x0 = max(0, int(min(cx - w / 2 for cx, cy, w, h in wins) - 8) // 2 * 2)
@@ -1756,8 +1874,97 @@ def prep_piano():
           f"scale=w='{(x1 - x0) * k}*{z}':h='{(y1 - y0) * k}*{z}':eval=frame:flags=bicubic",
           f"crop={1080 * pb.SS}:{1920 * pb.SS}:x='{cx}*{k}*{z}-{540 * pb.SS}':y='{cy}*{k}*{z}-{960 * pb.SS}'",
           "scale=1080:1920:flags=lanczos", pb.GRADE, "scale=out_color_matrix=bt601:out_range=pc,format=yuvj444p"]
-    run(["ffmpeg", "-v", "error", "-y", "-hwaccel", "videotoolbox", "-ss", f"{PIANO_A:.5f}", "-i", PIANO_RAW,
-         "-frames:v", str(round(dur * FPS)), "-vf", ",".join(vf), "-q:v", "2", f"{WORK}/piano/f%05d.jpg"])
+    run(["ffmpeg", "-v", "error", "-y", "-hwaccel", "videotoolbox", "-ss", f"{src_a:.5f}", "-i", PIANO_RAW,
+         "-frames:v", str(round(dur * FPS)), "-vf", ",".join(vf), "-q:v", "2", f"{WORK}/{name}/f%05d.jpg"])
+
+
+def prep_piano():
+    """The last scene: one eased pull-out, hands → the whole room. A pull-out, not a cut: the hard cut from hands
+    to person was the one thing Hao flagged on the piano film."""
+    sys.path.insert(0, f"{REPO}/scripts/piano-pipeline")
+    os.environ.setdefault("PIANO_EP", ROOT)
+    import build as pb
+    _move("piano", PIANO_A, PIANO_B - PIANO_A, (pb.HANDS, 2.70), (pb.WIDE, 1.20),
+          407.71 - PIANO_A, CHORD + OFF - PIANO_A + 0.6)        # the move: from before the cut-in … to the chord
+
+
+def prep_open():
+    """The first scene: him and the keyboard, full frame, from the second he reaches for the keys until the first
+    thing of the year has taken over the window — one slow push that ends as the picture becomes a page. Head ≈ a
+    quarter of the frame's width (never a giant face); the band OPEN_BAND … +1131 of the frame is what the window keeps."""
+    _move("open", K_IN - K_T, STARTS[0] + 0.3, ((590, 722), 1.33), ((590, 711), 1.40), 0.0, OPEN_PAGE)
+
+
+def _gshot(name, pin, view):
+    """One Google Maps screenshot (1500×760 CSS at 2×) of `view` with Google's own red pin dropped at `pin`."""
+    chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    out = f"{WORK}/maps/{name}.png"
+    run([chrome, "--headless=new", "--hide-scrollbars", "--enable-unsafe-swiftshader", "--force-device-scale-factor=2",
+         "--window-size=1500,760", "--virtual-time-budget=30000", f"--user-data-dir={WORK}/chrome", f"--screenshot={out}",
+         f"https://www.google.com/maps/place/{pin[0]},{pin[1]}/@{view[0]},{view[1]},{view[2]}z"], stderr=subprocess.DEVNULL)
+    return np.asarray(Image.open(out).convert("RGB")).astype(np.int16)
+
+
+def _pin_tip(a, near):
+    """The tip of Google's red pin — the lowest point of the largest red blob near where the pin should be."""
+    from scipy import ndimage
+    r, (nx, ny) = 200, near
+    x0, y0 = max(0, int(nx) - r), max(0, int(ny) - r)
+    reg = a[y0:int(ny) + r, x0:int(nx) + r]
+    lab, n = ndimage.label((reg[:, :, 0] > 185) & (reg[:, :, 1] < 110) & (reg[:, :, 2] < 100))
+    assert n, "no red pin near the expected spot"
+    sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+    ys, xs = np.nonzero(lab == 1 + int(np.argmax(sizes)))
+    assert len(ys) > 800, f"the red thing found is too small to be the pin ({len(ys)} px)"
+    return x0 + float(xs[ys >= ys.max() - 3].mean()), y0 + float(ys.max())
+
+
+def _shift(a, b):
+    """(dx, dy): where shot b's map sits relative to shot a's (headless Chrome lays the canvas out a few pixels
+    differently from run to run) — phase correlation on the map right of Google's side panel."""
+    ga, gb = (v[100:1400, 1100:2900].sum(axis=2).astype(np.float32) for v in (a, b))
+    r = np.fft.rfft2(ga - ga.mean()) * np.conj(np.fft.rfft2(gb - gb.mean()))
+    c = np.fft.irfft2(r / (np.abs(r) + 1e-6), s=ga.shape)
+    dy, dx = np.unravel_index(int(np.argmax(c)), c.shape)
+    return (dx - ga.shape[1] if dx > ga.shape[1] // 2 else dx), (dy - ga.shape[0] if dy > ga.shape[0] // 2 else dy)
+
+
+def prep_maps():
+    """Google Maps of the four places (Hao: "那4个地点公开弹琴用 Google Maps"). Where a pin sits is Google's doing,
+    not arithmetic at this desk: for every place one screenshot with Google's own pin dropped on its coordinates,
+    plus one per map with the pin parked out of frame (the clean base the film draws its own pins on). Each pin
+    shot is registered to its base and the pin's tip carried over. src/maps/<map>.png + pins.json (panel px)."""
+    import json
+    os.makedirs(f"{WORK}/maps", exist_ok=True)
+    os.makedirs(MAPS, exist_ok=True)
+    pins = {}
+    for m, (lat, lng, z, park, pw, ph) in MAP_VIEW.items():
+        view = (lat, lng, z)
+        kx = 256 * 2 ** z / 360 * 2                                           # screenshot px per degree of longitude
+        ky = kx / math.cos(math.radians(lat))
+        base = _gshot(f"{m}-base", park, view)
+        tips = {}
+        for name, plat, plng, where, _ in PLACES:
+            if where != m:
+                continue
+            shot = _gshot(f"{m}-{len(tips)}", (plat, plng), view)
+            dx, dy = _shift(base, shot)
+            tx, ty = _pin_tip(shot, (1500 + (plng - lng) * kx, 760 + (lat - plat) * ky))
+            tips[name] = (tx + dx, ty + dy)
+            print(f"  {name}: pin tip at {tx:.0f}, {ty:.0f} in its shot, shift to base {dx:+d}, {dy:+d}")
+        cw = round(pw * 990 / 936)                                            # Google's lettering ≈ 1.9× its screen size
+        chh = round(cw * ph / pw)
+        xs, ys = [p[0] for p in tips.values()], [p[1] for p in tips.values()]
+        if m == "melbourne":                                                  # the city at the left, the bay below
+            x0, y0 = round(min(xs) - 224), round((min(ys) + max(ys)) / 2 - 0.42 * chh)
+        else:                                                                 # the harbour above the pin
+            x0, y0 = round(xs[0] - 0.55 * cw), round(ys[0] - 0.70 * chh)
+        assert x0 > 1010 and y0 > 0 and x0 + cw < 3000 and y0 + chh < 1440, (m, x0, y0)
+        Image.fromarray(base[y0:y0 + chh, x0:x0 + cw].astype(np.uint8)).resize((pw, ph), Image.LANCZOS).save(f"{MAPS}/{m}.png")
+        for name, (tx, ty) in tips.items():
+            pins[name] = [round((tx - x0) * pw / cw, 1), round((ty - y0) * ph / chh, 1)]
+    json.dump(pins, open(f"{MAPS}/pins.json", "w"), ensure_ascii=False, indent=1)
+    print("wrote", MAPS, pins)
 
 
 def video_part(a, b, out):
@@ -1779,7 +1986,8 @@ def video(workers=4):
     cuts = [round(NFRAMES * i / workers) for i in range(workers + 1)]
     segs = [f"{WORK}/seg_{LANG}_{i}.mp4" for i in range(workers)]
     procs = [subprocess.Popen([sys.executable, __file__, "part", str(cuts[i]), str(cuts[i + 1]), segs[i]]) for i in range(workers)]
-    assert all(p.wait() == 0 for p in procs), "a render worker failed"
+    codes = [p.wait() for p in procs]                          # every worker is waited for: a failure must not leave the rest running
+    assert not any(codes), f"a render worker failed: {codes}"
     lst = f"{WORK}/segs_{LANG}.txt"
     open(lst, "w").write("".join(f"file '{s}'\n" for s in segs))
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out])
@@ -1797,7 +2005,7 @@ def mux(out):
 
 def sheet(out):
     ends = [t0 for t0, _ in CHAPTERS[1:]] + [TOTAL]
-    ts = [2.5] + [e - 0.3 for e in ends[1:-2]] + [P + 2.6, P + 6.2, P + 9.6, CHORD + 0.6, TOTAL - 1.0]
+    ts = [2.5, OPEN_SHRINK + 1.4, ends[0] - 0.6] + [e - 0.3 for e in ends[1:-2]] + [P + 2.6, P + 6.2, P + 9.6, CHORD + 0.6, TOTAL - 1.0]
     cw, chh, cols = 270, 480, 9
     sh = Image.new("RGB", (cw * cols, chh * math.ceil(len(ts) / cols)), (120, 120, 120))
     for i, t in enumerate(ts):
@@ -1810,13 +2018,15 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "info"
     os.makedirs(WORK, exist_ok=True)
     if cmd == "prep":
-        which = sys.argv[2:] or ["audio", "clips", "eps", "live", "shots", "piano", "github", "site"]
+        which = sys.argv[2:] or ["audio", "clips", "eps", "live", "shots", "piano", "open", "maps", "github", "site"]
         "audio" in which and prep_audio()
         "clips" in which and prep_clips()
         "eps" in which and prep_eps()
         "live" in which and prep_live()
         "shots" in which and prep_shots()
         "piano" in which and prep_piano()
+        "open" in which and prep_open()
+        "maps" in which and prep_maps()
         "github" in which and prep_github()
         "site" in which and prep_site()
     elif cmd == "check":                                       # no headline may have to shrink to fit
