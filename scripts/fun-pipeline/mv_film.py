@@ -216,18 +216,32 @@ def sc_intro(t):
     img = np.zeros((H, W, 3), np.float32)
     band_h = int(W / 2.39)                                                # 452
     by0 = (H - band_h) // 2 - 120
-    if t >= T0 - 0.6:
-        her = t >= beat_t(4)                                              # one bar of him, then one of her
-        fr = live_frames("IMG_3687" if her else "IMG_3472")
-        a = ease((t - (T0 - 0.6)) / 1.2)
-        t0 = beat_t(4) if her else T0 - 0.6
-        k = (t - t0) / (beat_t(8) - beat_t(4) + 0.6)                      # slow motion through the clip, a slow push
-        f = fr[int(clamp(k * 0.85) * (len(fr) - 1))]
-        z = (1.55 if her else 1.30) + 0.18 * k                            # head and shoulders in the band
-        cy = 1440 * (0.50 if her else 0.17)
-        M = np.float32([[z * W / 1920, 0, W / 2 - 960 * z * W / 1920], [0, z * W / 1920, by0 + band_h / 2 - cy * z * W / 1920]])
-        pic = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_CUBIC).astype(np.float32)
-        img[by0:by0 + band_h] = pic[by0:by0 + band_h] * a
+    if True:
+        him = t >= beat_t(4)                                              # one bar of her (grinning, frame 1 = the cover), then him
+        a = 1.0
+        if not him:
+            k = t / beat_t(4)
+            im = still("IMG_3692")
+            z = (W / im.shape[1]) * (1.15 + 0.10 * k)                    # the whole grin in the band
+            cy = im.shape[0] * 0.62
+            M = np.float32([[z, 0, W / 2 - im.shape[1] / 2 * z], [0, z, by0 + band_h / 2 - cy * z]])
+            pic = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_AREA).astype(np.float32)
+        else:
+            fr = live_frames("IMG_3472")
+            k = (t - beat_t(4)) / (beat_t(8) - beat_t(4))
+            f = fr[int(clamp(k * 0.85) * (len(fr) - 1))]
+            z = 1.30 + 0.18 * k
+            cy = 1440 * 0.17
+            M = np.float32([[z * W / 1920, 0, W / 2 - 960 * z * W / 1920], [0, z * W / 1920, by0 + band_h / 2 - cy * z * W / 1920]])
+            pic = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_CUBIC).astype(np.float32)
+        if t < T0:                                                        # frame 1 (the cover in 朋友圈): her grin, full frame,
+            img = fill_still("IMG_3692", zoom=1.0 + 0.04 * t / T0)       # closing into the letterbox on the first downbeat
+            g = eo((t - (T0 - 0.35)) / 0.35)
+            if g > 0:
+                hb = int((H - band_h) / 2 * g)
+                img[:by0 * 0 + int(by0 * g)] = 0; img[H - int((H - by0 - band_h) * g):] = 0
+        else:
+            img[by0:by0 + band_h] = pic[by0:by0 + band_h] * a
     # the date, typed at the very start, in the dark
     put(img, sprite(typed("2026.12.08  ·  TUESDAY  ·  20:05", t, 0.35, 1.3), F_MONO, 30, (235, 228, 214), tracking=2), 540, by0 - 80, 1 - ease((t - 5.6) / 0.8))
     # the title on bar 1
@@ -533,7 +547,7 @@ EDL = [
     (8, "card", dict(i=90, name="爸爸", sub="HAO · DANCER", col=GOLD)),
     (10, "fill", dict(nm=VP[1])), (10.5, "fill", dict(nm=VP[4])), (11, "fill", dict(nm=VP[9])), (11.5, "fill", dict(nm=VP[12])),
     (12, "card", dict(i=358, name="ISABELLE", sub="7 · JUMPER", col=PINK)),
-    (14, "fill", dict(i=355)), (14.5, "fill", dict(i=356)), (15, "fill", dict(i=357)), (15.5, "fill", dict(i=359)),
+    (14, "fill", dict(i=355)), (14.5, "fill", dict(i=356)), (15, "fill", dict(i=357)), (15.5, "fill", dict(i=354)),
     # bar 4: his solo, echoes behind
     (16, "echo", dict(nm=VP[13], prev=(VP[11], VP[12]))), (17, "echo", dict(nm=VP[15], prev=(VP[13], VP[14]))),
     (18, "echo", dict(nm=VP[17], prev=(VP[15], VP[16]))), (19, "cut", dict(nm=VP[19], col=P[0], word="爸爸", font="zh")),
@@ -543,11 +557,11 @@ EDL = [
     # bar 6: faces, slammed in
     (24, "face", dict(i=169)), (25, "face", dict(i=175)), (26, "face", dict(i=177)), (27, "face", dict(i=178)), (27.5, "face", dict(i=176)),
     # bar 7: her face, the playroom
-    (28, "face", dict(i=225)), (29, "face", dict(i=228)), (30, "face", dict(i=232)), (31, "face", dict(i=244)), (31.5, "face", dict(i=233)),
+    (28, "face", dict(i=225)), (29, "face", dict(i=227)), (30, "face", dict(i=232)), (31, "face", dict(i=244)), (31.5, "face", dict(i=233)),
     # bar 8: together, real time
-    (32, "live", dict(i=271, segs=[(1.2, 30, 0)], word="JUMP")), (34, "fill", dict(i=251)), (34.5, "fill", dict(i=253)), (35, "fill", dict(i=256)), (35.5, "fill", dict(i=258)),
+    (32, "live", dict(i=271, segs=[(1.2, 30, 0)], word="JUMP")), (34, "fill", dict(i=272, cx=0.56)), (34.5, "fill", dict(i=274, cx=0.56)), (35, "fill", dict(i=277, cx=0.56)), (35.5, "fill", dict(i=280, cx=0.58)),
     # bar 9: her spin, slowed down
-    (36, "live", dict(i=269, segs=[(0.5, 40, 0), (1.4, 10)], cx0=0.66)), (39, "cardf", dict(i=264, name="转！", sub="ISABELLE · SPIN", col=CYAN, cx=0.70)),
+    (36, "live", dict(i=269, segs=[(0.5, 40, 0), (1.4, 10)], cx0=0.66, word="转！")), (39, "cardf", dict(i=273, name="飞起来！", sub="ISABELLE · AIR", col=CYAN, cx=0.70)),
     # bar 10: the kicks, part 1
     (40, "fill", dict(i=326)), (40.5, "fill", dict(i=329)), (41, "fill", dict(i=330)), (41.5, "fill", dict(i=331)),
     (42, "live", dict(i=339, segs=[(0.35, 60, 20), (0.85, 9)])),
@@ -557,12 +571,12 @@ EDL = [
     (46, "fill", dict(i=341)), (46.5, "fill", dict(i=342)), (47, "panels", dict(i=(329, 339, 343), cxs=None)),
     # bar 12: her turn — running, jumping, three at once
     (48, "live", dict(i=281, segs=[(0.5, 45, 0), (0.7, 12)], cx0=0.74, zoom=1.1)), (50, "fill", dict(i=281, cx=0.76)), (50.5, "fill", dict(i=282, cx=0.72)),
-    (51, "panels", dict(i=(282, 358, 264), cxs=(0.72, None, 0.70))),
+    (51, "panels", dict(i=(283, 162, 356), cxs=(0.76, 0.42, None))),
     # bar 13: together in the white room, eighth notes
     (52, "fill", dict(i=204)), (52.5, "fill", dict(i=205)), (53, "fill", dict(i=206)), (53.5, "fill", dict(i=207)),
     (54, "fill", dict(i=208)), (54.5, "fill", dict(i=209)), (55, "fill", dict(i=210)), (55.5, "fill", dict(i=212)),
     # bar 14: VS
-    (56, "vs", dict(a=339, b=358)), (58, "cut", dict(i=263, col=P[2], echo=(251, 253), word="VS")),
+    (56, "vs", dict(a=339, b=358)), (58, "cut", dict(i=212, col=P[2], echo=(210, 211), word="VS")),
     # bars 15-16: the drone
     (60, "mov", dict(name="IMG_3907", t0=7.0, x=0.3, word="无人机")), (62, "mov", dict(name="IMG_3911", t0=9.4, x=0.5)),
     (64, "mov", dict(name="IMG_3907", t0=16.3, x=0.2)), (65, "mov", dict(name="IMG_3911", t0=25.4, x=0.35)),
