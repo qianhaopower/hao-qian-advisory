@@ -217,12 +217,14 @@ def sc_intro(t):
     band_h = int(W / 2.39)                                                # 452
     by0 = (H - band_h) // 2 - 120
     if t >= T0 - 0.6:
-        fr = live_frames("IMG_3472")
+        her = t >= beat_t(4)                                              # one bar of him, then one of her
+        fr = live_frames("IMG_3687" if her else "IMG_3472")
         a = ease((t - (T0 - 0.6)) / 1.2)
-        k = (t - (T0 - 0.6)) / (T_DROP - T0 + 0.6)                         # slow motion through the clip, a slow push
+        t0 = beat_t(4) if her else T0 - 0.6
+        k = (t - t0) / (beat_t(8) - beat_t(4) + 0.6)                      # slow motion through the clip, a slow push
         f = fr[int(clamp(k * 0.85) * (len(fr) - 1))]
-        z = 1.30 + 0.18 * k                                               # head and shoulders in the band
-        cy = 1440 * 0.17
+        z = (1.55 if her else 1.30) + 0.18 * k                            # head and shoulders in the band
+        cy = 1440 * (0.50 if her else 0.17)
         M = np.float32([[z * W / 1920, 0, W / 2 - 960 * z * W / 1920], [0, z * W / 1920, by0 + band_h / 2 - cy * z * W / 1920]])
         pic = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_CUBIC).astype(np.float32)
         img[by0:by0 + band_h] = pic[by0:by0 + band_h] * a
@@ -374,34 +376,205 @@ def live_fill(nm, k):
 
 
 P = PALETTE
-# (beat, kind, args) — each shot runs to the next one. Beat 0 = the first downbeat; 24 = the end of the verse.
+GOLD = (255, 214, 120); PINK = (255, 92, 150); CYAN = (60, 220, 255)
+
+
+@functools.lru_cache(maxsize=None)
+def main_x(nm):
+    """Centre of the biggest person in the matte (the nearest one), full-size px."""
+    m = (cv2.imread(os.path.join(ROOT, "mask", nm + ".png"), 0) > 128).astype(np.uint8)
+    n, lab, st, cen = cv2.connectedComponentsWithStats(m)
+    if n < 2:
+        return still(nm).shape[1] / 2
+    j = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+    return float(cen[j][0]) * still(nm).shape[1] / m.shape[1]
+
+
+def frac_x(nm, f):
+    return f * still(nm).shape[1]
+
+
+# ---------- effects ----------
+def rgb_split(img, amt):
+    if amt < 0.5:
+        return img
+    d = int(round(amt))
+    out = img.copy()
+    out[..., 2] = np.roll(img[..., 2], d, axis=1); out[..., 0] = np.roll(img[..., 0], -d, axis=1)
+    return out
+
+
+def zoom_blur(img, amt):
+    """Radial streaks from the centre: the punch-in between shots."""
+    if amt < 0.01:
+        return img
+    acc = img.copy(); n = 6
+    for j in range(1, n):
+        z = 1 + amt * 0.09 * j / n
+        M = np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z)]])
+        acc += cv2.warpAffine(img, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+    return acc / n
+
+
+@functools.lru_cache(maxsize=1)
+def _leak_base():
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    return xx, yy
+
+
+def light_leak(img, p, strength=0.35):
+    """A warm film light leak sweeping across, p = 0..1."""
+    if p <= 0 or p >= 1:
+        return img
+    xx, yy = _leak_base()
+    cx = -300 + 1700 * p; cy = 300 + 900 * p
+    g = np.exp(-(((xx - cx) / 520) ** 2 + ((yy - cy) / 900) ** 2))
+    env = math.sin(math.pi * p)
+    col = np.float32([60, 140, 255])                                     # BGR: orange-pink
+    return img + (g * env * strength)[..., None] * col
+
+
+def burst(img, c, col, t, n=28, a=0.9):
+    """Comic speed lines out of a centre, turning slowly."""
+    lay = np.zeros((H, W), np.float32)
+    rot = t * 0.4
+    for j in range(n):
+        th = rot + 2 * math.pi * j / n
+        w = 0.05 if j % 2 == 0 else 0.03
+        pts = np.array([c, (c[0] + 2600 * math.cos(th - w), c[1] + 2600 * math.sin(th - w)),
+                        (c[0] + 2600 * math.cos(th + w), c[1] + 2600 * math.sin(th + w))], np.int32)
+        cv2.fillConvexPoly(lay, pts, 1.0, cv2.LINE_AA)
+    lay = lay[..., None] * a
+    return img * (1 - lay) + np.float32(col[::-1]) * lay
+
+
+def bars(img, p):
+    """Cinema letterbox bars sliding in (p 0..1)."""
+    h = int(260 * eo(p))
+    if h > 0:
+        img[:h] = 0; img[H - h:] = 0
+    return img
+
+
+def fill_matte(nm, zoom=1.0, cx=None):
+    """The fill_still framing, and the person matte in the same framing."""
+    im = still(nm); h, w = im.shape[:2]
+    sc = max(H / h, W / w) * zoom
+    cx = centre_x(nm) if cx is None else box_x(nm) if cx == "box" else cx
+    half = W / 2 / sc; cx = clamp(cx, half, w - half)
+    M = np.float32([[sc, 0, W / 2 - cx * sc], [0, sc, H / 2 - h / 2 * sc]])
+    pic = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REFLECT).astype(np.float32)
+    al = cv2.warpAffine(matte(nm), M, (W, H), flags=cv2.INTER_LINEAR)[..., None]
+    return pic, al, M
+
+
+def card(nm, t, u, name, sub, col, cx=None, zoom=1.0):
+    """The character card: the world goes grey, the person stays in colour, speed lines, a name slammed in."""
+    pic, al, M = fill_matte(nm, zoom, cx)
+    g = pic.mean(2, keepdims=True)
+    bg = (g * 0.55 + 20) * np.ones(3, np.float32)
+    ys, xs = np.nonzero(al[..., 0] > 0.5)
+    c = (float(xs.mean()), float(ys.min() + 0.3 * (ys.max() - ys.min()))) if len(xs) else (540, 700)
+    bg = burst(bg, c, col, t, a=0.55)
+    img = bg * (1 - al) + pic * al
+    s = 1.0 + 0.6 * (1 - eo(u / 0.14))
+    spr = sprite(name, F_COND if not any(ord(ch) > 0x2E80 for ch in name) else F_ZH, 300, col, tracking=6)
+    rgb, a = spr
+    if s != 1.0:
+        rgb = cv2.resize(rgb, None, fx=s, fy=s); a = cv2.resize(a, None, fx=s, fy=s)
+    put_halo(img, (rgb, a), 540, H - 520, clamp(u / 0.06), spread=16, strength=0.7)
+    put(img, sprite(sub, F_MONO, 34, WHITE, tracking=8), 540, H - 330, ease((u - 0.15) / 0.2))
+    return bars(img, u / 0.18)
+
+
+def live_clip(nm, u, segs, cx0=None, cx1=None, zoom=1.0):
+    """A Live Photo clip with a speed ramp. segs = [(seconds of film, clip frames per film second), ...]."""
+    fr = live_frames(nm)
+    k = segs[0][2] if len(segs[0]) > 2 else 0
+    rem = u
+    for seg in segs:
+        d, r = seg[0], seg[1]
+        step = min(rem, d); k += step * r; rem -= step
+        if rem <= 0:
+            break
+    f = fr[int(clamp(k, 0, len(fr) - 1))]
+    sc = H / 1440.0 * zoom
+    full = still(nm).shape[1]
+    c0 = (centre_x(nm) * 1920.0 / full) if cx0 is None else cx0 * 1920
+    c1 = c0 if cx1 is None else cx1 * 1920
+    p = clamp(u / max(1e-6, sum(s[0] for s in segs)))
+    cx = c0 + (c1 - c0) * ease(p)
+    half = W / 2 / sc; cx = clamp(cx, half, 1920 - half)
+    M = np.float32([[sc, 0, W / 2 - cx * sc], [0, sc, H / 2 - 720 * sc]])
+    return cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT).astype(np.float32)
+
+
+def panels(nms, u, cxs=None, gap=6):
+    """Side-by-side panels, each one revealed on an eighth note."""
+    n = len(nms); pw = (W - gap * (n - 1)) // n
+    img = np.zeros((H, W, 3), np.float32) + 12
+    for j, nm in enumerate(nms):
+        if u < j * BEAT / 3:
+            continue
+        im = still(nm); h, w = im.shape[:2]
+        sc = H / h * (1.0 + 0.06 * pulse(u, j * BEAT / 3, 0.2))
+        cx = main_x(nm) if not cxs or cxs[j] is None else cxs[j] * w
+        half = pw / 2 / sc; cx = clamp(cx, half, w - half)
+        M = np.float32([[sc, 0, pw / 2 - cx * sc], [0, sc, H / 2 - h / 2 * sc]])
+        x0 = j * (pw + gap)
+        img[:, x0:x0 + pw] = cv2.warpAffine(im, M, (pw, H), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REFLECT)
+    return img
+
+
+VP = VERSE_POSES
+# (beat, kind, args) — each shot runs to the next one. Beat 0 = the first downbeat (2.351 s); the band comes in at beat 8.
 EDL = [
-    # bar 6: she is there — he dances, she stands very still
-    (24, "fill", dict(i=96, cx="box")), (25, "fill", dict(i=100, cx="box")), (26, "fill", dict(i=104, cx="box")), (27, "fill", dict(i=108, cx="box")),
-    # bar 7: her face, on every beat
-    (28, "face", dict(i=169, word="ISABELLE")), (29, "face", dict(i=174)), (30, "face", dict(i=175)), (31, "face", dict(i=176)), (31.5, "face", dict(i=178)),
-    # bar 8: the playroom, jumping
-    (32, "fill", dict(i=251, word="JUMP")), (33, "fill", dict(i=252)), (34, "fill", dict(i=253)), (35, "fill", dict(i=256)), (35.5, "fill", dict(i=258)),
-    # bar 9: one jump in real time, then held in the air
-    (36, "live", dict(i=263, k0=10, rate=1.0)), (39, "cut", dict(i=263, col=P[2], echo=(251, 253))),
-    # bar 10: the flying kick
-    (40, "cut", dict(i=338, col=P[0], word="飞踢", font="zh")), (41, "cut", dict(i=339, col=P[1], echo=(338,), word="飞踢", font="zh")),
-    (42, "fill", dict(i=341)), (43, "fill", dict(i=342)),
-    # bar 11: her turn
-    (44, "cut", dict(i=354, col=P[3], word="跳！", font="zh")), (45, "cut", dict(i=356, col=P[4], word="跳！", font="zh")),
-    (46, "cut", dict(i=357, col=P[2], echo=(354, 356), word="跳！", font="zh")), (47, "fill", dict(i=358)),
-    # bars 12-14: the drone — hers, then his
-    (48, "mov", dict(name="IMG_3907", t0=7.0, x=0.3, word="无人机")), (52, "mov", dict(name="IMG_3911", t0=9.4, x=0.5)),
-    (56, "mov", dict(name="IMG_3907", t0=16.3, x=0.2)), (57, "mov", dict(name="IMG_3911", t0=25.4, x=0.35)),
-    (58, "mov", dict(name="IMG_3911", t0=16.6, x=0.3)), (59, "fill", dict(i=566)),
-    # bars 15-17: it all goes sideways, then Mum comes home
-    (60, "spin", dict(i=443, rot=-14)), (60.5, "spin", dict(i=445, rot=18)), (61, "spin", dict(i=448, rot=-22)), (61.5, "spin", dict(i=452, rot=12)),
-    (62, "spin", dict(i=456, rot=-30)), (62.5, "spin", dict(i=457, rot=26)), (63, "spin", dict(i=459, rot=-40)), (63.5, "spin", dict(i=462, rot=50)),
-    (64, "fill", dict(i=475, feat=True, cx="box")), (65, "fill", dict(i=476, feat=True, cx="box")), (66, "band", dict(i=479)), (67, "band", dict(i=480, zoom=1.08)),
-    (68, "fill", dict(i=586)), (70, "fill", dict(i=566)), (71, "fill", dict(i=605)),
-    (72, "end", {}),
+    # bar 2-3: the two characters, introduced
+    (8, "card", dict(i=90, name="爸爸", sub="HAO · DANCER", col=GOLD)),
+    (10, "fill", dict(nm=VP[1])), (10.5, "fill", dict(nm=VP[4])), (11, "fill", dict(nm=VP[9])), (11.5, "fill", dict(nm=VP[12])),
+    (12, "card", dict(i=358, name="ISABELLE", sub="7 · JUMPER", col=PINK)),
+    (14, "fill", dict(i=355)), (14.5, "fill", dict(i=356)), (15, "fill", dict(i=357)), (15.5, "fill", dict(i=359)),
+    # bar 4: his solo, echoes behind
+    (16, "echo", dict(nm=VP[13], prev=(VP[11], VP[12]))), (17, "echo", dict(nm=VP[15], prev=(VP[13], VP[14]))),
+    (18, "echo", dict(nm=VP[17], prev=(VP[15], VP[16]))), (19, "cut", dict(nm=VP[19], col=P[0], word="爸爸", font="zh")),
+    # bar 5: her answer — one jump, ramped, held at the top
+    (20, "live", dict(i=282, segs=[(0.6, 60, 0), (1.2, 8)], cx0=0.72, word="跳！")),
+    (23, "cutf", dict(i=283, col=P[3], cx=0.76, word="ISABELLE")),
+    # bar 6: faces, slammed in
+    (24, "face", dict(i=169)), (25, "face", dict(i=175)), (26, "face", dict(i=177)), (27, "face", dict(i=178)), (27.5, "face", dict(i=176)),
+    # bar 7: her face, the playroom
+    (28, "face", dict(i=225)), (29, "face", dict(i=228)), (30, "face", dict(i=232)), (31, "face", dict(i=244)), (31.5, "face", dict(i=233)),
+    # bar 8: together, real time
+    (32, "live", dict(i=271, segs=[(1.2, 30, 0)], word="JUMP")), (34, "fill", dict(i=251)), (34.5, "fill", dict(i=253)), (35, "fill", dict(i=256)), (35.5, "fill", dict(i=258)),
+    # bar 9: her spin, slowed down
+    (36, "live", dict(i=269, segs=[(0.5, 40, 0), (1.4, 10)], cx0=0.66)), (39, "cardf", dict(i=264, name="转！", sub="ISABELLE · SPIN", col=CYAN, cx=0.70)),
+    # bar 10: the kicks, part 1
+    (40, "fill", dict(i=326)), (40.5, "fill", dict(i=329)), (41, "fill", dict(i=330)), (41.5, "fill", dict(i=331)),
+    (42, "live", dict(i=339, segs=[(0.35, 60, 20), (0.85, 9)])),
+    (43.5, "cut", dict(i=339, col=P[0], word="飞踢", font="zh", burst=True)),
+    # bar 11: the kicks, part 2 — and three at once
+    (44, "live", dict(i=343, segs=[(0.3, 60, 14), (0.9, 10)])), (45.5, "cut", dict(i=343, col=P[4], word="飞踢", font="zh", burst=True)),
+    (46, "fill", dict(i=341)), (46.5, "fill", dict(i=342)), (47, "panels", dict(i=(329, 339, 343), cxs=None)),
+    # bar 12: her turn — running, jumping, three at once
+    (48, "live", dict(i=281, segs=[(0.5, 45, 0), (0.7, 12)], cx0=0.74, zoom=1.1)), (50, "fill", dict(i=281, cx=0.76)), (50.5, "fill", dict(i=282, cx=0.72)),
+    (51, "panels", dict(i=(282, 358, 264), cxs=(0.72, None, 0.70))),
+    # bar 13: together in the white room, eighth notes
+    (52, "fill", dict(i=204)), (52.5, "fill", dict(i=205)), (53, "fill", dict(i=206)), (53.5, "fill", dict(i=207)),
+    (54, "fill", dict(i=208)), (54.5, "fill", dict(i=209)), (55, "fill", dict(i=210)), (55.5, "fill", dict(i=212)),
+    # bar 14: VS
+    (56, "vs", dict(a=339, b=358)), (58, "cut", dict(i=263, col=P[2], echo=(251, 253), word="VS")),
+    # bars 15-16: the drone
+    (60, "mov", dict(name="IMG_3907", t0=7.0, x=0.3, word="无人机")), (62, "mov", dict(name="IMG_3911", t0=9.4, x=0.5)),
+    (64, "mov", dict(name="IMG_3907", t0=16.3, x=0.2)), (65, "mov", dict(name="IMG_3911", t0=25.4, x=0.35)),
+    (66, "mov", dict(name="IMG_3911", t0=16.6, x=0.3)), (67, "fill", dict(i=566)),
+    # bars 17-19: everything goes sideways, Mum comes home
+    (68, "spin", dict(i=443, rot=-14)), (68.5, "spin", dict(i=445, rot=18)), (69, "spin", dict(i=448, rot=-22)), (69.5, "spin", dict(i=452, rot=12)),
+    (70, "spin", dict(i=456, rot=-30)), (70.5, "spin", dict(i=457, rot=26)), (71, "spin", dict(i=459, rot=-40)), (71.5, "spin", dict(i=462, rot=50)),
+    (72, "fill", dict(i=475, feat=True, cx="box")), (73, "fill", dict(i=476, feat=True, cx="box")), (74, "band", dict(i=479)), (75, "band", dict(i=480, zoom=1.08)),
+    (76, "fill", dict(i=586)), (78, "fill", dict(i=566)), (79, "fill", dict(i=605)),
+    (80, "end", {}),
 ]
-T_END = beat_t(72)                  # 45.09: the credits
+T_END = beat_t(80)                  # 49.83: the credits
 T_OUT = T_END + 6.6
 
 
@@ -430,6 +603,17 @@ def credits(t):
     return finish(img * fade, t)
 
 
+def _nm(a):
+    return a["nm"] if "nm" in a else NAME[a["i"]]
+
+
+def _cx(nm, a):
+    c = a.get("cx")
+    if isinstance(c, float):
+        return frac_x(nm, c)
+    return c
+
+
 def sc_edl(t):
     j, b, kind, a = edl_at(t)
     t_hit = beat_t(b)
@@ -439,29 +623,67 @@ def sc_edl(t):
     flash = 0.0; shake = (0, 0)
     if kind == "end":
         return credits(t)
-    nm = NAME.get(a.get("i")) if "i" in a else None
+    nm = _nm(a) if ("nm" in a or isinstance(a.get("i"), int)) else None
     if kind == "fill":
-        img = fill_still(nm, zoom=a.get("zoom", 1.0) * (1 + 0.05 * hit), cx=a.get("cx"))
+        img = fill_still(nm, zoom=a.get("zoom", 1.0) * (1 + 0.06 * hit), cx=_cx(nm, a))
         if a.get("feat"):
-            pa = ease((t - beat_t(64) - 0.1) / 0.3)
-            put(img, sprite("feat. 妈妈", F_ZH, 44, WHITE), 64, H - 300, pa, "lm")
-            put(img, sprite("SPECIAL GUEST", F_MONO, 20, (235, 230, 220), tracking=4), 64, H - 250, pa, "lm")
-        if b % 4 == 0:
-            flash = 0.25 * hit
+            pa = ease((t - beat_t(72) - 0.1) / 0.3)
+            put_halo(img, sprite("feat. 妈妈", F_ZH, 56, WHITE), 64, H - 320, pa, "lm")
+            put(img, sprite("SPECIAL GUEST", F_MONO, 22, GOLD, tracking=5), 64, H - 255, pa, "lm")
+    elif kind in ("card", "cardf"):
+        img = card(nm, t, u, a["name"], a["sub"], a["col"], cx=_cx(nm, a))
+        flash = 0.6 * hit
+        shake = (int(14 * hit * math.sin(t * 80)), int(16 * hit))
+    elif kind == "echo":
+        im = still(nm)
+        scale = H / im.shape[0] * (1.0 + 0.05 * hit)
+        img = place(im, scale, DAD_CX, H + 6).astype(np.float32)
+        for n, pn in enumerate(a["prev"]):
+            img = cutout_on(img, pn, scale, H + 6, tint=P[(b + n) % len(P)], alpha=0.35 + 0.15 * n)
+        img = cutout_on(img, nm, scale, H + 6)
     elif kind == "face":
-        z = 1.0 + 0.22 * (1 - eo(u / 0.35))                                   # slams in from close
+        z = 1.0 + 0.25 * (1 - eo(u / 0.3))
         img = fill_still(nm, zoom=z)
         flash = 0.35 * hit
         col = P[int(b * 2) % len(P)]
-        img = img * 0.82 + np.float32(col[::-1]) * 0.18 * hit
+        img = img * (1 - 0.2 * hit) + np.float32(col[::-1]) * 0.2 * hit
     elif kind == "live":
-        k = a["k0"] + u * 30 * a["rate"]
-        img = live_fill(nm, k)
-    elif kind == "cut":
+        img = live_clip(nm, u, a["segs"], a.get("cx0"), a.get("cx1"), a.get("zoom", 1.0))
+    elif kind in ("cut", "cutf"):
         echo = tuple((NAME[e], P[(b + n + 1) % len(P)], (-70 if n % 2 == 0 else 70)) for n, e in enumerate(a.get("echo", ())))
-        img = cut_on_colour(nm, a["col"], a.get("word"), F_ZH if a.get("font") == "zh" else F_COND, 520 if a.get("font") == "zh" else 760, echo, t=t)
-        flash = 0.45 * hit
-        shake = (int(12 * hit * math.sin(t * 80)), int(14 * hit))
+        col = a["col"]
+        if kind == "cutf":                                                  # one person out of a pair, framed on her
+            pic, al, M = fill_matte(nm, 1.15, _cx(nm, a))
+            img = np.zeros((H, W, 3), np.float32) + np.float32(col[::-1])
+            ys, xs = np.nonzero(al[..., 0] > 0.5)
+            c = (float(xs.mean()), float(ys.mean())) if len(xs) else (540, 900)
+            img = burst(img, c, WHITE, t, a=0.35)
+            img = img * (1 - al) + pic * al
+        else:
+            img = np.zeros((H, W, 3), np.float32) + np.float32(col[::-1])
+            if a.get("burst"):
+                img = burst(img, (540, 820), WHITE, t, a=0.4)
+            w = a.get("word")
+            if w:
+                put(img, sprite(w, F_ZH if a.get("font") == "zh" else F_COND, 520 if a.get("font") == "zh" else 700, WHITE, outline=10), 540 + 24 * math.sin(t * 2.2), 600, 0.85)
+            im = still(nm); sc = 1500.0 / im.shape[0]
+            for n, (en, ecol, dx) in enumerate(echo):
+                img = cutout_on(img, en, sc, H, x_off=dx, tint=ecol, alpha=0.45, cx=centre_x(en))
+            img = cutout_on(img, nm, sc, H, cx=centre_x(nm))
+        flash = 0.5 * hit
+        shake = (int(14 * hit * math.sin(t * 80)), int(16 * hit))
+    elif kind == "panels":
+        img = panels([NAME[i] for i in a["i"]], u, a.get("cxs"))
+        flash = 0.3 * hit
+    elif kind == "vs":
+        img = panels([NAME[a["a"]], NAME[a["b"]]], u, None, gap=10)
+        s = 1.0 + 0.8 * (1 - eo((u - BEAT) / 0.15)) if u >= BEAT else 0
+        if u >= BEAT:
+            rgb, al_ = sprite("VS", F_COND, 380, GOLD, tracking=4)
+            rgb = cv2.resize(rgb, None, fx=s, fy=s); al_ = cv2.resize(al_, None, fx=s, fy=s)
+            put_halo(img, (rgb, al_), 540, 960, 1.0, spread=18, strength=0.8)
+        flash = 0.4 * max(hit, pulse(t, t_hit + BEAT, 0.2))
+        shake = (int(16 * pulse(t, t_hit + BEAT, 0.3) * math.sin(t * 80)), 0)
     elif kind == "mov":
         dur = (nb - b) * BEAT + 0.1
         fr = mov_wide(a["name"], a["t0"], round(dur + 0.2, 2))
@@ -473,13 +695,18 @@ def sc_edl(t):
         x0 = int((big.shape[1] - W) * a["x"]); y0 = (big.shape[0] - bh) // 2
         top = (H - bh) // 2
         img[top:top + bh] = big[y0:y0 + bh, x0:x0 + W]
-        ta = ease((t - beat_t(48)) / 0.25)
+        ta = ease((t - beat_t(60)) / 0.25)
         put(img, sprite("无人机", F_ZH, 150, (255, 246, 230), tracking=24), 540, top - 210, ta)
-        put(img, sprite("PILOTS  ·  HAO & ISABELLE", F_MONO, 26, (255, 214, 120), tracking=6), 540, top - 90, ta * 0.95)
+        put(img, sprite("PILOTS  ·  HAO & ISABELLE", F_MONO, 26, GOLD, tracking=6), 540, top - 90, ta * 0.95)
         put(img, sprite("CAM-01 · %s · %.1fs" % (a["name"].replace("IMG_", ""), a["t0"] + u), F_MONO, 22, (170, 166, 158), tracking=3), 540, top + bh + 70, ta * 0.8)
-        if b == 48:
+        if b == 60:
             flash = 0.5 * hit
-    elif kind == "band":                                                   # a lying-down shot needs the whole width
+    elif kind == "spin":
+        r = a["rot"] * (0.6 + 0.4 * eo(u / (0.5 * BEAT)))
+        img = fill_still(nm, zoom=1.35, rot=r)
+        flash = 0.15 * hit
+        shake = (int(16 * hit * math.sin(t * 70)), int(10 * hit))
+    elif kind == "band":
         im = still(nm)
         z = a.get("zoom", 1.0) * (1 + 0.03 * hit)
         bw = int(W * z); bh = int(im.shape[0] * bw / im.shape[1])
@@ -487,26 +714,31 @@ def sc_edl(t):
         img = np.zeros((H, W, 3), np.float32)
         x0 = (bw - W) // 2; top = (H - bh) // 2
         img[max(top, 0):top + bh] = pic[max(0, -top):, x0:x0 + W][:H]
-    elif kind == "spin":
-        r = a["rot"] * (0.6 + 0.4 * eo(u / (0.5 * BEAT)))
-        img = fill_still(nm, zoom=1.35, rot=r)
-        flash = 0.15 * hit
-        shake = (int(16 * hit * math.sin(t * 70)), int(10 * hit))
+    # words that ride on a shot
     word = a.get("word")
-    if word and kind in ("fill", "face", "mov"):
-        wa = ease(u / 0.12) * (1 - ease((t - beat_t(b + 2)) / 0.3))
-        if word == "ISABELLE":
-            put_halo(img, sprite(word, F_DIDOT, 150, (255, 214, 120), tracking=8), 540, 300, wa, spread=20, strength=0.9)
-        elif word != "无人机":
-            put_halo(img, sprite(word, F_COND, 420, (255, 214, 120), tracking=8), 540, 400, wa)
+    if word and kind in ("fill", "face", "live"):
+        wa = ease(u / 0.1) * (1 - ease((t - beat_t(b + 2)) / 0.3))
+        s = 1.0 + 0.5 * (1 - eo(u / 0.14))
+        rgb, al_ = sprite(word, F_ZH if any(ord(ch) > 0x2E80 for ch in word) else F_COND, 300 if word != "JUMP" else 420, GOLD, tracking=8)
+        rgb = cv2.resize(rgb, None, fx=s, fy=s); al_ = cv2.resize(al_, None, fx=s, fy=s)
+        put_halo(img, (rgb, al_), 540, 360, wa, spread=18, strength=0.75)
+    elif word and kind == "cutf":
+        put_halo(img, sprite(word, F_DIDOT, 140, WHITE, tracking=8), 540, 300, ease(u / 0.12), spread=16, strength=0.6)
+    # the house style, on every beat: a punch-in on the downbeats, colour fringes on the snare, light leaks every two bars
+    kb = (t - T0) / BEAT
+    on_shot_start = abs(kb - b) < 1e-6 or u < 0.13
+    if b == int(b) and int(b) % 4 == 0 and u < 0.13:
+        img = zoom_blur(img, 1 - u / 0.13)
+    sn = max(pulse(t, beat_t(math.floor(kb)), 0.14) if math.floor(kb) % 2 == 1 else 0.0, 0.0)
+    img = rgb_split(img, 16 * sn)
+    lp = ((kb - 8) % 8) / 2.0
+    img = light_leak(img, lp, 0.32)
     return finish(img, t, flash=flash, shake=shake)
 
 
 def render(t):
     if t < T_DROP:
         return sc_intro(t)
-    if t < T_VERSE_END:
-        return sc_verse(t)
     return sc_edl(t)
 
 
