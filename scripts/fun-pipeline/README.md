@@ -131,86 +131,136 @@ Lessons:
 
 ## 2026 · 我的 AI 元年 / My year one with AI (2026-12-10)
 
-Hao's year review: 1:54, 1080×1920, 中文 + English, no take ("先不出镜，直接出 v1"). `year_film.py` draws every
-frame in the library's own look — paper, ink, Newsreader / Songti SC, Plex Mono tags, the twelve months across the
-top with the page's months in ink.
+Hao's year review: **4:33, forty-nine things**, 1080×1920, 中文 + English, no take. `year_film.py` draws every frame in
+the library's own look — paper, ink, Newsreader / Songti SC, Plex Mono tags, the twelve months across the top with the
+page's months in ink, and a counter in the corner (`07 / 49`).
 
-Four cuts in one day:
-- **v1** (`2026-记一笔-v1`) — a plain ledger with no thesis.
+Five cuts in one day, each an answer to him:
+- **v1** — a plain ledger, no thesis.
 - **v2** — his own notes on the year (theme 「我的 AI 元年」, the turn at the piano in his words), ten things.
-- **v3** — he sent v2 back: "太少了…我有那么多东西呢，什么 Client 呀、SEO 啊，那些你不用截真的图，你可以弄假一点".
-  Seventeen things in 70 s, counted `01 / 17` in the corner, drawn pages where no picture exists.
-- **v4** — "片长可以加呀…可以弄长点": the long cut. Twenty things. Seven at walking pace (≈ 5 s a page) on two
-  quiet variations, a page that says 「七件事。到这儿，都还算正常。」 on their cadence, one silent beat, then the
-  forte entrance and thirteen more at a run (≈ 3.6 s a page); then the piano and his paragraph: one of these used
-  to be a full year → with AI, ideas get built before they cool → almost 39, probably an ordinary guy → so what?
-  → if it's fun, do it; just play.
+- **v3** — "太少了…我有那么多东西呢，什么 Client 呀、SEO 啊，那些你不用截真的图，你可以弄假一点": seventeen things in 70 s,
+  drawn pages where no picture exists.
+- **v4** — "片长可以加呀": two quiet variations added before the approved passage; twenty things, 1:54.
+- **v5** — "州长那个…你就说给州长发了邮件…那个网站可以不用强调那么多，强调其他做出来的东西…我做第1年做了这么多玩意儿，
+  你好好看一看，时间可以做长点，做4、5分钟我觉得都没问题": the full cut, built from an inventory of everything he made in
+  2026 (17 repositories, the site, the films, his notes). The potholes site is one page; the Premier page says only that
+  he emailed; the auto-reply line is gone.
 
-**Drawn, not faked.** Where a real picture exists it is used. Where none exists the page carries a drawing in the
-library's ink (windows, icons, a barbell, a keyboard, a tank) — schematic on purpose, never a made-up screenshot, and
-no invented fact or number: "fake" is the picture, not the claim.
+**Drawn, not faked.** Where a real picture exists it is used (photographs, covers, his own films, his own public pages).
+Where none exists the page carries a drawing in the library's ink — schematic on purpose, never a made-up screenshot,
+and no invented fact or number: "fake" is the picture, not the claim. The one stand-in number is the figure on the
+drawn loan calculator, which is a drawing of a calculator.
 
-| № | On screen | Picture | Where the fact comes from |
+### The pages
+
+Sources: **site** = this repo's content files; **gh** = `prep github`; **notes** = Hao's own notes on his year (his word,
+not checked); **inv** = the 2026-12-10 inventory of his project folders.
+
+| № | Page | Picture | Fact from |
 | --- | --- | --- | --- |
-| 1 | learned to twist balloons · twenty-odd shapes | real: sixteen of the balloon room's photographs | **his word** ("大约 20 种") |
-| 2 | Valentine's night market · 9 sold, A$75 | real: `public/projects/balloons/street-2.jpg` (EXIF 2026-02-14) | **his word** (Square not checked) |
-| 3 | 52 essays, 01.31 — 07.25 · two a week for six months | real: each essay's first figure (`essay-images.json`), a numbered tile where it had none | `src/content/writing.ts` (asserts 52; 25 weeks between the dates) |
-| 4 | an app · first payment A$19 on 05.17 | real front page (`public/projects/friends-intelligence-app.jpg`) in a drawn window + a drawn payment card | **his word** (Stripe not checked) |
-| 5 | his book · 222 pages · thirty-odd copies | real cover | `books.ts` (announced 21 Jun, 222 pp); copies sold = **his word** |
-| 6 | Isabelle's book · she was six · 400 pages | real: her pencil page → the printed page | `books.ts` (24 Jul, 400 pp) |
-| 7 | her notes: "Goldie 要再大一点" | real: the hardcover in hand (the media-shelf flip-through, `prep clips`) | **his word** |
-| — | "seven things; so far, a normal year" | type only | the count on screen; the joke is mine — his to cut |
-| 8 | websites for friends and clients | drawn: six windows, the trade as an icon (gardener, café, butcher, two mortgage brokers, a referral desk) | his 2026 repositories (`prep github`: Apr–Dec); trades only, never a name |
-| 9 | SEO for a Japanese restaurant · № 11 → № 4 in about a month | drawn results page; the query text is a stand-in | **his word** |
-| 10 | a small company with a partner · three paying clients | drawn: three invoices stamped 已付 / PAID | **his word**; no fees, no client names, the partner and the company are not named |
-| 11 | coding again · 17 repos · 950 commits | real: one square per Melbourne day | `prep github`, counted 2026-12-10 (his notes said "at least 518") |
-| 12 | January: copy and paste · December: a team of AIs | drawn: chat → editor, then six agent windows typing | **his word** |
-| 13 | 68 films · a few hundred new fans | real posters | `videos.ts` (asserts 68); 小红书 219 followers on 2026-11-26 |
-| 14 | a spy film about a pepper shaker, 11.29 | real: the film's own poster | `videos.ts` (`fun-pepper-impossible`) — one of the 68 |
-| 15 | bench press 60 → 80 kg, squat 80 → 100, deadlift 60 → 80, 5 km 27:15 · abs not visible | drawn barbell | **his word** |
-| 16 | a 180 L fish tank · chess | drawn tank (the four fish in `FishSwim.tsx`'s colours), board, two pieces | **his word** |
-| 17 | public pianos · a listener added him on LinkedIn | drawn keyboard, the four places he names as tags | **his word** |
-| 18 | the potholes site, sent to the Premier | real: spotandfix.au, phone-width screenshot (`prep site`) | the site; his sent mail |
-| 19 | "The Premier wrote back. It was an auto-reply." | his email of 2026-12-05 set in type (subject and paragraph verbatim) | his sent mail, read once to check the wording. **Re-check before posting — a real reply changes the line.** |
-| 20 | "Oh, and I have a day job." | drawn: a manager's week full of 1:1s (generic) | his notes |
-| — | the music and the last scene | his own Passacaglia, the archived raw `IMG_2838` | |
+| | **Kiss the Rain** — hands, body, the piano | | |
+| 1 | learned to twist balloons, twenty-odd shapes | real: 16 balloon-room photographs | notes |
+| 2 | a name, a sign, insurance, a card reader | real: `street-1.jpg` (the stand and its sign) | notes |
+| 3 | Valentine's night market: 9 sold, A$75 | real: `street-2.jpg` (EXIF 2026-02-14) | notes |
+| 4 | by day managing engineers, weekends twisting Mario | real: `street-6.jpg` (2026-03-13) | site (balloon-archive) |
+| 5 | bench +20 kg; squat 80→100, deadlift 60→80, 5 km 27:15 | drawn barbell | notes |
+| 6 | cut fat twice; abs not visible; 81→80 kg | drawn scale | notes |
+| 7 | 5 km in 27:15; 10 km without stopping | drawn track | notes |
+| 8 | a 180 L tropical tank | drawn tank, the four fish in `FishSwim.tsx`'s colours | notes |
+| 9 | learned chess | drawn board | notes |
+| 10 | public pianos; a listener added him on LinkedIn | drawn keyboard, the four places as tags | notes |
+| 11–13 | four pieces he can play in public · stopped forcing daily practice · all the piano in this film is him | real: the take itself, the same seconds you hear (`prep live`) | notes; the take |
+| | **Love Story** — paper, then the camera | | |
+| 14 | 52 essays, two a week for six months | real: each essay's first figure | site (writing.ts, asserts 52; 25 weeks) |
+| 15 | outlined last August, published this June · 222 pages | real cover | notes (outline 2025-08-19); site (books.ts) |
+| 16 | thirty-odd copies sold; two libraries hold it | drawn shelf, 32 spines in the cover's colour | notes; site (legal deposit 2026-09-19: NLA + State Library Victoria) |
+| 17–18 | his daughter drew the fish; story and drawings hers, labour his and the AI's | real: her pencil page → the printed page | site (books.ts, Fish Fun) |
+| 19 | out in July, 400 pages, hardcover; she was six | real: the hardcover in hand (`prep clips`) | site. No day on screen: the site says 24 Jul, the production repo 28/29 Jul |
+| 20 | her note: "Goldie 要再大一点" | real: `page-091.jpg` | notes |
+| 21 | August: faced a camera | real: his first film (`c_first`) | site (videos.ts, 2026-08-16) |
+| 22 | learned lights, sound, cutting; December looked like this | real: Ep. 27 (`c_dec`) | site |
+| 23 | 47 films in Chinese on 小红书; fans 22 → 219 | real: four of them playing | site; `docs/VIDEO_SIGNALS_LOG.md` (219 on 2026-11-26) |
+| 24 | too tired to film: drew a cartoon instead | real: the generated skit (`c_skit`) | site (fi-also-sugar, 2026-10-03) |
+| 25 | 19 in English on LinkedIn; one reached 8,000 people | real: four of them playing | site; signals log (Ep. 23: 8,399 members reached) |
+| 26 | the films became 46 cards: one thing today | real: haoqian.co/today, phone screenshot | site (today.ts, 46 cards) |
+| 27 | filmed the piano, too | real: the piano film's poster | site |
+| 28 | a spy film starring a pepper shaker | real: the film (`c_pepper`) | site |
+| 29 | 68 films in all, three and a half hours | real: all 68 posters | site (asserts 68; 12,719 s = 212 min) |
+| | **Passacaglia, quiet** — software at walking pace | | |
+| 30 | almost ten years a manager; coding again · 17 repos · 950 commits | real: one square per Melbourne day | gh (2026-12-10); notes |
+| 31 | January copy-paste; December a team of AIs | drawn: chat → editor, then six agents typing | notes |
+| 32 | built himself a "library" | real: haoqian.co, phone screenshot | site |
+| 33 | an app · 35 questions · first payment A$19 | real front page + drawn payment card | inv (35 questions); notes (A$19, 05.17) |
+| 34 | wrote a program that drew the book's 27 figures | real: three of the figures | site (books.ts); inv (27 JSON specs → SVG → PNG) |
+| 35 | wrote a program that cuts film: captions light word by word | real: Ep. 48 with its karaoke captions | this repo (`scripts/xhs-pipeline`) |
+| 36 | this film is code, too | real: thirty lines of `year_film.py`, typed out; the tag is its line count | this file |
+| — | "thirty-six things. Not done yet." | type only | the count on screen; the joke is the desk's — his to cut |
+| | **Passacaglia, the approved passage** — everything else at a run | | |
+| 37 | websites for friends and clients · 8 sites | drawn: eight windows, the trade as an icon | inv: café, pie shop, pancake house, hair salon (May, in this repo), butcher, gardener, two mortgage brokers. Trades only, never a name |
+| 38 | local SEO for two Japanese restaurants · № 11 → № 4 | drawn results page; the query is a stand-in | inv (two sister restaurants, Aug–Sep); notes (11 → 4) |
+| 39 | AI found seven mismatched listings | drawn: seven rows that do not match | notes |
+| 40 | a small company with a partner; three paying clients | drawn: three invoices stamped 已付 / PAID | notes; inv (three client folders). No fees, no names |
+| 41 | a tool that writes daily posts in each client's voice | real: `public/projects/content-studio.jpg` | inv |
+| 42 | a loan tracker for a broker | drawn board, one loan walking it | inv (Sep–Oct) |
+| 43 | six loan calculators in three languages | drawn calculator, EN / 中文 / 粵語 | inv |
+| 44 | a butcher's 39 products, each photo retouched | drawn: 39 frames | inv (39 products); notes (retouching) |
+| 45 | a World Cup toy game · 55 teams | real: `public/projects/world-cup-fighter.jpg` | site (2026-06-08, 55 teams) |
+| 46 | the balloon site, twice | real: `public/projects/little-wow-balloons.jpg` | inv (two repositories) |
+| 47 | built a pothole counter; emailed it to the Premier | real: spotandfix.au, phone screenshot | the site; his sent mail (2026-12-05) |
+| 48 | the site hides a piano the keyboard plays | drawn: keys and key caps as in `HiddenPiano.tsx` | this repo |
+| 49 | "Oh, and I have a day job." At its peak, a team of thirty | drawn: a manager's week | notes |
+| — | the room; "one of these used to be a full year" … "so what?" … "if it's fun, do it" | real: the take | his own closing paragraph |
 
-Kept out on purpose: his daughter's health, client names and fees, family money and revenue totals (his own
-instruction: "避免…炫耀收入", "保护…客户商业隐私"); the Premier is not named and the polling-booth story is not told;
-his employer is not named. Still missing from his brief: Gold Coast (no pictures), his voice (no take).
+**Kept out on purpose:** his daughter's health; client names, fees and revenue totals; family money; the Premier's name
+and the polling-booth story; his employer's name; the partner's and the company's names. From the inventory: `/pingan`
+(unlisted family joke), the unsolicited sample site for a named estate agent, `street-7.jpg` (strangers' children, faces
+clear) and `street-4.jpg` (passers-by), the broker's portrait screenshot, the prospects list, the real tank photo and
+the two home films (Christmas hallway, Tuesday Night). Still missing from his brief: Gold Coast (no pictures), his voice
+(no take).
 
-**The music (v4).** The take holds the whole Passacaglia, 233.6–429 s; the passage he approved for the piano film is
-361.4–426.2, and 357.5–361.4 is the stumble (`docs/PIANO_FORMAT_REFERENCE.md`). v1–v3 used only the approved 65 s —
-that limit was the desk's caution, not a law, and Hao said so. v4 adds stretch **A**, 306.66–352.3: two quiet
-variations (A minor ground, bars ≈ 2.5 s, found by bass tracing), ending on their own cadence at 349.43 and the breath
-after it (the take is at −30 dB by 351.5; a 1.7 s fade finishes it). Then one second of silence, then stretch **B**, the
-approved passage. No hidden splice: the agent cannot hear whether a join works, so the pause is audible and deliberate,
-and the page on screen makes it a beat of the film. **Not checked by ear:** whether stretch A is cleanly played — Hao
-listens; if it is not, `A_IN` moves to the later variation (329.46) or the film goes back to v3's length.
-Both stretches get the one linear gain that puts the approved passage at −16 LUFS (+1.4 dB), then the safety limiter.
+### The music
 
-The clock is the take: part one `src = T + OFF1`, part two `src = T + OFF`; `BEATS1` / `BEATS` are notes of the take
-(spectral-flux and bass onsets) and every page turns on one. The app's payment card lands on the first note of the
-second variation; 「到这儿，都还算正常。」 lands on the cadence; 「但是，管他呢？」 / "So what?" on the final chord.
-The last scene is the room the sound was recorded in — the same seconds of the same file, in sync by construction.
+All of it is the one evening's take, `IMG_2838` (Piano-videos archive): Love Story 11–108 s, Kiss the Rain 116–217 s,
+the Passacaglia 234–429 s. The film uses four stretches, each ending on a phrase of its own, with a second of silence
+between them — **never a hidden splice**: nobody at this desk can check a join by ear, so the pauses are audible and
+deliberate.
+
+| | src (s) | ends on | film |
+| --- | --- | --- | --- |
+| Kiss the Rain | 115.75 – 184.6 | the phrase end at 182.56 (he rated the take usable to 3:13) | 0:01 |
+| Love Story | 11.33 – 99.6 | the closing chords 92.6 … 97.3 (usable to 1:39) | 1:11 |
+| Passacaglia, two quiet variations | 306.66 – 352.3 | their cadence at 349.43 | 2:40 |
+| Passacaglia, the approved passage | 361.4 – 426.2 | the final chord at 419.55 | 3:26 |
+
+357.5 – 361.4 is the stumble (`docs/PIANO_FORMAT_REFERENCE.md`) and is never played. **Not checked by ear:** every
+in-point, fade and pause above was placed from measurements (onsets, bass tracing, level); the quiet Passacaglia
+variations have never been through his ears at all. Chain: the take untouched, one linear gain per piece (the approved
+passage at −16 LUFS; the others trimmed so the film builds −19.5 → −17.5 → −16.4 → −16), a safety limiter; no
+compression, no EQ. Kiss the Rain (Yiruma) and Love Story are other people's compositions played by him — fine among
+friends, **not for the site** without a licence; the Passacaglia is public domain.
+
+Every page turns on a note of the take (`BEATSK`, `BEATSL`, `BEATS1`, `BEATS`). The app's payment card lands on the
+first note of a variation; 「还没完。」 on the cadence; 「但是，管他呢？」 / "So what?" on the final chord. Pages 11–13 and
+the last scene show him playing what is sounding — the same seconds of the same file, in sync by construction.
 
 ```sh
 P=scripts/fun-pipeline/year_film.py          # work folder ~/Movies/Fun-videos/year-2026/{src,work}
 curl -L -o ~/Movies/Fun-videos/year-2026/src/fish-fun-flip-through.mp4 \
   https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/fish-fun-flip-through.mp4
-/usr/bin/python3 $P prep                     # audio, flip-through + piano frames (≈ 1 min), GitHub year, site screenshot
+/usr/bin/python3 $P prep                     # audio · flip-through · his films' clips (downloads 9 episodes, ≈ 450 MB)
+                                             # · the live window · screenshots · piano frames · GitHub year · the potholes site
 /usr/bin/python3 $P info                     # the pages and how long each holds
 /usr/bin/python3 $P sheet                    # one frame per page
 /usr/bin/python3 $P check                    # no headline has to shrink (YEAR_LANG=en for the other edition)
-/usr/bin/python3 $P video && /usr/bin/python3 $P mux ~/Downloads/2026-我的AI元年-v4.mp4
-YEAR_LANG=en /usr/bin/python3 $P video && YEAR_LANG=en /usr/bin/python3 $P mux ~/Downloads/2026-My-Year-One-with-AI-EN-v4.mp4
+/usr/bin/python3 $P video 4 && /usr/bin/python3 $P mux ~/Downloads/2026-我的AI元年-v5.mp4
+YEAR_LANG=en /usr/bin/python3 $P video 4 && YEAR_LANG=en /usr/bin/python3 $P mux ~/Downloads/2026-My-Year-One-with-AI-EN-v5.mp4
 ```
 
-Every headline fits at one size per language (zh 82 px, en 70 px) — a line that has to shrink is rewritten, not
-shrunk. Frame 0 already carries "2026": WeChat Moments uses the first frame as the thumbnail. Drawings: `aa()` draws at
-3× and scales down (curves), plain rectangles are drawn at 1×; ink outlines 3 px, hairlines inside — one drawn language
-for every page without a photograph. To change the running order: `PART1` / `PART2` must stay as long as `BEATS1` /
-`BEATS`; the v3 cut is commit `d05df30`.
+Every headline fits at one size per language (zh 82 px, en 70 px) — a line that has to shrink is rewritten, not shrunk.
+Frame 0 already carries "2026": WeChat Moments uses the first frame as the thumbnail. `video N` renders N frame ranges
+in N processes and joins the segments without re-encoding (8,203 frames: about ten minutes with both languages running
+on eight cores). Running order: `PART_K` / `PART_L` / `PART_A` / `PART_B` must stay as long as their beat lists. Earlier
+cuts: v3 = commit `d05df30`, v4 = `43d70c9`.
 
 ## 星期二晚上 · TUESDAY NIGHT — a music video (2026-12-10)
 
