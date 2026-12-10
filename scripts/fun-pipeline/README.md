@@ -292,3 +292,25 @@ Lessons:
 - Centre on the people by area-weighted mask x (the nearer person wins); for a pair, centre on the box of both.
 - A drone in a vertical crop gets lost: show the whole 16:9 frame in a widescreen window, words on the black.
 - White words on a white wall disappear; colour letters over a soft dark halo, no plate.
+
+## "I just want to move a box forward" — the rental car's dashboard (2026-12-10, LinkedIn)
+
+Two photos from Hao (a rental Nissan, driver's-seat view `IMG_4227` + his face `IMG_4228`) → a 23 s 4:5 film for
+LinkedIn: every button, knob, port, light and readout circled one by one, faster and faster (red = press / turn /
+plug into, yellow = only lights up or tells you something), "115" slams down, cut to his face under the car's own
+screen message "No Devices Connected", then the three things that move the box (START, D, the pedal) in green.
+Not home footage — a public car park.
+
+```sh
+W=~/Movies/Fun-videos/car-buttons; mkdir -p $W/src $W/check $W/music
+cp ~/Downloads/IMG_4227.HEIC ~/Downloads/IMG_4228.HEIC $W/src/
+sips -s format png $W/src/IMG_4227.HEIC --out $W/src/dash.png
+sips -s format jpeg $W/src/IMG_4228.HEIC --out $W/src/face.jpg   # then PIL exif_transpose → face_up.jpg
+/usr/bin/python3 scripts/fun-pipeline/car_buttons.py still 9.5       # check frames
+/usr/bin/python3 scripts/fun-pipeline/car_buttons.py film $W/box-forward-v1.mp4
+```
+
+Lessons:
+- The count is honest because it is code: each circle is an (x, y, r) read off gridded crops of the full-resolution
+  photo, and the counters are `len()` of that list. Only what the photo shows is counted.
+- Single-pass `loudnorm` undershot (−15.8 LUFS). Write the mix as stereo, measure it, apply a linear gain.
