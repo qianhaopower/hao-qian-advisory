@@ -50,3 +50,6 @@ node_modules
 .next
 .env*
 scripts/video-pipeline/.venv-audio/
+
+# compiled helper binaries (built from the .swift next to them)
+scripts/fun-pipeline/bin/
