@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2026 · 我的 AI 元年 / My year one with AI — Hao's year in 70 seconds (one-off film, fun line).
+"""2026 · 我的 AI 元年 / My year one with AI — Hao's year in under two minutes (one-off film, fun line).
 
 A year review in the library's own look (paper, ink, Newsreader / Songti, Plex Mono tags).
 No take. The music is his own Passacaglia (the passage he approved for the piano film), so the
@@ -14,6 +14,11 @@ the 68 posters, the 52 essays' figures, the potholes site, the email). Where non
 websites, the search ranking, the company, the agents, the gym, the public pianos, the tank, the
 day job — the page carries a DRAWING in the library's ink, never a faked screenshot. Drawings are
 schematic; every fact and number is his (the README lists the source of each).
+
+v4 (the same day, Hao: "片长可以加呀…可以弄长点") is the long cut: 1:54, twenty things. The music is two
+stretches of the same take — two quiet variations before the approved passage carry seven things at walking
+pace (the balloons, the essays, the app, the two books), a page says "seven things; so far, a normal year"
+on their cadence, one silent beat, then the forte entrance and thirteen more at a run.
 
     year_film.py prep                 # audio, frame folders, GitHub year, site screenshot (once)
     year_film.py still 23.5 [out.jpg] # one frame, to check
@@ -52,19 +57,32 @@ MX = 72                                   # page margin
 WIN = (MX, 664, W - 2 * MX, 980)          # the picture window: x, y, w, h
 
 # ---- the clock: everything hangs off the piano take ------------------------------------
-MUSIC_IN, MUSIC_OUT = 361.4, 426.2        # as in piano-pipeline/build.py (Hao's passage)
-MUSIC_T = 2.6                             # two and a half quiet seconds, then the forte entrance
-OFF = MUSIC_IN - MUSIC_T                  # src = T + OFF
+# v4 (Hao: "片长可以加呀"): two stretches of the same take. A — two quiet variations just before the
+# passage he approved, ending on their own cadence (349.43 s) and the breath after it. B — the approved
+# passage, forte re-entry … final chord. The four seconds between them hold the stumble
+# (docs/PIANO_FORMAT_REFERENCE.md), so they are left out and the film takes one silent beat there —
+# a pause you can hear, not a hidden splice nobody here could check by ear.
+A_IN, A_OUT, A_T = 306.66, 352.3, 1.0     # A: src in / out, and the film second it starts at
+A_FADE = 350.6                            # its last notes fade from here (the take is at −30 dB by 351.5)
+MUSIC_IN, MUSIC_OUT = 361.4, 426.2        # B: as in piano-pipeline/build.py (Hao's passage)
+MUSIC_T = 47.2                            # the film second of the forte entrance
+OFF1 = A_IN - A_T                         # part one: src = T + OFF1
+OFF = MUSIC_IN - MUSIC_T                  # part two: src = T + OFF
+
+
+def T1(src):
+    return src - OFF1
 
 
 def T(src):
     return src - OFF
 
 
-# v3: a page turns every two or three seconds, each on a note of the take (spectral-flux and
-# bass onsets, src seconds). The quiet bars around 375 s carry the daughter's page.
-BEATS = [361.44, 363.95, 366.13, 368.45, 370.87, 375.00, 378.30, 380.95, 383.70, 387.05, 389.88, 392.90,
-         395.60, 397.78, 400.55, 402.95, 406.50]
+# pages turn on notes of the take (spectral-flux + bass onsets, src seconds)
+BEATS1 = [309.91, 315.29, 320.26, 326.26, 331.30, 336.36, 341.23]   # seven things at walking pace (≈ 5 s)
+HINGE, CADENCE = T1(346.50), T1(349.43)   # the page between the two parts; the cadence its second line lands on
+BEATS = [361.44, 365.53, 368.97, 371.48, 375.00, 378.30, 382.61, 385.29, 389.88, 392.90, 397.78, 400.55,
+         405.58]                          # thirteen more at a run (≈ 3.6 s)
 PIANO_IN = T(408.53)                      # the room
 CHORD = T(419.55)                         # the final chord
 END = CHORD + 2.1                         # the room gives way to the last page
@@ -271,14 +289,15 @@ def mix(a, b, k):
     return tuple(round(a[i] + (b[i] - a[i]) * k) for i in range(3))
 
 
-def words(canvas, t, t0, n, tag, l1, l2=None, t2=None):
-    """A page's words: the mono tag, which thing of the year this is (07 / 17), one or two short lines."""
-    fade_up(canvas, mono(tag, 26, FAINT), MX, DATE_Y, t, t0 + 0.05, dur=0.4)
+def words(canvas, t, t0, n, tag, l1, l2=None, t2=None, slow=False):
+    """A page's words: the mono tag, which thing of the year this is (07 / 20), one or two short lines."""
+    d = 0.55 if slow else 0.4
+    fade_up(canvas, mono(tag, 26, FAINT), MX, DATE_Y, t, t0 + 0.05, dur=d)
     c = mono(f"{n:02d} / {len(ITEMS):02d}", 26, FAINT)
-    fade_up(canvas, c, W - MX - c[0].width + 12, DATE_Y, t, t0 + 0.05, dur=0.4)
-    fade_up(canvas, line(l1, HSIZE, INK), MX, H1, t, t0 + 0.1, dur=0.4)
+    fade_up(canvas, c, W - MX - c[0].width + 12, DATE_Y, t, t0 + 0.05, dur=d)
+    fade_up(canvas, line(l1, HSIZE, INK), MX, H1, t, t0 + 0.12, dur=d)
     if l2:
-        fade_up(canvas, line(l2, HSIZE, INK), MX, H2, t, t2 if t2 is not None else t0 + 0.65, dur=0.4)
+        fade_up(canvas, line(l2, HSIZE, INK), MX, H2, t, t2 if t2 is not None else t0 + 0.65, dur=d)
 
 
 # ---- drawn things ----------------------------------------------------------------------------------
@@ -346,11 +365,39 @@ def ch_title(t):
     return im
 
 
+def shape_tiles():
+    """Sixteen of the shapes, from the balloon room's own photographs."""
+    if "shapes" not in _imgs:
+        n, out = 222, []
+        for i in range(1, 17):
+            tile = cover_crop(load(f"{PUB}/projects/balloons/ig-20260212-{i}.jpg"), n, n)
+            ImageDraw.Draw(tile).rectangle([0, 0, n - 1, n - 1], outline=LINE, width=2)
+            out.append(tile)
+        _imgs["shapes"] = out
+    return _imgs["shapes"]
+
+
+def ch_shapes(t, t0, n):
+    im = page([1, 2])
+    words(im, t, t0, n, "LITTLE WOW BALLOONS", Z("年初，学拧气球。", "I learned to twist balloons."),
+          Z("学会了二十来种造型。", "Twenty-odd shapes."), t0 + 1.7, slow=True)
+    x, y, w, h = panel(im)
+    tiles, cols, gap, n = shape_tiles(), 4, 12, 222
+    x0, y0 = x + (w - (cols * n + (cols - 1) * gap)) // 2, y + (h - (4 * n + 3 * gap)) // 2
+    bg = Image.new("RGB", (n, n), SURFACE)
+    a, b = t0 + 0.3, t0 + 2.4
+    for i, tile in enumerate(tiles):
+        k = ease((t - (a + (b - a) * i / (len(tiles) - 1))) / 0.4)
+        if k > 0.003:
+            im.paste(blend(bg, tile, k), (x0 + (i % cols) * (n + gap), y0 + (i // cols) * (n + gap) + int((1 - k) * 8)))
+    return im
+
+
 def ch_balloons(t, t0, n):
     im = page([2])
-    words(im, t, t0, n, "02.14", Z("夜市摆摊卖气球。", "Sold balloons at a market."),
-          Z("9 个，75 澳元。", "Nine of them. A$75."))
-    pic = cover_crop(load(f"{PUB}/projects/balloons/street-2.jpg"), WIN[2], WIN[3], 1.0 + 0.02 * (t - t0), 0.5, 0.5)
+    words(im, t, t0, n, "02.14", Z("情人节，去夜市摆摊。", "Valentine's Day at a market."),
+          Z("卖了 9 个，收入 75 澳元。", "I sold nine. A$75."), t0 + 1.7, slow=True)
+    pic = cover_crop(load(f"{PUB}/projects/balloons/street-2.jpg"), WIN[2], WIN[3], 1.0 + 0.012 * (t - t0), 0.5, 0.5)
     framed(im, pic, WIN[0], WIN[1])
     return im
 
@@ -382,13 +429,14 @@ def essay_tiles():
 
 def ch_essays(t, t0, n):
     im = page(range(1, 8))
-    words(im, t, t0, n, "01.31 — 07.25", Z("写了 52 篇文章。", "Wrote 52 essays."))
+    words(im, t, t0, n, "01.31 — 07.25", Z("写了 52 篇文章。", "Wrote 52 essays."),
+          Z("半年，一周两篇。", "Two a week, for six months."), t0 + 2.6, slow=True)       # 52 in the 25 weeks between the dates
     x, y, w, h = panel(im)
     tiles = essay_tiles()
     cols, gap, tw, th = 6, 8, 149, 99
     x0, y0 = x + (w - (cols * tw + (cols - 1) * gap)) // 2, y + (h - (9 * th + 8 * gap)) // 2
     bg = Image.new("RGB", (tw, th), SURFACE)
-    a, b = t0 + 0.15, t0 + 1.35
+    a, b = t0 + 0.3, t0 + 3.0
     for i, tile in enumerate(tiles):
         k = ease((t - (a + (b - a) * i / (len(tiles) - 1))) / 0.3)
         if k > 0.003:
@@ -429,22 +477,23 @@ def toast():
 
 def ch_app(t, t0, n):
     im = page([1, 2, 5])
-    words(im, t, t0, n, "05.17", Z("做了个 App。", "Built an app."), Z("第一笔收入：19 澳元。", "First payment: A$19."), t0 + 0.8)
+    pay = T1(329.46)                                           # the payment lands on the next variation's first note
+    words(im, t, t0, n, "05.17", Z("做了个 App。", "Built an app."), Z("第一笔收入：19 澳元。", "First payment: A$19."), pay, slow=True)
     x, y, w, h = panel(im)
     win, ts = app_window(), toast()
     top = y + (h - (win.height + 56 + ts.height)) // 2
     paste_a(im, win, x + (w - win.width) // 2, top)
-    k = ease((t - (t0 + 0.75)) / 0.35)
+    k = ease((t - (pay - 0.05)) / 0.35)
     paste_a(im, ts, x + (w - ts.width) // 2, top + win.height + 56 - (1 - k) * 26, k)
     return im
 
 
 def ch_book(t, t0, n):
     im = page([6])
-    words(im, t, t0, n, "06.21 · 222 PAGES", Z("我的书出版了。", "Published a book."),
-          Z("卖了三十几本。", "Thirty-odd copies sold."))
+    words(im, t, t0, n, "06.21 · 222 PAGES", Z("六月，我的书出版了。", "In June, my book came out."),
+          Z("到年底，卖了三十几本。", "It has sold thirty-odd copies."), t0 + 1.8, slow=True)
     x, y, w, h = panel(im)
-    ch = round(800 * (1.0 + 0.012 * clamp(t - t0, 0, 4)))
+    ch = round(800 * (1.0 + 0.008 * clamp(t - t0, 0, 6)))
     cov = load(f"{PUB}/friendsintelligence/cover.jpg")
     cw = round(ch * cov.width / cov.height)
     framed(im, cov.resize((cw, ch), Image.LANCZOS), x + (w - cw) // 2, y + (h - ch) // 2, BTN)
@@ -453,10 +502,10 @@ def ch_book(t, t0, n):
 
 def ch_daughter(t, t0, n):
     im = page([7])
-    words(im, t, t0, n, "07.24 · 400 PAGES", Z("女儿六岁，也出了本书。", "So did my daughter, aged six."),
-          Z("她说：“Goldie 要再大。”", "Her note: “Goldie, bigger.”"), t0 + 2.0)
+    words(im, t, t0, n, "07.24", Z("七月，女儿的书也出版了。", "In July, my daughter's book"),
+          Z("她六岁。400 页。", "came out, too. She was six."), Z(t0 + 2.9, t0 + 0.3), slow=True)
     x, y, w, h = panel(im)
-    z = 1.0 + 0.012 * clamp(t - t0, 0, 5)
+    z = 1.0 + 0.008 * clamp(t - t0, 0, 6)
     pw = 884
     # her pencil original (photographed upside down — turned the right way up), then the printed page
     if "pencil" not in _imgs:
@@ -464,8 +513,24 @@ def ch_daughter(t, t0, n):
         _imgs["pencil"] = o.crop((40, 40, o.width - 40, o.height - 60))
     pencil, printed = _imgs["pencil"], load(f"{PUB}/books/fish-fun/page-092.jpg")
     ph = round(pw * printed.height / printed.width)
-    pic = blend(cover_crop(pencil, pw, ph, z), cover_crop(printed, pw, ph, z), smooth((t - (t0 + 1.5)) / 1.2))
+    pic = blend(cover_crop(pencil, pw, ph, z), cover_crop(printed, pw, ph, z), smooth((t - (t0 + 1.7)) / 1.3))
     framed(im, pic, x + (w - pw) // 2, y + (h - ph) // 2, BTN)
+    return im
+
+
+def ch_notes(t, t0, n):
+    im = page([7])
+    words(im, t, t0, n, "400 PAGES · HARDCOVER", Z("她负责提修改意见：", "Her notes for me:"),
+          Z("“Goldie 要再大一点。”", "“Make Goldie bigger.”"), t0 + 1.5, slow=True)
+    framed(im, seq_frame("flip", round((t - t0 + 0.25) * FPS)), WIN[0], WIN[1])   # the hardcover in hand (prep clips)
+    return im
+
+
+def ch_hinge(t):
+    """Between the two stretches of music: seven things down, the cadence, one silent beat."""
+    im = page(range(1, 8))
+    fade_up(im, line(Z("七件事。", "Seven things."), Z(92, 84), INK), MX, 830, t, HINGE + 0.3, dur=0.6)
+    fade_up(im, line(Z("到这儿，都还算正常。", "So far, a normal year."), Z(92, 84), INK), MX, 956, t, CADENCE - 0.1, dur=0.6)
     return im
 
 
@@ -791,6 +856,17 @@ def ch_wall(t, t0, n):
     return im
 
 
+def ch_pepper(t, t0, n):
+    im = page([11])
+    words(im, t, t0, n, "11.29", Z("给胡椒瓶拍了部谍战片。", "Shot a spy film."), Z(None, "The star: a pepper shaker."))
+    x, y, w, h = panel(im)
+    poster = load(f"{PUB}/videos/fun-pepper-impossible/poster.jpg")   # the film's own end card
+    ph = round(900 * (1.0 + 0.01 * clamp(t - t0, 0, 4)))
+    pw = round(ph * poster.width / poster.height)
+    framed(im, poster.resize((pw, ph), Image.LANCZOS), x + (w - pw) // 2, y + (h - ph) // 2, BTN)
+    return im
+
+
 # -- the gym: two more plates on the bar, the lifts as he reports them --
 def ch_gym(t, t0, n):
     im = page(range(1, 13))
@@ -997,7 +1073,7 @@ def email_card():
 def ch_email(t, t0, n):
     im = page([12])
     words(im, t, t0, n, "12.05", Z("州长回信了。", "The Premier wrote back."),
-          Z("是一封自动回复。", "It was an auto-reply."), t0 + 1.5)
+          Z("是一封自动回复。", "It was an auto-reply."), t0 + 2.1)
     im.paste(email_card(), (WIN[0], WIN[1]))
     return im
 
@@ -1077,28 +1153,51 @@ def ch_end(t):
     return im
 
 
-# the seventeen, in the order of BEATS; then the room, then the last page
-ITEMS = [ch_balloons, ch_essays, ch_app, ch_book, ch_daughter, ch_sites, ch_seo, ch_company, ch_code, ch_agents,
-         ch_wall, ch_gym, ch_fish, ch_public, ch_potholes, ch_email, ch_dayjob]
-assert len(ITEMS) == len(BEATS)
+# twenty things: seven at walking pace on the quiet variations, the hinge, thirteen at a run on the
+# passage he approved; then the room, then the last page
+PART1 = [ch_shapes, ch_balloons, ch_essays, ch_app, ch_book, ch_daughter, ch_notes]
+PART2 = [ch_sites, ch_seo, ch_company, ch_code, ch_agents, ch_wall, ch_pepper, ch_gym, ch_fish, ch_public,
+         ch_potholes, ch_email, ch_dayjob]
+ITEMS = PART1 + PART2
+STARTS = [T1(b) for b in BEATS1] + [T(b) for b in BEATS]
+assert len(PART1) == len(BEATS1) and len(PART2) == len(BEATS)
 
 
 def _item(fn, t0, n):
     return lambda t: fn(t, t0, n)
 
 
-CHAPTERS = ([(0.0, ch_title)] + [(T(b), _item(fn, T(b), i + 1)) for i, (b, fn) in enumerate(zip(BEATS, ITEMS))]
-            + [(PIANO_IN, ch_piano), (END, ch_end)])
-NAMES = ["title"] + [fn.__name__[3:] for fn in ITEMS] + ["piano", "end"]
+CHAPTERS, NAMES = [(0.0, ch_title)], ["title"]
+for _i, (_s, _fn) in enumerate(zip(STARTS, ITEMS)):
+    if _i == len(PART1):
+        CHAPTERS.append((HINGE, ch_hinge))
+        NAMES.append("hinge")
+    CHAPTERS.append((_s, _item(_fn, _s, _i + 1)))
+    NAMES.append(_fn.__name__[3:])
+CHAPTERS += [(PIANO_IN, ch_piano), (END, ch_end)]
+NAMES += ["piano", "end"]
+FORTE = T(BEATS[0])
+
+
+def dissolve(k):
+    """When chapter k takes over from the one before: (start, end) of its dissolve."""
+    t0, fn = CHAPTERS[k]
+    if fn is ch_end:
+        return t0 - 0.45, t0 + 0.45
+    if t0 == FORTE:
+        return t0 - 0.07, t0 + 0.03                            # the forte entrance: as good as a cut
+    if t0 < FORTE or fn is ch_piano:
+        return t0 - 0.3, t0 + 0.1                              # walking pace
+    return t0 - 0.2, t0 + 0.08                                 # at a run
 
 
 def frame(t):
-    i = max(k for k, (t0, _) in enumerate(CHAPTERS) if t0 - 0.3 <= t or k == 0)
-    t0, fn = CHAPTERS[i]
-    # a page gives way to the next with a short dissolve that ends just after its note
-    d0, d1 = (t0 - 0.45, t0 + 0.45) if fn is ch_end else (t0 - 0.3, t0 + 0.1) if fn is ch_piano or i == 1 else (t0 - 0.2, t0 + 0.08)
-    if i > 0 and t < d1:
-        return blend(CHAPTERS[i - 1][1](t), fn(t), smooth((t - d0) / (d1 - d0)))
+    i = max(k for k in range(len(CHAPTERS)) if k == 0 or dissolve(k)[0] <= t)
+    fn = CHAPTERS[i][1]
+    if i > 0:
+        d0, d1 = dissolve(i)
+        if t < d1:
+            return blend(CHAPTERS[i - 1][1](t), fn(t), smooth((t - d0) / (d1 - d0)))
     return fn(t)
 
 
@@ -1108,19 +1207,23 @@ def run(cmd, **kw):
 
 
 def prep_audio():
-    """The piano line's music chain: the take untouched, linear gain to −16 LUFS, a safety limiter."""
+    """The piano line's music chain: the take untouched, one linear gain, a safety limiter. The gain is the
+    one that puts the approved passage at −16 LUFS (as in v1–v3); the quiet stretch before it gets the same
+    gain, so it stays exactly as much quieter as he played it."""
     dur = MUSIC_OUT - MUSIC_IN
-    fc = (f"[0:a:0]atrim={MUSIC_IN}:{MUSIC_OUT},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,"
-          f"afade=t=out:st={dur - 3.5}:d=3.5,adelay={int(MUSIC_T * 1000)}:all=1,apad=whole_dur={TOTAL:.3f},"
-          "volume=GAINdB,aresample=192000,alimiter=limit=0.8913:attack=1:release=80:level=disabled,aresample=48000[a]")
+    b = (f"atrim={MUSIC_IN}:{MUSIC_OUT},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={dur - 3.5}:d=3.5")
+    a = (f"atrim={A_IN}:{A_OUT},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,"
+         f"afade=t=out:st={A_FADE - A_IN:.3f}:d={A_OUT - A_FADE:.3f}")
     base = ["ffmpeg", "-hide_banner", "-nostats", "-y", "-i", PIANO_RAW]
-    r = subprocess.run(base + ["-filter_complex", fc.replace("GAINdB", "0dB").replace("[a]", ",ebur128[a]"),
-                               "-map", "[a]", "-f", "null", "-"], capture_output=True, text=True)
+    r = subprocess.run(base + ["-filter_complex", f"[0:a:0]{b},ebur128[a]", "-map", "[a]", "-f", "null", "-"],
+                       capture_output=True, text=True)
     i_lufs = float([l for l in r.stderr.splitlines() if l.strip().startswith("I:")][-1].split()[1])
     gain = -16.0 - i_lufs
-    print(f"measured {i_lufs} LUFS -> gain {gain:+.1f} dB")
-    run(base + ["-v", "error", "-filter_complex", fc.replace("GAINdB", f"{gain:.2f}dB"), "-map", "[a]",
-                "-c:a", "pcm_s24le", f"{WORK}/audio.wav"])
+    print(f"the passage measures {i_lufs} LUFS -> gain {gain:+.1f} dB for both stretches")
+    fc = (f"[0:a:0]asplit=2[x][y];[x]{a},adelay={int(A_T * 1000)}:all=1[a1];[y]{b},adelay={int(MUSIC_T * 1000)}:all=1[a2];"
+          f"[a1][a2]amix=inputs=2:normalize=0:duration=longest,apad=whole_dur={TOTAL:.3f},volume={gain:.2f}dB,"
+          "aresample=192000,alimiter=limit=0.8913:attack=1:release=80:level=disabled,aresample=48000[a]")
+    run(base + ["-v", "error", "-filter_complex", fc, "-map", "[a]", "-c:a", "pcm_s24le", f"{WORK}/audio.wav"])
 
 
 JPG = ["-q:v", "2", "-pix_fmt", "yuvj444p"]
@@ -1128,7 +1231,7 @@ TO_RGB = "in_color_matrix=bt709:in_range=tv"
 
 
 def prep_clips():
-    """Not in the v3 cut (v2's flip-through page of the hardcover); kept for a longer version."""
+    """Fish Fun in hand: the cover, the thickness of 400 pages (the media-shelf flip-through)."""
     os.makedirs(f"{WORK}/flip", exist_ok=True)
     run(["ffmpeg", "-v", "error", "-y", "-ss", "0.9", "-t", "6.1", "-i", FLIP, "-vf",
          f"fps={FPS},crop=1080:1130:0:360,scale={WIN[2]}:{WIN[3]}:{TO_RGB}:flags=lanczos,format=rgb24", *JPG,
@@ -1232,8 +1335,8 @@ def mux(out):
 
 def sheet(out):
     ends = [t0 for t0, _ in CHAPTERS[1:]] + [TOTAL]
-    ts = [1.9] + [e - 0.3 for e in ends[1:len(ITEMS) + 1]] + [P + 2.6, P + 6.2, P + 9.6, CHORD + 0.6, TOTAL - 1.0]
-    cw, chh, cols = 270, 480, 8
+    ts = [2.5] + [e - 0.3 for e in ends[1:-2]] + [P + 2.6, P + 6.2, P + 9.6, CHORD + 0.6, TOTAL - 1.0]
+    cw, chh, cols = 270, 480, 9
     sh = Image.new("RGB", (cw * cols, chh * math.ceil(len(ts) / cols)), (120, 120, 120))
     for i, t in enumerate(ts):
         sh.paste(frame(t).resize((cw, chh), Image.LANCZOS), ((i % cols) * cw, (i // cols) * chh))
@@ -1245,7 +1348,7 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "info"
     os.makedirs(WORK, exist_ok=True)
     if cmd == "prep":
-        which = sys.argv[2:] or ["audio", "piano", "github", "site"]
+        which = sys.argv[2:] or ["audio", "clips", "piano", "github", "site"]
         "audio" in which and prep_audio()
         "clips" in which and prep_clips()
         "piano" in which and prep_piano()
@@ -1272,4 +1375,4 @@ if __name__ == "__main__":
         print(f"lang {LANG} · {TOTAL:.2f} s · {NFRAMES} frames")
         for (t0, _), name, nxt in zip(CHAPTERS, NAMES, [c[0] for c in CHAPTERS[1:]] + [TOTAL]):
             print(f"  {t0:6.2f}  {name:10s} {nxt - t0:5.2f} s")
-        print(f"  {CHORD:6.2f}  final chord")
+        print(f"  {CADENCE:6.2f}  cadence · {MUSIC_T:6.2f} forte · {CHORD:6.2f} final chord")
