@@ -298,7 +298,7 @@ Lessons:
 Two photos from Hao (a rental Nissan, driver's-seat view `IMG_4227` + his face `IMG_4228`) → a 23 s 4:5 film for
 LinkedIn: every button, knob, port, light and readout circled one by one, faster and faster (red = press / turn /
 plug into, yellow = only lights up or tells you something), "115" slams down, cut to his face under the car's own
-screen message "No Devices Connected", then the three things that move the box (START, D, the pedal) in green.
+"DRIVER OVERLOAD" (v1 used the screen's "No Devices Connected" — Hao did not get it), then the three things that move the box (START, D, the pedal) in green.
 Not home footage — a public car park.
 
 ```sh
@@ -313,4 +313,4 @@ sips -s format jpeg $W/src/IMG_4228.HEIC --out $W/src/face.jpg   # then PIL exif
 Lessons:
 - The count is honest because it is code: each circle is an (x, y, r) read off gridded crops of the full-resolution
   photo, and the counters are `len()` of that list. Only what the photo shows is counted.
-- Single-pass `loudnorm` undershot (−15.8 LUFS). Write the mix as stereo, measure it, apply a linear gain.
+- Single-pass `loudnorm` undershot (−15.8 LUFS) and a plain gain + alimiter let peaks to −0.1 dBFS: two-pass `loudnorm` (measure, then `linear=true`) on a stereo mix lands −14 / −1.2 dBTP.

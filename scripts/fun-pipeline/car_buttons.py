@@ -30,7 +30,7 @@ RED, YEL, GRN, WHITE = (255, 59, 48), (255, 214, 10), (52, 199, 89), (255, 255, 
 REGIONS = [
     ("screen", (1040, 1075, 3.4), [
         ("T", 769, 1014, 30), ("T", 1029, 948, 42), ("I", 1023, 890, 32), ("I", 1171, 887, 22),
-        ("I", 1206, 895, 22), ("I", 1282, 901, 45, "a clock"), ("I", 1035, 1024, 85, "No Devices Connected"),
+        ("I", 1206, 895, 22), ("I", 1282, 901, 45, "a clock"), ("I", 1035, 1024, 85),
         ("T", 1312, 1045, 30), ("T", 972, 1114, 28), ("T", 1020, 1114, 28), ("T", 1089, 1114, 45),
         ("T", 1221, 1087, 55), ("I", 1045, 1163, 22), ("T", 807, 1194, 35), ("T", 922, 1198, 35),
         ("T", 1052, 1206, 40), ("T", 1181, 1213, 35), ("T", 1304, 1217, 40)]),
@@ -285,11 +285,18 @@ def render_face(t):
     if t - T_FACE >= 0.9:
         pil = Image.fromarray(img); d = ImageDraw.Draw(pil)
         a = ease((t - T_FACE - 0.9) / 0.2)
-        # the car's own screen message, on his face — set like the screen: dark navy panel, white letters
-        x0, y0, x1, y1 = 110, 1085, W - 110, 1265
-        d.rounded_rectangle([x0, y0, x1, y1], radius=14, fill=(22, 26, 52), outline=(200, 205, 230), width=3)
-        text_c(d, (W / 2, y0 + 60), "No Devices", font(FB, 58), tuple(int(255 * a) for _ in range(3)))
-        text_c(d, (W / 2, y0 + 128), "Connected", font(FB, 58), tuple(int(255 * a) for _ in range(3)))
+        # one more dashboard warning light, this one for the driver: amber, blinks three times with the chime
+        u = t - T_FACE - 0.9
+        on = u >= 0.75 or (u % 0.25) < 0.16
+        AMB = (255, 176, 0)
+        x0, y0, x1, y1 = 90, 1095, W - 90, 1255
+        d.rounded_rectangle([x0, y0, x1, y1], radius=16, fill=(12, 12, 12), outline=AMB if on else (60, 60, 60), width=4)
+        col = AMB if on else (70, 55, 20)
+        tx, ty = x0 + 95, (y0 + y1) / 2                     # warning triangle with "!"
+        d.polygon([(tx, ty - 52), (tx + 58, ty + 46), (tx - 58, ty + 46)], fill=col)
+        text_c(d, (tx, ty + 12), "!", font(FB, 62), (12, 12, 12))
+        f = font(FB, 60)
+        d.text((tx + 84, ty), "DRIVER OVERLOAD", font=f, fill=col, anchor="lm")
         img = np.asarray(pil)
     return img
 
@@ -309,9 +316,9 @@ def synth():
     x = tt(0.9); boom = np.sin(2 * np.pi * (55 + 40 * np.exp(-x / 0.05)) * x) * np.exp(-x / 0.25)
     boom += 0.4 * np.random.RandomState(1).randn(len(x)) * np.exp(-x / 0.03)
     put(T_SLAM, boom.astype(np.float32), 0.9)
-    for j, f in enumerate((660, 520)):                   # the "disconnected" two-note drop
-        x = tt(0.35); w = np.sin(2 * np.pi * f * x) * np.exp(-x / 0.12) * np.minimum(1, x / 0.005)
-        put(T_FACE + 0.9 + 0.17 * j, w.astype(np.float32), 0.45)
+    for j in range(3):                                   # the car's warning chime, with the blinking light
+        x = tt(0.16); w = np.sin(2 * np.pi * 1046 * x) * np.exp(-x / 0.07) * np.minimum(1, x / 0.004)
+        put(T_FACE + 0.9 + 0.25 * j, w.astype(np.float32), 0.45)
     for j, f in enumerate((784, 988, 1175)):             # three dings for the three things needed
         x = tt(1.2); w = (np.sin(2 * np.pi * f * x) + 0.4 * np.sin(2 * np.pi * 2 * f * x)) * np.exp(-x / 0.35)
         put(T_GREEN[j], w.astype(np.float32), 0.4)
@@ -343,12 +350,15 @@ def film(dst):
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)    # stereo here, so the measured loudness is the posted one
         mono = (np.clip(a / max(1e-6, np.abs(a).max()) * 0.9, -1, 1) * 32767).astype(np.int16)
         w.writeframes(np.repeat(mono, 2).tobytes())
-    # linear gain to −14 LUFS (single-pass loudnorm undershot to −15.8), a limiter only as a guard
-    meas = subprocess.run(["ffmpeg", "-nostats", "-i", tmpa, "-af", "ebur128", "-f", "null", "-"],
-                          capture_output=True, text=True).stderr
-    lufs = float([l for l in meas.splitlines() if l.strip().startswith("I:")][-1].split()[1])
+    # two-pass loudnorm, linear: measure first, then one gain to −14 LUFS with a −1.5 dBTP ceiling
+    import json
+    meas = subprocess.run(["ffmpeg", "-nostats", "-i", tmpa, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+                           "-f", "null", "-"], capture_output=True, text=True).stderr
+    m = json.loads(meas[meas.rindex("{"):meas.rindex("}") + 1])
+    ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmpv, "-i", tmpa, "-c:v", "copy",
-                    "-af", f"volume={-14 - lufs:.2f}dB,alimiter=limit=0.84:level=false", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "256k",
+                    "-af", ln, "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "256k",
                     "-movflags", "+faststart", "-shortest", dst], check=True)
     os.remove(tmpv); os.remove(tmpa)
 
