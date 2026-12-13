@@ -133,3 +133,20 @@ missing). Before choosing "the last read", run `silencedetect` on the take and t
 pass left without words.
 
 The final mix can peak within 0.1 dB of full scale; the upload encode takes `-af volume=-0.8dB` (linear, nothing else).
+
+## Selfie takes: the camera window (since Ep. 28, 2026-12-13)
+
+`wt_window_cut.py <episode dir> [--fps 24] [--paper] [--label "PLACE · DATE"]` replaces `cut_by_edl.py` when the take is a
+phone propped on a table: several raws, each framed differently, the face 40–57 % of the frame width. It cuts the EDL
+(`[start, end, raw]` keeps from any number of raws), levels the takes against each other (`work/clip_gain.json`), and
+bakes every clip into a rounded 9:16 window with the face at the size and place compose_v3 expects
+(`work/faces.json`: one Apple Vision face box per raw). `--paper` sets the window on the site's paper (the bright page
+Hao prefers; captions then need fx `"caption_plate": true`), without it the surround is the take's own frame blurred.
+It ends with two gates: picture and sound within a frame of each other, and the motion inside the window lining up
+frame for frame with the raw take.
+
+Lessons kept in the code: a looped still input runs at 25 fps unless told otherwise — with a still as the overlay's
+base the whole output ran on a 25 fps clock (picture 1–2 frames late, a frame dropped every second); and `-t` on such
+a graph can run one frame long per segment, so segments are written with an exact frame count.
+
+The phone drops to 24 fps in low light: give compose_v3 `"fps": 24` in the fx file rather than converting the take.

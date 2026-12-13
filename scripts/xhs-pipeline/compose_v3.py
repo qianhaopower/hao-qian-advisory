@@ -39,7 +39,7 @@ if _capf == "captions.json": print("!! CAPTION ALIGNMENT LAW: work/captions_kara
 CAPS = json.load(open(_capf)); print(f"captions: {_capf}")
 SRC = FX.get("source", "source_ready.mp4")
 
-W, H, FPS = P.W, P.H, 30
+W, H, FPS = P.W, P.H, int(FX.get("fps", 30))   # fx "fps": 24 for takes the phone shot at 24 in low light (WT Ep. 28); default unchanged
 FEED = 1.25
 FW, FH = int(W * FEED), int(H * FEED)
 SFX_DIR = os.path.expanduser("~/Movies/FI-videos/assets/sfx")
@@ -134,7 +134,8 @@ def cap_layer(text, lit=0, span=None):
                 P.draw_text(gold, (x, 10), r, f, KARA_GOLD + (255,), spacing=0.02, anchor="la", stroke=st)
                 x0 = int(x + P.text_w(r[:p], f, 0.02) - st) if p > 0 else 0
                 x1 = int(x + P.text_w(r[:q], f, 0.02) + 2)
-                layer.paste(gold.crop((x0, 0, x1, rh + 20)), (x0, y - 10))
+                # composite, do not replace: a pasted box wiped the descenders of the row above ("learning" read "learnina", WT Ep. 28)
+                layer.alpha_composite(gold.crop((x0, 0, x1, rh + 20)), (x0, y - 10))
             off += len(r) + 1
     elif lit <= 0 and span is None:
         P.draw_text(layer, (W / 2, 10), text, f, WHITE + (255,), spacing=0.02, anchor="ma", stroke=st)
@@ -149,6 +150,13 @@ def cap_layer(text, lit=0, span=None):
             x0 = int(x + P.text_w(text[:p], f, 0.02) - st) if p > 0 else 0
             x1 = int(x + P.text_w(text[:q], f, 0.02) + 2)
         layer.paste(gold.crop((x0, 0, x1, 110)), (x0, 0))
+    if FX.get("caption_plate"):            # WT Ep. 28: the speaker sits in a window on paper, so white captions get an ink ground
+        bb = layer.getbbox()               # (invisible on the ink scenes, a plate on the paper; default off — nothing changes elsewhere)
+        if bb:
+            pl = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+            ImageDraw.Draw(pl).rounded_rectangle([max(0, bb[0] - 28), max(0, bb[1] - 10), min(W - 1, bb[2] + 28), min(layer.height - 1, bb[3] + 12)],
+                                                 radius=18, fill=(18, 18, 22, 236))
+            pl.alpha_composite(layer); layer = pl
     return layer.transform(layer.size, Image.AFFINE, (1, 0.14, -0.14 * 60, 0, 1, 0), Image.BICUBIC)
 
 
