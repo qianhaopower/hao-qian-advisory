@@ -312,6 +312,14 @@ Every pipeline template must trace to an atlas entry — nothing invented.
 
 ## Framing rule (2026-08-30)
 Headroom ≤ 8%: white space above the head thin, eyes near upper-quarter line. Benchmark head nearly touches frame top. Check before every take; pipeline can rescue old takes via fx reframe_scale/reframe_y.
+### CLOSE TAKE → CAMERA WINDOW (2026-12-14, Ep51 鸡肉别洗 — a phone propped low on a hotel table)
+Measure before the first render: the Apple Vision face box of the take against the frame width. The wall takes are
+0.31 (Ep49, Ep50); the hotel take was 0.39–0.42. Hao's rule from 2026-11-10 (「不要这种大嘴脸」) says a close low-angle
+take is windowed, never cropped tighter and never left full-frame: `scripts/xhs-pipeline/window_take.py <in> <out>
+--face-w … --face-cx … --face-cy …` scales the whole 9:16 frame so the face box is 0.31 of the canvas and puts it in a
+rounded window on its own blurred frame, the face centre where compose_v3 expects it. Then `"zoom_in": 1.0` in the fx
+(a punch-in would crop the window). A dim take gets its exposure lift BEFORE the window (cheek luma against a wall
+take, one `curves` pass in post_cut.py); the sync gate runs on the cut before either changes the picture.
 ## Insert rules (2026-08-30, Hao)
 - Text-bearing inserts keep the bottom ~28% of the canvas EMPTY (caption safe zone); labels inside the image must never collide with each other.
 - While an insert is on screen: base captions stay, but NO toplines/punches/floaters (generator suppresses with a warning).

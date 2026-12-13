@@ -141,6 +141,17 @@ real_assets.py crop  in out x0 y0 x1 y1                  # 从长截图里切出
 ```
 
 每集一个文件夹 `~/Movies/FI-videos/assets/real/<ep>/`，`manifest.json` 记来源 URL、标题、抓取日期、授权。
+
+**页面上的字要在手机上读得出来（2026-12-14，Ep51）**：桌面 1280 宽的截图放到 920 宽的纸上，正文只有 12 px。改用
+`shot URL out.png --w 560 --scale 2`（窄版式 + 两倍像素，出 1120 宽、字大一倍多；`--mobile` 的 430 宽不行，无头 Chrome
+窗口最窄 500，右边会被切掉），再 `crop` 出要证明的那一段（标题 + 那句话，约 900×600–900），`screens` 用 `view [0,1]`、
+`push ≤ 1.06`。数字对不上口播时：剪掉那句，放写着真数字的原文页（Ep51：口播 8%，原文 22%）。
+
+**画出来的小电影当素材用（2026-12-14，Ep51）**：`footage` 的 `file` 可以是我们自己渲染的 1000×900 动画
+（`make_chicken_uv.py` 紫外灯下的厨房、`make_chicken_cards.py` 探针测温），节拍从 `work/captions_kara.json` 读，
+重剪后重渲就对得上；动画里的声音节拍用 fx `"sfx": [{"t"|"match", "name": pop|ding|thud|whoosh|sparkle, "db"}]`。
+画面右下角标「示意动画」，不放编出来的数字。
+
 合成器里对应的零件：`screens`（真页面放桌面、1.4 s 后硬推进 focus 区、红框）、`phone`（手机壳里放手机版截图、可慢滚）、
 `collage` / `fan`（真照片拍立得）、`sidetag.file`（侧卡带图）。
 

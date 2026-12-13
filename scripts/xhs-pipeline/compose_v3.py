@@ -367,6 +367,10 @@ for cr in FX.get("cardrow", []):
     cardrows.append((a, a + float(cr.get("hold", 6.0)), dict(cards=cards, steps=st, y=float(cr.get("y", 0.58)))))
     for t in st: sfx.append((t, "pop", -25))
 
+for s_ in FX.get("sfx", []):     # {"match" | "t", "offset", "name": pop|ding|thud|whoosh|sparkle, "db"} — a sound for a beat inside a drawn film (Ep51: lights off, the UV reveal)
+    a = t_of(s_)
+    if a is not None: sfx.append((a, s_.get("name", "pop"), float(s_.get("db", -24))))
+
 def _chars(*txt):
     return sum(len(str(t)) for t in txt if t)
 

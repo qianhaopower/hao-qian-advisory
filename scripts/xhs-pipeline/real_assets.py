@@ -10,7 +10,7 @@ compositor shows them as evidence (screens / phone / collage / fan / sidetag), n
 Commands (run with the venv-jy python, -I):
 
   shot    URL OUT.png  [--w 1280 --h 2400] [--mobile] [--note TEXT]
-          headless Chrome screenshot (desktop 1280 wide, or iPhone UA at 430 wide with --mobile).
+          headless Chrome screenshot (desktop 1280 wide, or iPhone UA at 430 wide with --mobile; --scale 2 = retina pixels).
           Tall --h gives a scrolling capture you can crop later.
   pdf     FILE_OR_URL OUT_PREFIX --page N [--dpi 110] [--note TEXT]
           one page of a PDF as PNG (pdftoppm), e.g. an NHMRC table.
@@ -64,6 +64,7 @@ def cmd_shot(a):
     cmd = [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--timeout={a.timeout}",
            f"--window-size={w},{a.h}", f"--screenshot={os.path.abspath(a.out)}"]
     if a.mobile: cmd.append(f"--user-agent={UA_MOBILE}")
+    if a.scale != 1: cmd.append(f"--force-device-scale-factor={a.scale:g}")   # --scale 2: a 430-wide phone page comes out 860 px wide, sharp on the sheet
     cmd.append(a.url)
     subprocess.run(cmd, capture_output=True, timeout=a.timeout / 1000 + 60)
     if not os.path.exists(a.out) or os.path.getsize(a.out) < 20000:
@@ -114,7 +115,7 @@ def cmd_list(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("shot"); p.add_argument("url"); p.add_argument("out"); p.add_argument("--w", type=int, default=1280); p.add_argument("--h", type=int, default=2400)
-    p.add_argument("--mobile", action="store_true"); p.add_argument("--timeout", type=int, default=15000); p.add_argument("--note", default=""); p.set_defaults(f=cmd_shot)
+    p.add_argument("--mobile", action="store_true"); p.add_argument("--scale", type=float, default=1); p.add_argument("--timeout", type=int, default=15000); p.add_argument("--note", default=""); p.set_defaults(f=cmd_shot)
     p = sp.add_parser("pdf"); p.add_argument("src"); p.add_argument("out_prefix"); p.add_argument("--page", type=int, required=True); p.add_argument("--dpi", type=int, default=110); p.add_argument("--note", default=""); p.set_defaults(f=cmd_pdf)
     p = sp.add_parser("image"); p.add_argument("url"); p.add_argument("out"); p.add_argument("--license", required=True); p.add_argument("--note", default=""); p.set_defaults(f=cmd_image)
     p = sp.add_parser("html"); p.add_argument("src"); p.add_argument("out"); p.add_argument("--w", type=int, default=1080); p.add_argument("--h", type=int, default=1350); p.add_argument("--note", default=""); p.set_defaults(f=cmd_html)
