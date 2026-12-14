@@ -1,4 +1,4 @@
-# FI Ep51 · 生鸡肉别洗 — 小红书发布包(2026-12-14 草稿 · 成片 ~/Downloads/FI-别洗鸡肉-v1.mp4 · 2 分 25 秒 · 网盘 My Drive/FI-videos/ep51-chicken-看片/)
+# FI Ep51 · 生鸡肉别洗 — 小红书发布包(已发 2026-12-14 09:43,Hao 看过截图说「发」后由编辑台经 Chrome 点的发布 · 网站 /videos/fi-dont-wash-chicken · 成片 ~/Downloads/FI-别洗鸡肉-v1.mp4 · 2 分 25 秒 · 网盘 My Drive/FI-videos/ep51-chicken-看片/)
 
 Render: `~/Movies/FI-videos/chicken/final_v3.mp4`(v3 直出 + 逐字变黄 + 重定字幕,Heavy 封面字,封面睁眼门槛)· raw IMG_4292(黄金海岸酒店,2026-12-13 晚)· 真图 assets/real/ep51-chicken(FSIC 2012 新闻稿、澳新食品标准局 Food safety basics、美国 CDC 症状页)· 两段自绘动画:紫外灯下的厨房 ck_uv、探针测温 ck_probe · 片尾卡 ck_next(底部带音乐署名)
 柱标 营养智慧;生鸡肉别洗:水杀不死细菌,水滴把细菌溅到案板和灶台(交叉污染)→ 不洗,直接做熟,最厚处 75°C。

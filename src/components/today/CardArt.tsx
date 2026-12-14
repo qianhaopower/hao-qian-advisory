@@ -1449,6 +1449,39 @@ const SCENES: Record<string, (lang: Lang) => ReactNode> = {
       <Label lang={lang} x={330} y={150} s={16} zh="瞎琢磨" en="dwelling" es={13} a="end" />
     </>
   ),
+  "fi-dont-wash-chicken": (lang) => (
+    <>
+      <Ground />
+      <rect x={30} y={194} width={144} height={14} rx={5} fill={WOOD} />
+      <path d="M62 66v-10M50 56h24" strokeWidth={5} />
+      <path d="M30 66h52q22 0 22 22v10h-16v-10q0-6-6-6h-52z" fill={GREY} />
+      <path d="M96 106v24" stroke={BLUE} strokeWidth={6} strokeDasharray="7 9" />
+      <path d="M122 176l28 12" strokeWidth={13} />
+      <path d="M122 176l28 12" stroke={PAPER} strokeWidth={7} />
+      <ellipse cx={92} cy={166} rx={42} ry={28} fill={ROSE} />
+      <Eyes x={90} y={160} k="wide" gap={26} />
+      <Mouth x={90} y={174} k="o" />
+      <g fill={SKY} strokeWidth={2}>
+        <circle cx={40} cy={134} r={5} />
+        <circle cx={26} cy={158} r={5} />
+        <circle cx={152} cy={150} r={5} />
+        <circle cx={170} cy={172} r={5} />
+      </g>
+      <Cross x={150} y={88} />
+      <Label lang={lang} x={150} y={124} s={17} zh="别洗" en="no rinse" es={14} />
+      <ellipse cx={278} cy={174} rx={62} ry={10} fill={PAPER} />
+      <path d="M304 158l28 8" strokeWidth={13} />
+      <path d="M304 158l28 8" stroke={PAPER} strokeWidth={7} />
+      <ellipse cx={270} cy={148} rx={42} ry={26} fill={GOLD} />
+      <Face x={262} y={142} eyes="happy" mouth="smile" gap={24} mw={16} />
+      <path d="M246 114c-6-8 6-12 0-20M264 110c-6-8 6-12 0-20" strokeWidth={2.5} />
+      <path d="M296 138l22-36" strokeWidth={4} />
+      <circle cx={326} cy={88} r={17} fill={PAPER} />
+      <path d="M326 88l7-8" stroke={RED} strokeWidth={3} />
+      <Num x={322} y={54} s={22}>75°C</Num>
+      <Tick x={214} y={92} />
+    </>
+  ),
 };
 
 /* A card whose own drawing has not been made yet borrows its pillar's. */

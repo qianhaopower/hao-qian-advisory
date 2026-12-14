@@ -550,4 +550,16 @@ export const TODAY_CARDS: TodayCard[] = [
       when: "When a worry won't let go",
     },
   },
+  {
+    episode: "fi-dont-wash-chicken",
+    pillar: "nutrition",
+    do: "生鸡肉别洗，\n直接做熟。",
+    why: "水杀不死细菌，冲洗只会把带菌的小水滴溅到案板和灶台上。最厚的地方加热到 75°C，沙门氏杆菌就被杀灭了。",
+    when: "做鸡肉时",
+    en: {
+      do: "Don’t wash raw chicken. Cook it through.",
+      why: "Water does not kill bacteria. Rinsing only splashes droplets that carry them onto the board and the stove. Heat the thickest part to 75°C and the salmonella is dead.",
+      when: "Cooking chicken",
+    },
+  },
 ];
