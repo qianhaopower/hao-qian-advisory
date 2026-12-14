@@ -1010,3 +1010,18 @@ closest sibling of Ep. 20 (the outlier by out-of-network share) — watch the in
 
 | Snapshot | Age | Impressions | Reached | Video views | Watch total | Avg watch | Notes |
 |---|---|---|---|---|---|---|---|
+
+
+## Ep. 28 — Why Learn Anything? (holiday special)
+
+Posted to LinkedIn 2026-12-14 (about 1 pm, Gold Coast). 549 s — the longest WT film on the site by a wide margin
+(the others run 54–205 s), unscripted, eleven night takes on a hotel terrace cut from 16 min to 9:04. New look for
+selfie takes: the speaker in a camera window on paper, 24 fps. Structure: the cube trainer an AI built in
+18 minutes → "why learn anything?" → intelligence can be mass-produced → three things (build what you like,
+look after your body, keep the ability to learn fast). Caption opens on "I can't switch my head off" and
+closes on "What are you building just for fun?". Three cut-downs (1:23 / 1:33 / 1:02) wait as separate posts.
+What to watch: avg watch and the retention curve against the 2-minute films — does a 9-minute holiday talk
+hold anyone past the first minute — and whether the shorts, once posted, send people to the long one.
+
+| Snapshot | Age | Impressions | Reached | Video views | Watch total | Avg watch | Notes |
+|---|---|---|---|---|---|---|---|

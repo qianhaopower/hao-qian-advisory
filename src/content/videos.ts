@@ -855,7 +855,7 @@ export const EPISODES: VideoEpisode[] = [
     series: "working-theory",
     sequence: 28,
     title: "Why Learn Anything?",
-    status: "draft",
+    status: "published",
     publishedAt: "2026-12-14",
     language: "en",
     durationSeconds: 549,
@@ -889,6 +889,8 @@ export const EPISODES: VideoEpisode[] = [
     linkedinCaption:
       "I'm on holiday on the Gold Coast, and I can't switch my head off.\n\nAn hour before I recorded this, I said one sentence to AI on the beach:\nmake me a Rubik's Cube trainer.\n\n18 minutes later there was a whole website on my phone.\nTutorials, timers, a 3D cube. All of it.\n\nSo that night, on the hotel terrace, I asked myself the question I keep hearing:\nwhy learn anything?\n\nYears of HTML, CSS and database tuning. Does it still matter?\nEven the prompt tricks I learned a few months ago already feel old.\n\nMy honest answer: nobody knows what to learn. Anyone who promises you they do is guessing.\n\nSo I stopped worrying about it. Three things instead:\n\n1. Build something you like. Even if nobody uses it.\n2. Look after your body. You only get one.\n3. Keep the ability to learn fast.\n\nNine minutes from that terrace. A holiday special.\n\nWhat are you building just for fun?\n\nhttps://haoqian.co/videos/why-learn-anything\n\n#WorkingTheory #AI #Learning\n\nMusic: Kevin MacLeod (incompetech.com)",
     linkedinTags: ["WorkingTheory", "AI", "Learning"],
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/posts/hao-qian-9ab0b04b_workingtheory-ai-learning-ugcPost-7538078794323013632-VUxD/",
   },
   /* ------------------------------------------------------------------ */
   /* Friends Intelligence · 中文 · 小红书                                 */
