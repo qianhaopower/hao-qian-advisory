@@ -97,9 +97,9 @@ export const VIDEO_SERIES: Record<VideoSeriesId, VideoSeries> = {
     language: "zh-Hans",
     languageLabel: "中文",
     description:
-      "Films made for no reason except that something was funny — an ordinary phone clip, taken far more seriously than it deserves. No schedule: one appears when something happens.",
+      "Films made for no reason except that they were fun — usually an ordinary phone clip, taken far more seriously than it deserves. No schedule: one appears when something happens.",
     nativeDescription:
-      "没什么道理，就是好玩儿：随手拍的一段手机视频，用远超必要的严肃来对待。",
+      "没什么道理，就是好玩儿：多半是随手拍的一段手机视频，用远超必要的严肃来对待。",
     platform: "WeChat Moments",
   },
 };
@@ -2787,6 +2787,74 @@ export const EPISODES: VideoEpisode[] = [
         href: "https://creativecommons.org/licenses/by/4.0/",
       },
     ],
+  },
+  {
+    /* made by Hao himself with ChatGPT while out (2026-12-15) — not a desk
+     * render; posted to 朋友圈 (this edition) and LinkedIn (the -en one) */
+    slug: "fun-cube-chess",
+    series: "fun",
+    sequence: 2,
+    title: "魔方和国际象棋，是相反的吗？",
+    titleEn: "A Rubik's Cube and chess: opposites?",
+    status: "published",
+    publishedAt: "2026-12-15",
+    language: "zh-Hans",
+    durationSeconds: 120,
+    hook: "一个越拧越收，一个越下越开。",
+    summary:
+      "出去玩的时候，没事用 ChatGPT 做了个小片子。三阶魔方有 43,252,003,274,489,856,000 种状态，每一种都是一格；拧一次，往中心走一步，从哪儿开始都走到同一个复原。国际象棋只有一个开局，每落一子就往外走一步，约 40 个回合的走法变化大约是 10¹²⁰（香农估算的数量级）。最后留一个问题：人生，更像魔方，还是国际象棋？",
+    summaryEn:
+      "In English: a short film I made with ChatGPT while out one day. A 3×3 Rubik's Cube has 43,252,003,274,489,856,000 possible states, each one a tile; every turn is a step inward, and every scramble ends at the same solved cube. Chess has one starting position, and every move is a step outward — about 10¹²⁰ possible lines of play over 40 full moves (Shannon's order-of-magnitude estimate). It ends on a question: is life more like a Rubik's Cube, or a game of chess?",
+    videoUrl:
+      "https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/fun-cube-chess.mp4",
+    aspect: "9:16",
+    poster: "/videos/fun-cube-chess/poster.jpg",
+    /* no speech in this film — the record is the text on screen, in order */
+    transcript: [
+      "魔方和国际象棋，是相反的吗？",
+      "魔方有多少种状态？三阶魔方的合法状态：43,252,003,274,489,856,000 ≈ 4.33 × 10¹⁹。再放大一点：每一格，都是一个魔方。",
+      "一格，一种打乱状态。拧一次，走一步。第 20 步，复原。",
+      "换个起点：同一个终点。同样走了 20 步，还差 5 步。万千起点，一个终点。",
+      "同一个开局。落一子，向外走一步（双方各走一次，计两手）。第 4 手，黑胜。第 7 手，白胜。一格，一种终局。",
+      "如果再下一盘呢？才刚刚开始。棋局还在继续……第 401 手，将死。",
+      "一个起点，万千终局：约 40 回合的走法变化，10¹²⁰（香农估算的数量级）。再放大一点：不同走法，也能走到同一局面。一格，一种终局。",
+      "魔方，是从无数种可能，走向唯一的答案。象棋，是从唯一的开始，走向无数种可能。人生，更像魔方，还是国际象棋？",
+    ],
+    keyPoints: ["魔方：从无数种可能，走向唯一的答案。象棋：从唯一的开始，走向无数种可能。"],
+    credits: [{ label: "Made with", text: "ChatGPT — by Hao" }],
+  },
+  {
+    /* the English edition of the film above (Hao's LinkedIn cut): same film,
+     * the on-screen words in English */
+    slug: "fun-cube-chess-en",
+    series: "fun",
+    sequence: 2,
+    editionOf: "fun-cube-chess",
+    title: "A Rubik's Cube and chess: opposites?",
+    status: "published",
+    publishedAt: "2026-12-15",
+    language: "en",
+    durationSeconds: 120,
+    hook: "One closes in with every turn. The other opens out with every move.",
+    summary:
+      "A short film I made with ChatGPT while out one day. A 3×3 Rubik's Cube has 43,252,003,274,489,856,000 possible states, each one a tile; every turn is a step inward, and every scramble ends at the same solved cube. Chess has one starting position, and every move is a step outward — about 10¹²⁰ possible lines of play over 40 full moves (Shannon's order-of-magnitude estimate). It ends on a question: is life more like a Rubik's Cube, or a game of chess?",
+    videoUrl:
+      "https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/fun-cube-chess-en.mp4",
+    aspect: "9:16",
+    poster: "/videos/fun-cube-chess-en/poster.jpg",
+    /* no speech in this film — the record is the text on screen, in order */
+    transcript: [
+      "A Rubik's Cube and chess. Are they opposites?",
+      "How many ways can a cube be arranged? Possible states of a 3 × 3 cube: 43,252,003,274,489,856,000 ≈ 4.33 × 10¹⁹. Look closer: a whole cube in every tile.",
+      "One tile, one scramble. One turn, one step inward. Solved in 20 turns.",
+      "A different scramble: the same destination. Both have taken 20 turns — five more turns. Many starts. One finish.",
+      "One starting position. One move, one step outward (each turn by either player counts as one move). Black wins in 4 moves. White wins in 7 moves. One tile, one final position.",
+      "What about a longer game? Just getting started. The game goes on… Checkmate on move 401.",
+      "One start. Many endings: possible lines of play over 40 full moves, 10¹²⁰ (Shannon's order-of-magnitude estimate). Look closer: different paths can reach the same position. One tile, one final position.",
+      "A cube begins in countless ways and ends with one answer. Chess begins in just one way and opens up countless possibilities. Is life more like a Rubik's Cube or a game of chess?",
+    ],
+    keyPoints: ["A cube begins in countless ways and ends with one answer. Chess begins in just one way and opens up countless possibilities."],
+    credits: [{ label: "Made with", text: "ChatGPT — by Hao" }],
   },
   {
     slug: "fi-thousand-meals",

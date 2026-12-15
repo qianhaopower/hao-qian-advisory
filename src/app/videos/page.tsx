@@ -190,7 +190,7 @@ export default function VideosPage() {
             {pianoLive &&
               " And one series without words: at the piano, one unbroken take per film."}
             {funLive &&
-              " Now and then, a film with no idea in it at all — made because something was funny."}{" "}
+              " Now and then, a film made just for fun."}{" "}
             Every episode lives here first, with its captions and transcript;
             小红书 and LinkedIn are where it travels.
           </Lede>
