@@ -299,6 +299,16 @@ export const TODAY_CARDS: TodayCard[] = [
     },
   },
   {
+    episode: "fi-daily-weighing",
+    pillar: "nutrition",
+    do: "今天称体重，\n只看七天平均。",
+    why: "盐、糖原、压力，一天就能让秤上差 0.5 到 1 公斤，那是水，不是脂肪。",
+    en: {
+      do: "Weigh yourself today, but read only the seven-day average.",
+      why: "Salt, glycogen and stress can move the scale 0.5–1 kg in a day. That’s water, not fat.",
+    },
+  },
+  {
     episode: "fi-fries-story",
     pillar: "nutrition",
     do: "想补纤维，\n吃苹果，别点薯条。",
