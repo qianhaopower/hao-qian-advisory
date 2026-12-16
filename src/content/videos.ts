@@ -579,6 +579,8 @@ export const EPISODES: VideoEpisode[] = [
     linkedinCaption:
       "The more senior you get, the more relaxed you have to be.\n\nPeople think it's because you delegate more, or because you've seen it all. The real reason: the higher you go, the more decisions land on you, and a stressed brain makes bad calls. That's physiology, not attitude. When the pressure goes up, that's exactly the moment to slow down.\n\nhttps://haoqian.co/videos/calm-is-a-must\n\n#WorkingTheory #EngineeringLeadership",
     linkedinTags: ["WorkingTheory", "EngineeringLeadership"],
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/feed/update/urn:li:activity:7506953694341419009/",
   },
   {
     slug: "three-layers-of-resources",
@@ -612,6 +614,8 @@ export const EPISODES: VideoEpisode[] = [
     linkedinCaption:
       "Before you take on one more thing today, check three layers of resources, from easy to hard.\n\nTime is the easy one. Thinking is harder: nobody can think for eight hours, even in an eight-hour day. The hardest is emotional reserve. Hard conversations, escalations and conflicts all draw from it, and most people never check the balance.\n\nhttps://haoqian.co/videos/three-layers-of-resources\n\n#WorkingTheory #EngineeringLeadership",
     linkedinTags: ["WorkingTheory", "EngineeringLeadership"],
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/feed/update/urn:li:activity:7507710445550555136/",
   },
   {
     slug: "muscle-memory-in-the-age-of-ai",
@@ -644,6 +648,8 @@ export const EPISODES: VideoEpisode[] = [
     linkedinCaption:
       "Stop building for clients you don't have.\n\nFor a decade my muscle memory was SaaS: extendable APIs, multi-tenant schemas, every side project built as if a hundred customers would share it. In the age of AI, a new system for a new client takes days, so I hard-code for one person, one business, one entity. What muscle memory are you changing?\n\nhttps://haoqian.co/videos/muscle-memory-in-the-age-of-ai\n\n#WorkingTheory #AI\n\nMusic: Kevin MacLeod (incompetech.com)",
     linkedinTags: ["WorkingTheory", "AI"],
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/feed/update/urn:li:activity:7509227221585203200/",
   },
   {
     slug: "ai-emotion-filter",
@@ -676,6 +682,8 @@ export const EPISODES: VideoEpisode[] = [
     linkedinCaption:
       "I let AI filter my anger before it reaches anyone.\n\nWhen someone breaks a promise again, I talk to AI first, with the raw emotion and the facts. Then one request: filter out the emotion, keep the facts, format the message. What goes out is the same information, delivered without hurting anyone. What do you let AI filter for you?\n\nhttps://haoqian.co/videos/ai-emotion-filter\n\n#WorkingTheory #AI\n\nMusic: Kevin MacLeod (incompetech.com)",
     linkedinTags: ["WorkingTheory", "AI"],
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/feed/update/urn:li:activity:7510300754734305280/",
   },
   {
     slug: "keyboard-is-a-decoration",
@@ -708,6 +716,8 @@ export const EPISODES: VideoEpisode[] = [
     linkedinCaption:
       "My keyboard has become a decoration.\n\nIn the last few months I dictated 135,795 words outside of work (Wispr Flow counted), and about twice that through voice control. With AI on the other end there is no need to type precisely: say the rough ideas, let it format. This morning a few-hundred-word Slack reply, three points, took 20 seconds instead of 20 minutes. When did you last type a long message?\n\nhttps://haoqian.co/videos/keyboard-is-a-decoration\n\n#WorkingTheory #AI\n\nMusic: Kevin MacLeod (incompetech.com)",
     linkedinTags: ["WorkingTheory", "AI"],
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/feed/update/urn:li:activity:7511031903429451777/",
   },
   {
     slug: "pushed-harder",
@@ -738,6 +748,8 @@ export const EPISODES: VideoEpisode[] = [
     linkedinCaption:
       "A while ago I pushed other teams hard to fix a customer problem.\n\nI got tension instead of help.\n\nAt the time I thought the problem was obvious, so the answer should be too. Why wouldn't they just commit?\n\nLooking back, my problem wasn't bigger than theirs. I just knew mine better.\n\n50 seconds on what I ask first now.\n\nWhat's the first thing you ask another team before you ask for their time?\n\nhttps://haoqian.co/videos/pushed-harder\n\n#WorkingTheory #Leadership\n\nMusic: Kevin MacLeod (incompetech.com)",
     linkedinTags: ["WorkingTheory", "Leadership"],
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/feed/update/urn:li:activity:7512467962390409216/",
   },
   {
     slug: "cognitive-defusion",
@@ -782,6 +794,118 @@ export const EPISODES: VideoEpisode[] = [
         "47 profile viewers from the post (5 recruiters, 5 at Microsoft), +5 followers. Reached the people it is about: Microsoft 20%, Greater Seattle 20%, Senior 40%.",
       note: "Breakout: 14× the previous episode record (792); 92% out-of-network. 5,235 video views, 26s average watch, 38h total watch time, 10 saves.",
     },
+  },
+  {
+    slug: "one-thing-today",
+    series: "working-theory",
+    sequence: 24,
+    title: "One Thing Today",
+    status: "published",
+    publishedAt: "2026-11-10",
+    language: "en",
+    durationSeconds: 134,
+    hook: "I'm lying down, too lazy to get up, and I played with something tonight.",
+    summary:
+      "A builder's share, filmed on a beanbag. Hao makes short Chinese videos about food, exercise and stress, and one evening he wondered what a viewer does after watching one. Five spoken prompts later, half Chinese and half English, an AI agent had built One Thing Today: a deck of cartoon cards, one a day, each a small thing to do taken from one episode. The film walks through the whole conversation and the live page.",
+    videoUrl:
+      "https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/one-thing-today.mp4",
+    aspect: "9:16",
+    poster: "/videos/one-thing-today/poster.jpg",
+    captions: "/videos/one-thing-today/captions.vtt",
+    transcript: [
+      "Hey, I'm lying down, and I'm too lazy to get up for this one. I played with something tonight, and I want to show you, because it was fun. A bit of context: I make short videos in Chinese on RedNote about food, exercise, and stress.",
+      "More than 40 episodes so far. And tonight, I wondered: after someone watches one episode, then what? So I opened the chat and just started asking. Let me show you the whole conversation.",
+      "I started with no plan. I just asked: I help people eat, move, and feel a bit better. What else could we make? It came back with thirteen ideas.",
+      "One was a goldfish tank that fills up when you drink water. I picked this one: turn the 40 videos into something you can actually use. You can see I mix Chinese and English. That's just how I talk. I use voice input.",
+      "It suggested one card a day: one small thing to do, from one video. Then I asked to see it. Not how to build it, just what it would look like. This is what came back.",
+      "I liked the layout, but the cards felt a bit plain. So I asked for more detail, more cartoon. And look, the coffee mug is falling asleep. That one is \"no coffee after 3 p.m.\" I was actually impressed by how creative the agent is.",
+      "And then I said, in Chinese: \"OK, looks good. Build it and put it online.\" And I went to do something else. Actually, the \"something else\" is creating a plan to create this video.",
+      "The whole chat was about 20 minutes. Then it kept working on its own for about half an hour. And this is it now. You flip today's card, and you get one small thing to do. That's it.",
+      "That's what I wanted to show you. It's a lot of fun, right? If you want to flip a card, it's at this URL. It's in Chinese, but the cartoon speaks every language. If you made something small like this, show me.",
+      "I'd like to see it as well.",
+    ],
+    keyPoints: [
+      "Five spoken prompts, about twenty minutes of chat, then half an hour of the agent working on its own.",
+      "Ask to see it before you ask how to build it: \"don't tell me how, show me what it would look like.\"",
+      "The result is haoqian.co/today: one card a day, one small thing to do, from one episode.",
+    ],
+    linkedinCaption:
+      "I was lying on a beanbag tonight, too lazy to get up, and I ended up making something fun.\n\nA bit of context: I make short videos in Chinese on RedNote (小红书) about food, exercise and stress. More than forty so far. And tonight I wondered: after someone watches one, then what?\n\nSo I opened a chat and just started asking. Five prompts, by voice, half Chinese and half English:\n\n1. I help people eat, move and feel a bit better. What else could we make?\n2. Turn the 40 videos into something you can actually use. Get me a plan.\n3. Don't tell me how to build it. Show me what it would look like.\n4. The cards feel a bit plain. More detail, more cartoon.\n5. OK, looks good. Build it and put it online.\n\nThe whole chat was about twenty minutes. Then it kept working on its own for half an hour, while I planned this video one tab over.\n\nWhat came out is a deck of cards: one card a day, one small thing to do, each taken from one episode. One of them is a coffee mug falling asleep. That's \"no coffee after 3 p.m.\"\n\nFlip one here (English edition): https://haoqian.co/today/en\nThe code of the whole site is public: https://github.com/qianhaopower/hao-qian-advisory\n\nHave you made something small like this lately? Show me.\n\n#WorkingTheory #BuildingWithAI\n\nMusic: Kevin MacLeod (incompetech.com)",
+    linkedinTags: ["WorkingTheory", "BuildingWithAI"],
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/feed/update/urn:li:activity:7525882233962905600/",
+    credits: [
+      {
+        label: "Music",
+        text: "“Bossa Antigua” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
+  },
+  {
+    slug: "adding-google-analytics",
+    series: "working-theory",
+    sequence: 25,
+    title: "Adding Google Analytics",
+    status: "published",
+    publishedAt: "2026-11-15",
+    language: "en",
+    durationSeconds: 582,
+    hook: "Okay, let's add some analytics to my personal website. I haven't rehearsed anything.",
+    summary:
+      "One unrehearsed take, start to finish: Hao adds a visitor counter (Google Analytics 4) to haoqian.co. He talks, Claude Code writes the code, and he does the part only he can do: find the right buttons in Google Analytics and create the account. The 24 minutes on the clock run just under ten on screen, because the quiet stretches are fast-forwarded and every fast-forward says what it skips. It ends on Realtime: two active users, and one of them is definitely him.",
+    videoUrl:
+      "https://github.com/qianhaopower/hao-qian-advisory/releases/download/media/adding-google-analytics.mp4",
+    aspect: "9:16",
+    poster: "/videos/adding-google-analytics/poster.jpg",
+    captions: "/videos/adding-google-analytics/captions.vtt",
+    transcript: [
+      "Okay, let's add some analytics to my personal website. I haven't rehearsed anything. Literally, this is, like, fresh, with zero preparation. And this is my personal website.",
+      "Trust. Open Claude Code. And this is my repository, and we can start a new session. And literally, here is the prompt.",
+      "Prompt, spoken to Claude Code: “Let's add a Google Analytics to this repository. I don't have a particular thing to track in my mind. Maybe who clicked on it? Who viewed what? Maybe some page tracking. I don't think real-time user is important, because essentially I'll just use this one as a fun project, right? You can come up with some suggestion, come up with a plan, tell me what to do. I know I need to create the projects in Google Analytics, and you do your part. Basically, come up with a plan, don't do anything yet, and just come up with a plan for me to review.”",
+      "So it's loading, and you can see there are a couple of threads going on while it's loading, and I can briefly talk about it. This is the thread I'm doing a lot of the RedNote video editing. Maybe for those of you who haven't used Wispr that much: this one is definitely a paid service, but there is a decent allowance with the unpaid one, and I've been using this one quite a lot.",
+      "Literally, I press the Control key and I talk about the prompts, right? Anyway, it's come back in Chinese, because I've used a lot of Chinese here, but that is fine, right?",
+      "Prompt, spoken to Claude Code: “Okay, can you give me a step-by-step, very concrete things for the seven things I need to do? And you can do what you need to do. And when I generated a Measurement ID, I will paste it into the running thread, and you can use it, right? I think that's pretty much it. Go for it.”",
+      "Looks like there are four things I need to do. Cookies: you can do as you say. Yeah, the commercial one, this one… don't track it, that's others'. Yeah, you can exclude my own click, because basically that's going to be all me clicking, right?",
+      "So first, I'll open the Google Analytics. I should have some websites already going, but it doesn't matter. It basically said to create a property. I have zero idea of how to create a property. Let me have a look.",
+      "How can I create…? Because I'm in another website, right? Because this is my friend's website.",
+      "Prompt, spoken to Claude Code: “And tell me how to create an account in Google Analytics. I couldn't find the button. Currently, I'm in another account.”",
+      "Meanwhile, maybe I can copy this one and just search it, because Gemini should be able to find it, right? “Profile image, top right corner of Google Analytics.” Let's see. “Add account” — found it, right? See, this is the beauty of Gemini.",
+      "Oh, why is it asking me to log in again? Doesn't make sense. Maybe that is… oh, I got it wrong, right? Because essentially I'm adding an account for the Google login, so this is a mistake.",
+      "Okay, we need to find out how to create an account. Admin… ah, got it. Here. So this one. Great, found it. That's it. Choose your business objective.",
+      "“Have fun”? Is there a “have fun” thing? Understand the web traffic, and that's pretty much it. Terms… of course nobody read it, and nobody rejected it. Start collecting data. I have been using voice input so much, and it's so hard to type these days.",
+      "Stream ID, Measurement ID… I think that's okay. Even this is public, it doesn't really matter. Small trick: I'll sometimes copy this one, because obviously the AI can read the things. Sometimes this translation is pretty fun, right?",
+      "Essentially, it's just translated a lot of the English directly to Chinese, like, literally, “headless” is “wu tou”, like “no head”, which is crazy. Oh, by the way, because the AI is going to push, and once it's pushed, it's in the repository on GitHub.",
+      "So this one, right? And basically I've configured: any automatic push to this repository is going to trigger the AWS Amplify build. This is the commits, right? See, this is roughly a few minutes ago.",
+      "And meanwhile, while we're waiting for deploying, we can have a quick look at how the Amplify is set up. I should be able to see the Amplify building if I'm fast enough, because it only takes a minute or less, right? No, this is my balloon.",
+      "Okay, while we're on this, we can have a look. This is a balloon website. Yeah, this is me. Like, creating a balloon business, but it's making absolutely zero dollars.",
+      "No customer at all. It's like my fun. But anyway, the reason we only see one balloon website, not the real website, is it's in the wrong region. All the other things are in ap-southeast-2, which is the Sydney region.",
+      "And there are a whole bunch of things. This one… oh no, this is a business one. This one. This one, right? Deploying. See, I beat it. So it's still going.",
+      "Oh yeah, this one, right? So you see, roughly it takes like two minutes-ish, and this is probably a minute left. And the Claude here is polling every 30 seconds, so that means once this one build finishes, it's going to detect it, and then it's going to tell me: “Hey, deployment finished.”",
+      "Also, this one is the one that costs the most dollars for my Amplify. Like, if you don't use it, it costs you nothing, and when you build, it costs you build minutes. Yeah. But anyway, I think it's about to finish. This one should tell us.",
+      "Yeah, I think it's already finished, right? Because sometimes the console UI is slightly delayed. You can see, even this one is still “deploying”, the Claude already started the next step. Okay, let's continue to see what the AI is doing.",
+      "You can see “click Videos”. You can see there's a whole bunch of awaits there, and it's trying to check what the newly deployed website looks like. But anyway, see, it comes back, right? Basically saying: done.",
+      "“I'm using real browser and it accepted this one”, blah, blah, blah. What do you need to do, right? Okay, they say: check this one. It asked me to use my phone, which I'm going to grab. I'll click around a little bit, which I'm doing now, using my phone.",
+      "Yep, I'll click around. Yeah. And then let's see the real time. And I see “No data received from the website.” Oh, see? Active users in the last 30 minutes: two. Oh, Sydney. Must be on the VPN or something, I don't know.",
+      "Anyway, it detected something from Sydney, which I don't think is right, unless there is a real person doing this from Sydney. I don't think so. And this must be definitely me.",
+      "To be honest, I don't think anyone is going to click on this website for a long, long time. But anyway, I hope you enjoyed the video, and thanks for watching.",
+    ],
+    keyPoints: [
+      "Start with \"come up with a plan, don't do anything yet\": the plan came back with four questions worth answering (cookies, leaving out his own clicks).",
+      "The agent writes the code; the human does the accounts and the clicking only a human can do, and asks another AI for directions when a button hides.",
+      "Push to GitHub, Amplify builds, and the agent opens the live site in a real browser to check its own work.",
+    ],
+    linkedinCaption:
+      "Adding Google Analytics to my personal website: the whole thing, start to finish.\n\nOne take, nothing rehearsed. On the clock it ran from 2:01 pm to 2:25 pm; the video is just under ten minutes, because the quiet stretches are fast-forwarded (the speed, and what is being skipped, is on screen).\n\nI talk, Claude Code writes the code, and I do the part only I can do: click through Google Analytics and create the account.\n\nWhat you'll see:\n\n1. The prompt, spoken rather than typed (voice typing): \"come up with a plan, don't do anything yet\"\n2. The plan, and the four questions it asked back (cookies, leaving out my own clicks…)\n3. Me not finding the \"create account\" button, and asking two AIs for directions\n4. The Measurement ID pasted back, then commit and push\n5. GitHub to AWS Amplify, and the build\n6. Claude opening the live site in a real browser to check its own work\n7. Realtime: 2 active users. \"This must be definitely me.\"\n\nA few things on screen are blurred on purpose: account details, and a friend's shop that my Analytics login opened on first.\n\nThe site: haoqian.co\nThe code is public: github.com/qianhaopower/hao-qian-advisory\n\nMusic: \"Bossa Antigua\" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0",
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/feed/update/urn:li:activity:7527657125490098176/",
+    credits: [
+      {
+        label: "Music",
+        text: "“Bossa Antigua” · Kevin MacLeod (incompetech.com) · CC BY 4.0",
+        href: "https://creativecommons.org/licenses/by/4.0/",
+      },
+    ],
   },
   {
     slug: "positive-feedback",
@@ -2855,6 +2979,8 @@ export const EPISODES: VideoEpisode[] = [
     ],
     keyPoints: ["A cube begins in countless ways and ends with one answer. Chess begins in just one way and opens up countless possibilities."],
     credits: [{ label: "Made with", text: "ChatGPT — by Hao" }],
+    linkedinPublishedUrl:
+      "https://www.linkedin.com/feed/update/urn:li:activity:7538530007325982720/",
   },
   {
     slug: "fi-thousand-meals",

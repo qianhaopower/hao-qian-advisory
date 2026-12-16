@@ -60,6 +60,11 @@ const EDGES: [string, string][] = [
   ["video:positive-feedback", "series:working-theory"],
   ["video:managers-code-again", "series:working-theory"],
   ["video:why-learn-anything", "series:working-theory"],
+  ["video:one-thing-today", "series:working-theory"],
+  ["video:one-thing-today", "project:haoqian-co"],
+  ["video:one-thing-today", "book:friends-intelligence"],
+  ["video:adding-google-analytics", "series:working-theory"],
+  ["video:adding-google-analytics", "project:haoqian-co"],
   // Friends Intelligence, spoken: the book's chapters, on camera in Chinese
   ["video:fi-sleep-daylight", "book:friends-intelligence"],
   ["video:fi-coffee", "book:friends-intelligence"],
