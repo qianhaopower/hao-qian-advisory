@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import web from "@/content/fish-run-web.json";
 import { SiteShell, Container } from "@/components/site/Chrome";
 import { FishRunHero } from "@/components/fish-run/FishRunHero";
+
+const MB = (n: number) => Math.round(n / 1e6);
 
 const DESCRIPTION =
   "A 3D adventure in your browser: seven pet fish leave the tank and swim through the house at night to bring their friend back. Free, one or two players.";
@@ -90,8 +93,10 @@ export default function FishRunPage() {
               </tbody>
             </table>
             <p className="mt-5 max-w-[640px] text-[14.5px] leading-[1.65] text-ink-2">
-              It runs on a computer in a current browser. The first visit
-              downloads about 350 MB. Your game is saved in that browser. No
+              It runs on a computer in a current browser. The game
+              starts after about {MB(web.packBytes + web.wasmPackedBytes)} MB; the
+              other rooms and the films, about {MB(web.laterBytes)} MB, come while
+              you play. Your game is saved in that browser. No
               account, no ads, and the game itself collects nothing (
               <Link href="/fish-run/privacy" className="text-accent hover:text-accent-deep">
                 privacy

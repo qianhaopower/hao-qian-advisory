@@ -10,7 +10,8 @@ import { lilita } from "./font";
  * Runs the Godot web build (scripts/fish-run/pack.mjs says how its files are cut).
  * The engine asks for two files, `<base>.wasm` and `index.pck`; both requests are
  * answered here from the parts, four downloads at a time, each tried again when the
- * connection drops. The build is single-threaded: no special headers are needed.
+ * connection drops. Once it runs, the game fetches the rest of the house and the films by
+ * itself, one after another. The build is single-threaded: no special headers are needed.
  */
 const DIR = `/fish-run/web/${web.version}`;
 const BASE = `${DIR}/index`;
@@ -126,6 +127,11 @@ export function FishRunPlayer() {
           return new Response(body, { headers: { "Content-Type": "application/wasm" } });
         }
         if (url === "index.pck") return new Response(dataStream(onBytes));
+        // The other rooms and the films: the game asks for them beside this page
+        // (web_packs.gd in the game); they are in the versioned folder.
+        const later = new URL(url, window.location.href);
+        const file = later.pathname.match(/^\/fish-run\/(rooms\.pck|film\/[\w-]+\.ogv)$/);
+        if (file && later.origin === window.location.origin) return realFetch(`${DIR}/${file[1]}`, init);
         return realFetch(input, init);
       };
 
@@ -157,7 +163,7 @@ export function FishRunPlayer() {
   }, []);
 
   useEffect(() => {
-    // The web version has no touch controls: a phone is asked before it spends 350 MB.
+    // The web version has no touch controls: a phone is asked before it downloads anything.
     const touchOnly = !window.matchMedia("(any-pointer: fine)").matches;
     const t = setTimeout(() => (touchOnly ? setState("asking") : void begin()), 0);
     return () => clearTimeout(t);

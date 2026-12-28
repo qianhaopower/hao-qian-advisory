@@ -1,5 +1,5 @@
 customHeaders:
-  # The Fish Run web build: about 350 MB in versioned folders, so a browser may keep it.
+  # The Fish Run web build: big files in versioned folders, so a browser may keep it.
   - pattern: '/fish-run/web/**/*'
     headers:
       - key: 'Cache-Control'

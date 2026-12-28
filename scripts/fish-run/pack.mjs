@@ -14,10 +14,14 @@
  * Why parts: the data is one 340 MB file. In 16 MB parts a dropped connection costs one
  * part, and browsers will keep the parts in their cache. The engine is gzipped here
  * because the host does not compress files over 10 MB.
+ *
+ * Since 28 Dec 2026 (second build) the game comes in two steps: index.pck starts it, and
+ * the game itself fetches rooms.pck and film/*.ogv while people play. Those are copied as
+ * they are; FishRunPlayer.tsx points the game at the versioned folder.
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -45,6 +49,14 @@ for (let i = 0; i < parts; i++) {
   writeFileSync(join(out, `data-${String(i).padStart(2, "0")}.bin`), pack.subarray(i * PART, (i + 1) * PART));
 }
 
+let laterBytes = 0;
+if (existsSync(join(src, "rooms.pck"))) {
+  copyFileSync(join(src, "rooms.pck"), join(out, "rooms.pck"));
+  cpSync(join(src, "film"), join(out, "film"), { recursive: true });
+  laterBytes = statSync(join(out, "rooms.pck")).size;
+  for (const f of readdirSync(join(out, "film"))) laterBytes += statSync(join(out, "film", f)).size;
+}
+
 const name = `fish-run-web-${version}.tar`;
 const tar = join(root, name);
 execFileSync("tar", ["-cf", tar, "-C", root, version], { env: { ...process.env, COPYFILE_DISABLE: "1" } });
@@ -60,6 +72,7 @@ writeFileSync(
       packBytes: pack.length,
       wasmBytes: wasm.length,
       wasmPackedBytes: wasmPacked.length,
+      laterBytes,
     },
     null,
     2,
