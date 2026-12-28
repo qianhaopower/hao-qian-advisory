@@ -14,6 +14,30 @@ export const metadata: Metadata = {
 
 const CONTACT = "qianhaopower@gmail.com";
 
+/** Every track in the game (from the game's repository: docs/release/app-store/music-credits.md). */
+const MUSIC: { title: string; url: string; by: string; licence: string; terms: string }[] = [
+  { title: "River of Io", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/River%20of%20Io.mp3", by: "Kevin MacLeod", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Discovery Hit", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Discovery%20Hit.mp3", by: "Kevin MacLeod", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Greta Sting", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Greta%20Sting.mp3", by: "Kevin MacLeod", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Constance", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Constance.mp3", by: "Kevin MacLeod", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Black Vortex", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Black%20Vortex.mp3", by: "Kevin MacLeod", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Pixelland", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Pixelland.mp3", by: "Kevin MacLeod", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Overworld", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Overworld.mp3", by: "Kevin MacLeod", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Hyperfun", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hyperfun.mp3", by: "Kevin MacLeod", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Bit Quest", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bit%20Quest.mp3", by: "Kevin MacLeod", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Carefree", url: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3", by: "Kevin MacLeod", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Jumping Jamboree", url: "https://opengameart.org/content/jumping-jamboree", by: "tcarisland", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Melodic Mischief", url: "https://opengameart.org/content/melodic-mischief", by: "tcarisland", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Balagan", url: "https://opengameart.org/content/balagan", by: "Alexandr Zhelanov", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Oops", url: "https://opengameart.org/content/oops", by: "Alexandr Zhelanov", licence: "CC BY 4.0", terms: "https://creativecommons.org/licenses/by/4.0/" },
+  { title: "Most Stereotypical Boss Theme Ever", url: "https://opengameart.org/content/most-stereotypical-boss-theme-ever", by: "Spring Spring", licence: "CC BY 3.0", terms: "https://creativecommons.org/licenses/by/3.0/" },
+  { title: "Circus Dilemma", url: "https://opengameart.org/content/circus-dilemma", by: "Matthew Pablo", licence: "CC BY 3.0", terms: "https://creativecommons.org/licenses/by/3.0/" },
+  { title: "Mr. Yamaguchi", url: "https://opengameart.org/content/mr-yamaguchi", by: "Kistol", licence: "CC BY 3.0", terms: "https://creativecommons.org/licenses/by/3.0/" },
+  { title: "Determined Pursuit", url: "https://opengameart.org/content/determined-pursuit-epic-orchestra-loop", by: "Emma_MA", licence: "CC0", terms: "https://creativecommons.org/publicdomain/zero/1.0/" },
+  { title: "choco bird's run", url: "https://opengameart.org/content/choco-birds-run", by: "Bobjt", licence: "CC0", terms: "https://creativecommons.org/publicdomain/zero/1.0/" },
+  { title: "Children's March Theme", url: "https://opengameart.org/content/childrens-march-theme", by: "Cleyton Kauffman", licence: "CC0", terms: "https://creativecommons.org/publicdomain/zero/1.0/" },
+];
+
 export default function FishRunPrivacyPage() {
   return (
     <SiteShell>
@@ -71,6 +95,29 @@ export default function FishRunPrivacyPage() {
           <p>
             Questions about the game or this policy:{" "}
             <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+          </p>
+
+          <h2
+            id="credits"
+            className="mb-4 mt-12 scroll-mt-24 font-serif text-[26px] font-medium leading-[1.3] min-[900px]:text-[28px]"
+          >
+            Music credits
+          </h2>
+          <p>
+            Each track was edited for the game: cut into a loop or a short
+            sting, and its loudness levelled.
+          </p>
+          <ul>
+            {MUSIC.map((m) => (
+              <li key={m.title}>
+                <a href={m.url}>{m.title}</a> by {m.by},{" "}
+                <a href={m.terms}>{m.licence}</a>
+              </li>
+            ))}
+          </ul>
+          <p>
+            Fish Run Theme: a melody written for the game with AI assistance,
+            arranged with Suno.
           </p>
         </section>
       </Container>
