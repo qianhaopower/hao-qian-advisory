@@ -178,9 +178,7 @@
   background: #050922;
   color: #fff;
   overflow: hidden;
-  /* A held finger must not select, zoom or pull the page. */
-  touch-action: none;
-  overscroll-behavior: none;
+  /* A held finger must not select or zoom. */
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -215,11 +213,101 @@
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.18);
 }
-.bar div {
+.bar {
+  position: relative;
+}
+.fill {
   height: 100%;
   border-radius: 99px;
   background: linear-gradient(#ffe08a, #f6bd3d);
-  transition: width 0.3s ease-out;
+  will-change: transform;
+}
+.light {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent) 0 0 / 35% 100% no-repeat;
+  will-change: transform;
+  animation: light 1.3s linear infinite;
+}
+@keyframes light {
+  from {
+    transform: translateX(-35%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+/* The next room is being built (the game asks for it). */
+.wait {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: #03040a;
+  text-align: center;
+}
+.still {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  z-index: 2;
+  width: 200px;
+  margin-left: -100px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+.still .bar {
+  width: 200px;
+  height: 10px;
+  background: rgba(5, 9, 34, 0.7);
+}
+/* Over everything but the "turn your phone" page. A finger may scroll here, not on the game. */
+.swipe {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 24px;
+  background: rgba(5, 9, 34, 0.9);
+  text-align: center;
+  touch-action: pan-y;
+}
+.arrow {
+  font-size: 40px;
+  line-height: 1;
+  color: #ffdf7e;
+  animation: up 1.2s ease-in-out infinite;
+}
+@keyframes up {
+  from {
+    transform: translateY(14px);
+    opacity: 0.3;
+  }
+  to {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+.leave {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 99px;
+  color: #fff;
+  font-size: 14px;
+}
+.tall {
+  height: 220vh;
+  background: #050922;
 }
 .keys {
   display: grid;
@@ -261,15 +349,30 @@
 /* The films play over the game (its film_player.gd asks for them). */
 .film {
   display: none;
+  touch-action: none;
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   background: #000;
 }
 .film video {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.filmBar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  margin-left: -130px;
+  visibility: hidden;
+}
+.film[data-busy] .filmBar {
+  visibility: visible;
+}
+.filmBar .bar {
+  width: 260px;
 }
 .film p {
   position: absolute;
@@ -302,9 +405,11 @@
   display: none;
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 4;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 18px;
   background: rgba(5, 9, 34, 0.94);
   text-align: center;
 }

@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   title: "Fish Run, phone test",
   description: "A test of Fish Run on a phone.",
   robots: { index: false, follow: false },
+  // Opened from the Home Screen it has the whole screen, on an iPhone too.
+  manifest: "/fish-run/phone-test.webmanifest",
+  appleWebApp: { capable: true, title: "Fish Run", statusBarStyle: "black-translucent" },
+  icons: { apple: "/fish-run/phone-test-icon-180.png" },
 };
 export const viewport: Viewport = {
   themeColor: "#050922",

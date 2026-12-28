@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import web from "@/content/fish-run-phone-test.json";
 import { track } from "@/lib/analytics";
+import { Bar, HomeScreenTip, StillThere, SwipeUp, painted, sideways } from "./Waiting";
 import styles from "./phone-test.module.css";
 import { lilita } from "../font";
 import { installLazyPrograms } from "./lazyPrograms";
@@ -35,7 +36,7 @@ type GodotEngine = { startGame: () => Promise<void> };
 declare global {
   interface Window {
     Engine?: new (config: Record<string, unknown>) => GodotEngine;
-    fishRun?: { phone: boolean; safe: () => string; film: FilmPlayer; music?: MusicPlayer; ready: () => void; building?: () => number };
+    fishRun?: { phone: boolean; safe: () => string; film: FilmPlayer; music?: MusicPlayer; ready: () => void; building?: () => number; wait?: (on: boolean, part: number) => void };
   }
 }
 
@@ -48,6 +49,9 @@ function filmPlayer(box: HTMLElement, video: HTMLVideoElement, skip: HTMLButtonE
   video.onended = () => (state = "ended");
   video.onerror = () => (state = "failed");
   skip.onclick = () => (state = "skipped");
+  const busy = (yes: boolean) => box.toggleAttribute("data-busy", yes);
+  video.onplaying = () => busy(false);
+  video.onwaiting = () => busy(true);
   // Back from another tab or app: the browser has stopped the film, the game waits for it.
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && state === "playing" && video.paused) void video.play().catch(() => {});
@@ -60,6 +64,7 @@ function filmPlayer(box: HTMLElement, video: HTMLVideoElement, skip: HTMLButtonE
       video.src = `${DIR}/film/${name}.mp4`;
       video.muted = false;
       box.style.display = "block";
+      busy(true);
       video.play().catch((err: Error) => {
         if (state !== "playing" || err.name === "AbortError") return;
         // (sound is not allowed yet: better a silent film than none)
@@ -120,7 +125,7 @@ async function getPart(url: string, onBytes: (n: number) => void): Promise<Uint8
   }
 }
 
-function dataStream(kind: Kind, onBytes: (n: number) => void): ReadableStream<Uint8Array> {
+function dataStream(kind: Kind, onBytes: (n: number) => void, atTheEnd: () => Promise<void>): ReadableStream<Uint8Array> {
   const jobs: Promise<Uint8Array<ArrayBuffer>>[] = [];
   let started = 0;
   let sent = 0;
@@ -139,7 +144,10 @@ function dataStream(kind: Kind, onBytes: (n: number) => void): ReadableStream<Ui
         delete jobs[sent];
         sent++;
         more();
-        if (sent === web[kind].parts) ctl.close();
+        if (sent === web[kind].parts) {
+          await atTheEnd();
+          ctl.close();
+        }
       } catch (err) {
         ctl.error(err);
       }
@@ -201,7 +209,7 @@ function gathered(body: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> 
   );
 }
 
-type State = "asking" | "loading" | "starting" | "playing" | "failed";
+type State = "asking" | "loading" | "turning" | "starting" | "playing" | "failed";
 
 const kind: Kind = "phone";
 const phone = true;
@@ -218,7 +226,7 @@ export function PhoneTestPlayer() {
   const music = useRef<ReturnType<typeof musicPlayer> | null>(null);
   const [state, setState] = useState<State>("loading");
   const [bytes, setBytes] = useState(0);
-  const [woken, setWoken] = useState(0);
+  const [wait, setWait] = useState<number | null>(null);
   const [error, setError] = useState("");
 
   const begin = useCallback(async () => {
@@ -241,6 +249,8 @@ export function PhoneTestPlayer() {
       window.fishRun = {
         phone,
         building: programs.building,
+        // The game goes to another room: how much of it is ready, 0 to 1 (room_fade.gd).
+        wait: (on, part) => setWait((before) => (on ? Math.max(before ?? 0, part) : null)),
         safe: () => {
           const c = getComputedStyle(safeArea.current!);
           return [c.paddingLeft, c.paddingTop, c.paddingRight, c.paddingBottom].map((v) => parseFloat(v) || 0).join(",");
@@ -258,8 +268,6 @@ export function PhoneTestPlayer() {
       canvas.current!.addEventListener("webglcontextlost", () =>
         fail(new Error("The browser ran out of graphics memory. · 浏览器内存不够了")),
       );
-      const watch = setInterval(() => setWoken(programs.built()), 250);
-      void ready.then(() => clearInterval(watch));
       let sum = 0;
       let shown = 0;
       const onBytes = (n: number) => {
@@ -268,7 +276,6 @@ export function PhoneTestPlayer() {
         if (now - shown > 120 || sum >= TOTAL) {
           shown = now;
           setBytes(sum);
-          if (sum >= TOTAL) setState((s) => (s === "loading" ? "starting" : s));
         }
       };
 
@@ -280,7 +287,14 @@ export function PhoneTestPlayer() {
           const body = new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"));
           return new Response(body, { headers: { "Content-Type": "application/wasm" } });
         }
-        if (url === "index.pck") return new Response(dataStream(kind, onBytes));
+        if (url === "index.pck") return new Response(dataStream(kind, onBytes, async () => {
+          // The start keeps the page busy for seconds, and a busy page cannot turn with the
+          // phone: it stood there upright and looked dead (Hao, 29 Dec). So turn first.
+          setState("turning");
+          await sideways();
+          setState("starting");
+          await painted();
+        }));
         // The other rooms: the game asks for them beside this page (web_packs.gd in the
         // game); they are in the versioned folder.
         const later = new URL(url, window.location.href);
@@ -343,10 +357,20 @@ export function PhoneTestPlayer() {
     void begin();
   };
 
-  // First the download fills the bar, then the first room's shader programs, about 90 of them.
-  const percent = state === "starting" ? Math.min(98, Math.round((woken / 90) * 100)) : Math.min(100, Math.floor((bytes / TOTAL) * 100));
+  // The download is the first part of the bar. Then the engine starts and the first room's
+  // shader programs are made: nobody can say how long, so the bar goes on ever slower.
+  const loading = state === "loading" || state === "turning" || state === "starting";
+  const bar =
+    state === "starting" ? <Bar part={0.96} seconds={25} /> : <Bar part={0.02 + 0.6 * Math.min(1, bytes / TOTAL)} seconds={0.4} />;
+  const saying =
+    state === "starting"
+      ? "Getting the room ready · 正在准备画面，马上就好"
+      : state === "turning"
+        ? "Downloaded. It starts when your phone is sideways · 下载好了，横过来就开始"
+        : `Filling the tank: ${MB(bytes)} of ${MB(TOTAL)} MB · 正在下载`;
 
   return (
+    <>
     <div className={styles.player}>
       <canvas ref={canvas} id="canvas" className={styles.canvas} tabIndex={0} />
       {state !== "playing" && (
@@ -367,24 +391,14 @@ export function PhoneTestPlayer() {
               <p className={styles.small} style={{ margin: 0 }}>
                 It downloads {MB(TOTAL)} MB first; Wi-Fi is better. · 先下载 {MB(TOTAL)} MB，最好连上 Wi-Fi
               </p>
+              <HomeScreenTip />
             </>
           )}
-          {(state === "loading" || state === "starting") && (
+          {loading && (
             <>
-              <div
-                className={styles.bar}
-                role="progressbar"
-                aria-label="Loading the game"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={percent}
-              >
-                <div style={{ width: `${percent}%` }} />
-              </div>
+              {bar}
               <p className={styles.small} style={{ margin: 0 }}>
-                {state === "starting"
-                  ? `Waking the fish: ${percent}% · 正在准备画面，第一次要等一会儿`
-                  : `Filling the tank: ${MB(bytes)} of ${MB(TOTAL)} MB · 第一次打开要下载一会儿`}
+                {saying}
               </p>
             </>
           )}
@@ -407,13 +421,42 @@ export function PhoneTestPlayer() {
         <video ref={video} playsInline preload="auto" />
         <button ref={skip} type="button" className={styles.skip} />
         <p ref={words} />
+        <div className={styles.filmBar}>
+          <Bar part={0.9} seconds={12} />
+        </div>
       </div>
+      {wait !== null && (
+        <div className={styles.wait}>
+          <Bar part={0.05 + 0.93 * wait} seconds={wait > 0 ? 0.5 : 6} />
+          <p className={styles.small} style={{ margin: 0 }}>Getting the next room ready · 正在布置房间</p>
+        </div>
+      )}
+      {state === "playing" && <StillThere />}
       <div ref={safeArea} className={styles.safe} aria-hidden />
       {state !== "asking" && (
         <div className={styles.turn}>
           <p className={styles.pitch}>Turn your phone sideways<br />把手机横过来</p>
+          {loading && (
+            <>
+              {bar}
+              <p className={styles.small} style={{ margin: 0 }}>{saying}</p>
+            </>
+          )}
         </div>
       )}
+      {state !== "asking" && state !== "failed" && (
+        <SwipeUp>
+          {loading && (
+            <>
+              {bar}
+              <p className={styles.small} style={{ margin: 0 }}>{state === "turning" ? "Downloaded · 下载好了" : saying}</p>
+            </>
+          )}
+        </SwipeUp>
+      )}
     </div>
+    {/* Something to scroll: an iPhone's browser hides its bars only when a page scrolls. */}
+    <div className={styles.tall} aria-hidden />
+    </>
   );
 }
