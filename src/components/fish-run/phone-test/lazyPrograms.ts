@@ -78,7 +78,7 @@ export function installLazyPrograms(): Programs {
   let current: Lazy | null = null;
   let frame = 0;
   let built = 0;
-  const building = new Set<Lazy>();
+  const building = new Map<Lazy, WebGL2RenderingContext>();
   const tick = () => {
     frame++;
     requestAnimationFrame(tick);
@@ -92,7 +92,7 @@ export function installLazyPrograms(): Programs {
     l.state = "building";
     for (const s of l.shaders) call(gl, "compileShader", s);
     call(gl, "linkProgram", p);
-    building.add(p);
+    building.set(p, gl);
   };
   /** Waits for it if need be; afterwards it is the program in use, with all it was told. */
   const finish = (gl: WebGL2RenderingContext, p: Lazy) => {
@@ -229,6 +229,15 @@ export function installLazyPrograms(): Programs {
     call(gl, "beginTransformFeedback", ...a);
   });
 
-  installed = { building: () => building.size, built: () => built };
+  // Asks the browser about each: a thing that left the room before its program was ready is
+  // never drawn again, so nothing else would ask, and the game waited 45 s for it before
+  // nearly every level (29 Dec, a whole game in a WebKit window).
+  const onTheirWay = () => {
+    for (const [p, gl] of building) {
+      if (gl.isContextLost() || call(gl, "getProgramParameter", p, COMPLETION_STATUS)) building.delete(p);
+    }
+    return building.size;
+  };
+  installed = { building: onTheirWay, built: () => built };
   return installed;
 }
