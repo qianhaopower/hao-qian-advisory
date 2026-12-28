@@ -3,7 +3,7 @@
  * Turns a Fish Run web build into the files the site serves, and one tarball for the
  * GitHub release "fish-run-web" (big files never enter git).
  *
- *   node scripts/fish-run/pack.mjs <fish-run>/build <films folder> 2026-12-28
+ *   node scripts/fish-run/pack.mjs <fish-run>/build <films folder> <music folder> 2026-12-28
  *   gh release upload fish-run-web /tmp/.../fish-run-web-2026-12-28.tar   (it prints the line)
  *
  * It writes src/content/fish-run-web.json; commit that and push, and the Amplify build
@@ -28,9 +28,9 @@ import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
-const [build, films, version] = process.argv.slice(2);
-if (!build || !films || !/^[\w.-]+$/.test(version ?? "")) {
-  console.error("usage: pack.mjs <game build folder> <films folder> <version>");
+const [build, films, music, version] = process.argv.slice(2);
+if (!build || !films || !music || !/^[\w.-]+$/.test(version ?? "")) {
+  console.error("usage: pack.mjs <game build folder> <films folder> <music folder> <version>");
   process.exit(1);
 }
 const PART = 16 * 1024 * 1024;
@@ -49,6 +49,8 @@ writeFileSync(join(out, "engine.bin"), wasmPacked);
 const sizes = (dir) => readdirSync(dir).reduce((n, f) => n + statSync(join(dir, f)).size, 0);
 cpSync(films, join(out, "film"), { recursive: true, filter: (f) => f === films || f.endsWith(".mp4") });
 const filmBytes = sizes(join(out, "film"));
+// Phones: the page plays the music too (tools/audio/make_m4a.sh in the game's repository).
+cpSync(music, join(out, "music"), { recursive: true, filter: (f) => f === music || f.endsWith(".m4a") });
 
 function onePack(from, kind) {
   const to = join(out, kind);

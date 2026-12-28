@@ -5,6 +5,7 @@ import web from "@/content/fish-run-web.json";
 import { track } from "@/lib/analytics";
 import styles from "./fish-run.module.css";
 import { lilita } from "./font";
+import { musicPlayer, type MusicPlayer } from "./music";
 
 /*
  * Runs the Godot web build (scripts/fish-run/pack.mjs says how its files are cut).
@@ -29,7 +30,7 @@ type GodotEngine = { startGame: () => Promise<void> };
 declare global {
   interface Window {
     Engine?: new (config: Record<string, unknown>) => GodotEngine;
-    fishRun?: { phone: boolean; safe: () => string; film: FilmPlayer; ready: () => void };
+    fishRun?: { phone: boolean; safe: () => string; film: FilmPlayer; music?: MusicPlayer; ready: () => void };
   }
 }
 
@@ -211,6 +212,7 @@ export function FishRunPlayer() {
   const words = useRef<HTMLParagraphElement>(null);
   const safeArea = useRef<HTMLDivElement>(null);
   const begun = useRef(false);
+  const music = useRef<ReturnType<typeof musicPlayer> | null>(null);
   const [state, setState] = useState<State>("loading");
   const [bytes, setBytes] = useState(0);
   const [error, setError] = useState("");
@@ -248,6 +250,7 @@ export function FishRunPlayer() {
         ready: () => prepared(),
       };
       if (phone) {
+        window.fishRun.music = music.current ?? undefined;
         // Three pixels to a point is nine times the work for a picture nobody can tell apart.
         const real = window.devicePixelRatio;
         Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: () => Math.min(real, 2) });
@@ -352,6 +355,8 @@ export function FishRunPlayer() {
   };
 
   const startOnPhone = () => {
+    music.current ??= musicPlayer(`${DIR}/music`);
+    music.current.unlock();
     video.current?.load(); // (inside a tap: from here on the page may start films with sound)
     // Android fills the screen and turns the picture; an iPhone's browser can do neither.
     const root = document.documentElement;
