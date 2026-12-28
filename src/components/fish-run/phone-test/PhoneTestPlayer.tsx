@@ -5,6 +5,7 @@ import web from "@/content/fish-run-phone-test.json";
 import { track } from "@/lib/analytics";
 import styles from "./phone-test.module.css";
 import { lilita } from "../font";
+import { installLazyPrograms } from "./lazyPrograms";
 import { musicPlayer, type MusicPlayer } from "./music";
 
 /*
@@ -34,7 +35,7 @@ type GodotEngine = { startGame: () => Promise<void> };
 declare global {
   interface Window {
     Engine?: new (config: Record<string, unknown>) => GodotEngine;
-    fishRun?: { phone: boolean; safe: () => string; film: FilmPlayer; music?: MusicPlayer; ready: () => void };
+    fishRun?: { phone: boolean; safe: () => string; film: FilmPlayer; music?: MusicPlayer; ready: () => void; building?: () => number };
   }
 }
 
@@ -217,6 +218,7 @@ export function PhoneTestPlayer() {
   const music = useRef<ReturnType<typeof musicPlayer> | null>(null);
   const [state, setState] = useState<State>("loading");
   const [bytes, setBytes] = useState(0);
+  const [woken, setWoken] = useState(0);
   const [error, setError] = useState("");
 
   const begin = useCallback(async () => {
@@ -235,8 +237,10 @@ export function PhoneTestPlayer() {
       }
       let prepared = () => {};
       const ready = new Promise<void>((r) => (prepared = r));
+      const programs = installLazyPrograms();
       window.fishRun = {
         phone,
+        building: programs.building,
         safe: () => {
           const c = getComputedStyle(safeArea.current!);
           return [c.paddingLeft, c.paddingTop, c.paddingRight, c.paddingBottom].map((v) => parseFloat(v) || 0).join(",");
@@ -254,6 +258,8 @@ export function PhoneTestPlayer() {
       canvas.current!.addEventListener("webglcontextlost", () =>
         fail(new Error("The browser ran out of graphics memory. · 浏览器内存不够了")),
       );
+      const watch = setInterval(() => setWoken(programs.built()), 250);
+      void ready.then(() => clearInterval(watch));
       let sum = 0;
       let shown = 0;
       const onBytes = (n: number) => {
@@ -337,7 +343,8 @@ export function PhoneTestPlayer() {
     void begin();
   };
 
-  const percent = Math.min(100, Math.floor((bytes / TOTAL) * 100));
+  // First the download fills the bar, then the first room's shader programs, about 90 of them.
+  const percent = state === "starting" ? Math.min(98, Math.round((woken / 90) * 100)) : Math.min(100, Math.floor((bytes / TOTAL) * 100));
 
   return (
     <div className={styles.player}>
@@ -376,7 +383,7 @@ export function PhoneTestPlayer() {
               </div>
               <p className={styles.small} style={{ margin: 0 }}>
                 {state === "starting"
-                  ? "Waking the fish… · 正在启动"
+                  ? `Waking the fish: ${percent}% · 正在准备画面，第一次要等一会儿`
                   : `Filling the tank: ${MB(bytes)} of ${MB(TOTAL)} MB · 第一次打开要下载一会儿`}
               </p>
             </>
