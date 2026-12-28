@@ -82,6 +82,60 @@ function dataStream(onBytes: (n: number) => void): ReadableStream<Uint8Array> {
   });
 }
 
+/*
+ * The running game reads one piece of a download per frame, and a browser hands out
+ * pieces of a few tens of KB: 142 MB took minutes on a fast line. Here the network runs
+ * at its own pace and every read gets all that has come since the last one, up to the
+ * 1 MB the game takes at a time (download_chunk_size in the game's web_packs.gd).
+ */
+const READ = 1 << 20;
+function gathered(body: ReadableStream<Uint8Array>): ReadableStream<Uint8Array> {
+  const reader = body.getReader();
+  const waiting: Uint8Array[] = [];
+  let ended = false;
+  let failed: unknown = null;
+  let wake = () => {};
+  void (async () => {
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        waiting.push(value);
+        wake();
+      }
+    } catch (err) {
+      failed = err ?? new Error("download broken off");
+    }
+    ended = true;
+    wake();
+  })();
+  return new ReadableStream<Uint8Array>(
+    {
+      async pull(ctl) {
+        while (!waiting.length && !ended) await new Promise<void>((r) => (wake = r));
+        if (!waiting.length) {
+          if (failed) ctl.error(failed);
+          else ctl.close();
+          return;
+        }
+        const out = new Uint8Array(Math.min(READ, waiting.reduce((n, p) => n + p.length, 0)));
+        let at = 0;
+        while (at < out.length) {
+          const p = waiting[0];
+          const n = Math.min(p.length, out.length - at);
+          out.set(p.subarray(0, n), at);
+          at += n;
+          if (n === p.length) waiting.shift();
+          else waiting[0] = p.subarray(n);
+        }
+        ctl.enqueue(out);
+      },
+      cancel: (why) => reader.cancel(why),
+    },
+    { highWaterMark: 0 },
+  );
+}
+
 type State = "asking" | "loading" | "starting" | "playing" | "failed";
 
 export function FishRunPlayer() {
@@ -131,7 +185,11 @@ export function FishRunPlayer() {
         // (web_packs.gd in the game); they are in the versioned folder.
         const later = new URL(url, window.location.href);
         const file = later.pathname.match(/^\/fish-run\/(rooms\.pck|film\/[\w-]+\.ogv)$/);
-        if (file && later.origin === window.location.origin) return realFetch(`${DIR}/${file[1]}`, init);
+        if (file && later.origin === window.location.origin) {
+          const res = await realFetch(`${DIR}/${file[1]}`, init);
+          if (!res.ok || !res.body) return res;
+          return new Response(gathered(res.body), { status: res.status, headers: res.headers });
+        }
         return realFetch(input, init);
       };
 
