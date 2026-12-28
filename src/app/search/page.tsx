@@ -46,6 +46,16 @@ function buildRecords(): SearchRecord[] {
       .toLowerCase(),
   }));
 
+  const games: SearchRecord[] = [
+    {
+      kind: "Game",
+      title: "Fish Run",
+      meta: "Seven pet fish, one big house at night — play it in your browser",
+      href: "/fish-run",
+      hay: "fish run game play browser zoey snappy sunny goldie lulu stella stingy king mosquito 游戏 小鱼",
+    },
+  ];
+
   const projects: SearchRecord[] = PROJECTS.map((p) => ({
     kind: "Project",
     title: p.name,
@@ -98,7 +108,7 @@ function buildRecords(): SearchRecord[] {
     },
   ];
 
-  return [...essays, ...books, ...projects, ...ideas, ...episodes, ...balloons];
+  return [...games, ...essays, ...books, ...projects, ...ideas, ...episodes, ...balloons];
 }
 
 export default function SearchPage() {

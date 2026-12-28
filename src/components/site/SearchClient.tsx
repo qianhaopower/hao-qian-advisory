@@ -5,7 +5,7 @@ import Link from "next/link";
 import { track } from "@/lib/analytics";
 
 export type SearchRecord = {
-  kind: "Theory" | "Book" | "Project" | "Idea" | "Video" | "Balloons";
+  kind: "Game" | "Theory" | "Book" | "Project" | "Idea" | "Video" | "Balloons";
   title: string;
   meta: string;
   href: string;

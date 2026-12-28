@@ -8,6 +8,7 @@ const SITE_URL = "https://haoqian.co";
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
+    "/fish-run",
     "/books",
     "/writing",
     "/videos",

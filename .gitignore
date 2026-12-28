@@ -53,3 +53,6 @@ scripts/video-pipeline/.venv-audio/
 
 # compiled helper binaries (built from the .swift next to them)
 scripts/fun-pipeline/bin/
+
+# the Fish Run web build (fetched by scripts/fish-run/fetch.mjs before each build)
+/public/fish-run/web/

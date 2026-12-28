@@ -1,0 +1,6 @@
+customHeaders:
+  # The Fish Run web build: about 350 MB in versioned folders, so a browser may keep it.
+  - pattern: '/fish-run/web/**/*'
+    headers:
+      - key: 'Cache-Control'
+        value: 'public, max-age=31536000, immutable'

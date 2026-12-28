@@ -32,8 +32,10 @@ export type SectionEntry = {
 /* Header navigation — seven doors (trimmed to six 2026-11-09: Projects, Talks
  * and the Garden keep their rooms and their place in the home index, but the
  * top bar only carries the shelves that are alive; Today joined 2026-11-11 —
- * Hao: from the front page there was nothing to click). */
+ * Hao: from the front page there was nothing to click; the Game leads since
+ * 2026-12-28). */
 export const NAV: { href: string; label: string }[] = [
+  { href: "/fish-run", label: "Game" },
   { href: "/books", label: "Books" },
   { href: "/videos", label: "Videos" },
   { href: "/today", label: "Today" },
@@ -46,6 +48,12 @@ export const NAV: { href: string; label: string }[] = [
 /* Home index — every room of the library, with honest counts. Order since
  * 2026-11-09: the living shelves first, the quiet rooms after. */
 export const HOME_INDEX: SectionEntry[] = [
+  {
+    href: "/fish-run",
+    label: "Fish Run",
+    meta: "a game · play it here",
+    blurb: "Seven pet fish, one big house at night — a 3D adventure in your browser, for one or two players.",
+  },
   {
     href: "/videos",
     label: "Videos",

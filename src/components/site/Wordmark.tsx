@@ -66,7 +66,7 @@ export function Wordmark() {
       <Link
         href="/"
         onClick={onClick}
-        className="font-serif text-[19px] font-medium tracking-[0.01em] text-ink transition-colors duration-[250ms] hover:text-accent"
+        className="mr-4 shrink-0 whitespace-nowrap font-serif text-[19px] font-medium tracking-[0.01em] text-ink transition-colors duration-[250ms] hover:text-accent"
       >
         {SITE.name}
       </Link>

@@ -49,6 +49,16 @@ Hao's flagship is three things — the book (Friends Intelligence), the piano, b
 
 The masthead's star chart (`src/components/site/Constellation.tsx`, data from `src/lib/constellation.ts`) is the library's REAL graph — ink on paper (it reads the live tokens, so it follows the theme; the poster PNG is always printed light). Nodes = actual works (books large/ink, projects medium, theories small/faint, ideas green); solid edges mirror `connections.ts` plus series chains (series essays share a spatial cluster so chains read as small constellations); the faint shimmer between drifting theories is ambience only. Hover = blue + label chip + green neighbours; click navigates. Canvas, seeded deterministic layout (seed 20260730), 250ms feel, pauses off-screen, static under `prefers-reduced-motion`. When content grows, the graph grows by itself — keep it honest: no decorative nodes or fake edges, ever.
 
+## Fish Run, the game (since 2026-12-28)
+
+Hao: "首页弄得炫酷一点…让大家可以直接打开以后玩就行了", and "不要做减法": the game opens the home page, everything that was there stays below it.
+
+- **Pages**: `/` starts with `FishRunHero` (the game's title art, bubbles, swimming fish, one gold Play button), `/fish-run` (story, stills, keys), `/fish-run/play` (the game, full window, no shell), `/fish-run/privacy` (the App Store links here; unlisted). Components, styles and the game's title font are in `src/components/fish-run/`. A printed object: its own colours in both themes; the rest of the site keeps the design system.
+- **The game's files never enter git** (about 350 MB). `scripts/fish-run/pack.mjs <web build> <version>` cuts them into parts, makes a tarball for the GitHub release `fish-run-web`, and writes `src/content/fish-run-web.json`; `npm run build` fetches it first (`prebuild` → `scripts/fish-run/fetch.mjs`, SHA-256 checked, into the gitignored `public/fish-run/web/<version>/`). `customHttp.yml` lets browsers keep those files for a year, so **every new build needs a new version name**.
+- **To put a new build live**: in the fish-run repo `tools/export-web.sh` and the privacy check (`docs/quality/privacy-check.md`, recorded there, with Hao's yes) → `pack.mjs` → the `gh release upload` line it prints → `npm run build` → commit the JSON, push.
+- The web build is single-threaded (no COOP/COEP headers) and has no touch controls: a phone is told so before it downloads anything. Links to `/fish-run/play` are plain `<a>`, never `next/link`: the engine must get and leave a page of its own.
+- Pictures of the game here follow the game's privacy rules: no photos of the home, no names but the fish's.
+
 ## Toys (kept truthful)
 
 - `⚂ Read one at random` on /writing (`RandomTheory.tsx`) — serendipity over the 52.

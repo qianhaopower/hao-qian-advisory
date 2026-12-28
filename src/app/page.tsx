@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FishRunHero } from "@/components/fish-run/FishRunHero";
 import { SiteShell, Container } from "@/components/site/Chrome";
 import { Constellation } from "@/components/site/Constellation";
 import { HOME_INDEX, SITE } from "@/content/site";
@@ -23,7 +24,11 @@ import { CardBack } from "@/components/today/ActionCard";
  * 2026-11-09: the middle card became the book's video line (Friends
  * Intelligence on 小红书 — the shelf that actually grows every week; the
  * piano film stays on /videos), and a "Latest" strip under the three cards
- * shows the newest episodes across every series, computed from the data. */
+ * shows the newest episodes across every series, computed from the data.
+ *
+ * 2026-12-28: Fish Run, the game, opens the page (Hao: make the front page
+ * flashy, the game first, one press and people play; take nothing away).
+ * Everything under it is as it was. */
 type Flagship = {
   href: string;
   label: string;
@@ -82,6 +87,7 @@ export default function HomePage() {
 
   return (
     <SiteShell>
+      <FishRunHero />
       <Container>
         {/* Masthead: the words and the sky */}
         <section className="grid grid-cols-1 items-center gap-x-12 gap-y-10 pt-14 min-[1000px]:grid-cols-[minmax(380px,44%)_1fr] min-[1000px]:pt-20">

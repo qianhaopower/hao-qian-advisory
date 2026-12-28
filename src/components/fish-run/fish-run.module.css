@@ -1,0 +1,254 @@
+/* Fish Run, the game (2026-12-28). A printed object like the /today cards: its own
+   colours (the night sky, the lit windows, the gold button of the game's menu) in both
+   themes. Everything that moves stops under prefers-reduced-motion. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #070d2a;
+  color: #fff;
+  height: min(86svh, 56.25vw);
+  min-height: 540px;
+}
+.art {
+  position: absolute;
+  inset: -2.5%;
+  z-index: -3;
+  transform: translate3d(calc(var(--mx, 0) * -14px), calc(var(--my, 0) * -9px), 0);
+  transition: transform 0.5s ease-out;
+}
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(to bottom, rgba(5, 9, 34, 0.72), rgba(5, 9, 34, 0) 46%),
+    linear-gradient(to top, rgba(5, 9, 34, 0.86), rgba(5, 9, 34, 0) 48%);
+}
+.bubbles {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.swimmer {
+  position: absolute;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translate3d(-40vw, 0, 0);
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+}
+.swimmer img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.inner {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(24px, 4.5vh, 52px) 24px clamp(28px, 5vh, 56px);
+  text-align: center;
+}
+.title {
+  margin: 8px 0 0;
+  color: #ffdf7e;
+  font-size: clamp(60px, 10.5vw, 148px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-shadow:
+    0 3px 0 #7a3d10,
+    0 8px 30px rgba(0, 0, 0, 0.65);
+}
+.eyebrow {
+  color: #cfe6ff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+.pitch {
+  max-width: 620px;
+  margin: 0 auto 20px;
+  font-size: clamp(17px, 1.7vw, 21px);
+  line-height: 1.45;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
+}
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  border-radius: 18px;
+  background: linear-gradient(#ffe08a, #f6bd3d);
+  box-shadow:
+    0 6px 0 #b9771a,
+    0 14px 34px rgba(0, 0, 0, 0.5);
+  color: #14172c;
+  font-size: clamp(26px, 2.8vw, 36px);
+  line-height: 1;
+  padding: 0.55em 1.25em 0.6em;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    filter 0.25s ease;
+}
+.play:hover {
+  filter: brightness(1.07);
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 0 #b9771a,
+    0 18px 38px rgba(0, 0, 0, 0.5);
+}
+.play:active {
+  transform: translateY(5px);
+  box-shadow:
+    0 1px 0 #b9771a,
+    0 6px 16px rgba(0, 0, 0, 0.5);
+}
+.play:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.small {
+  margin-top: 20px;
+  font-size: 14px;
+  color: #dfe9ff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+}
+.small a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 799px) {
+  .hero {
+    height: 82svh;
+  }
+  .art img {
+    object-position: 46% 50%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swimmer {
+    animation: swim linear infinite;
+  }
+  .swimmer img {
+    animation: bob 2.4s ease-in-out infinite alternate;
+  }
+  .play {
+    animation: glow 2.6s ease-in-out infinite;
+  }
+}
+@keyframes swim {
+  0% {
+    transform: translate3d(-40vw, 0, 0);
+  }
+  55%,
+  100% {
+    transform: translate3d(110vw, -7vh, 0);
+  }
+}
+@keyframes bob {
+  from {
+    transform: translateY(-7px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(7px) rotate(2deg);
+  }
+}
+@keyframes glow {
+  50% {
+    filter: brightness(1.09);
+  }
+}
+
+/* ---- the player, /fish-run/play ---- */
+.player {
+  position: fixed;
+  inset: 0;
+  background: #050922;
+  color: #fff;
+  overflow: hidden;
+}
+.canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  outline: none;
+  touch-action: none;
+}
+.cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  padding: 24px 24px max(32px, 6vh);
+  text-align: center;
+  background:
+    linear-gradient(to top, rgba(5, 9, 34, 0.96) 12%, rgba(5, 9, 34, 0.1) 70%),
+    url("/fish-run/house.webp") 50% 40% / cover;
+  overflow-y: auto;
+}
+.bar {
+  width: min(520px, 84vw);
+  height: 14px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.bar div {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(#ffe08a, #f6bd3d);
+  transition: width 0.3s ease-out;
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 6px 40px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #dfe9ff;
+  text-align: left;
+}
+.keys b {
+  color: #ffdf7e;
+  font-weight: 600;
+}
+.tool {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  border-radius: 10px;
+  background: rgba(5, 9, 34, 0.72);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  padding: 11px 14px;
+  transition: opacity 0.25s ease;
+}
+.toolIdle {
+  opacity: 0;
+}
+.toolIdle:focus-visible {
+  opacity: 1;
+}
+@media (max-width: 560px) {
+  .keys {
+    grid-template-columns: 1fr;
+  }
+}
