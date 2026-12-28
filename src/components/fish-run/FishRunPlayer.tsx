@@ -29,7 +29,7 @@ type GodotEngine = { startGame: () => Promise<void> };
 declare global {
   interface Window {
     Engine?: new (config: Record<string, unknown>) => GodotEngine;
-    fishRun?: { phone: boolean; safe: () => string; film: FilmPlayer };
+    fishRun?: { phone: boolean; safe: () => string; film: FilmPlayer; ready: () => void };
   }
 }
 
@@ -234,6 +234,8 @@ export function FishRunPlayer() {
       if (!document.createElement("canvas").getContext("webgl2")) {
         throw new Error("This browser has no WebGL 2, which the game needs. A current Chrome, Edge, Firefox or Safari has it.");
       }
+      let prepared = () => {};
+      const ready = new Promise<void>((r) => (prepared = r));
       window.fishRun = {
         phone,
         safe: () => {
@@ -241,6 +243,9 @@ export function FishRunPlayer() {
           return [c.paddingLeft, c.paddingTop, c.paddingRight, c.paddingBottom].map((v) => parseFloat(v) || 0).join(",");
         },
         film: filmPlayer(filmBox.current!, video.current!, skip.current!, words.current!, phone),
+        // The first room is prepared (its shaders built): only now the cover goes, so that
+        // nobody sees the picture stand still. A minute at most, whatever happens.
+        ready: () => prepared(),
       };
       if (phone) {
         // Three pixels to a point is nine times the work for a picture nobody can tell apart.
@@ -303,7 +308,8 @@ export function FishRunPlayer() {
         gdextensionLibs: [],
       });
       await engine.startGame();
-      setState("playing");
+      await Promise.race([ready, new Promise((r) => setTimeout(r, 60000))]);
+      setState((s) => (s === "failed" ? s : "playing"));
       canvas.current?.focus();
       track("fish_run_started");
     } catch (err) {
