@@ -10,19 +10,84 @@ import { lilita } from "./font";
  * Runs the Godot web build (scripts/fish-run/pack.mjs says how its files are cut).
  * The engine asks for two files, `<base>.wasm` and `index.pck`; both requests are
  * answered here from the parts, four downloads at a time, each tried again when the
- * connection drops. Once it runs, the game fetches the rest of the house and the films by
- * itself, one after another. The build is single-threaded: no special headers are needed.
+ * connection drops. Once it runs, the game fetches the other rooms by itself, a pack for
+ * each level. The build is single-threaded: no special headers are needed.
+ *
+ * There are two packs of the same game: a phone's browser is closed by the system when it
+ * uses too much memory, so its textures stay compressed in the graphics memory
+ * (tools/web_textures.py in the game's repository). What the game asks of this page is in
+ * window.fishRun (game/platform.gd there): is this a phone, how much room the notch takes,
+ * and the films, which a <video> here plays.
  */
 const DIR = `/fish-run/web/${web.version}`;
 const BASE = `${DIR}/index`;
-const TOTAL = web.packBytes + web.wasmPackedBytes;
+type Kind = "computer" | "phone";
+const total = (kind: Kind) => web[kind].packBytes + web.wasmPackedBytes;
 const MB = (n: number) => Math.round(n / 1e6);
 
 type GodotEngine = { startGame: () => Promise<void> };
 declare global {
   interface Window {
     Engine?: new (config: Record<string, unknown>) => GodotEngine;
+    fishRun?: { phone: boolean; safe: () => string; film: FilmPlayer };
   }
+}
+
+/** A phone or a tablet, not a laptop with a touch screen (an iPad says it is a Mac). */
+function isPhone(): boolean {
+  const ua = navigator.userAgent;
+  return /Android|iPhone|iPad|iPod|HarmonyOS/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
+
+/** The page's film player, as the game uses it (arena3d/ui/film_player.gd). */
+type FilmPlayer = { play: (name: string) => void; stop: () => void; state: () => string; hint: (text: string) => void };
+function filmPlayer(box: HTMLElement, video: HTMLVideoElement, skip: HTMLButtonElement, words: HTMLElement, phone: boolean): FilmPlayer {
+  let state = "ended";
+  let moved = 0;
+  let last = -1;
+  video.onended = () => (state = "ended");
+  video.onerror = () => (state = "failed");
+  skip.onclick = () => (state = "skipped");
+  // Back from another tab or app: the browser has stopped the film, the game waits for it.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state === "playing" && video.paused) void video.play().catch(() => {});
+  });
+  return {
+    play(name) {
+      state = "playing";
+      moved = performance.now();
+      last = -1;
+      video.src = `${DIR}/film/${name}.mp4`;
+      video.muted = false;
+      box.style.display = "block";
+      video.play().catch((err: Error) => {
+        if (state !== "playing" || err.name === "AbortError") return;
+        // (sound is not allowed yet: better a silent film than none)
+        video.muted = true;
+        video.play().catch(() => (state = "failed"));
+      });
+    },
+    stop() {
+      state = "ended";
+      box.style.display = "none";
+      video.pause();
+      video.removeAttribute("src");
+      video.load(); // lets go of what it had
+    },
+    state() {
+      const now = performance.now();
+      if (video.currentTime !== last || document.hidden) {
+        last = video.currentTime;
+        moved = now;
+      }
+      if (state === "playing" && now - moved > 15000) state = "failed"; // the line is gone: on without it
+      return state;
+    },
+    hint(text) {
+      const el = phone ? skip : words;
+      if (el.textContent !== text) el.textContent = text;
+    },
+  };
 }
 
 async function getPart(url: string, onBytes: (n: number) => void): Promise<Uint8Array<ArrayBuffer>> {
@@ -55,13 +120,13 @@ async function getPart(url: string, onBytes: (n: number) => void): Promise<Uint8
   }
 }
 
-function dataStream(onBytes: (n: number) => void): ReadableStream<Uint8Array> {
+function dataStream(kind: Kind, onBytes: (n: number) => void): ReadableStream<Uint8Array> {
   const jobs: Promise<Uint8Array<ArrayBuffer>>[] = [];
   let started = 0;
   let sent = 0;
   const more = () => {
-    while (started < web.parts && started < sent + 4) {
-      const job = getPart(`${DIR}/data-${String(started).padStart(2, "0")}.bin`, onBytes);
+    while (started < web[kind].parts && started < sent + 4) {
+      const job = getPart(`${DIR}/${kind}/data-${String(started).padStart(2, "0")}.bin`, onBytes);
       job.catch(() => {}); // reported when its turn comes
       jobs[started++] = job;
     }
@@ -74,7 +139,7 @@ function dataStream(onBytes: (n: number) => void): ReadableStream<Uint8Array> {
         delete jobs[sent];
         sent++;
         more();
-        if (sent === web.parts) ctl.close();
+        if (sent === web[kind].parts) ctl.close();
       } catch (err) {
         ctl.error(err);
       }
@@ -140,16 +205,25 @@ type State = "asking" | "loading" | "starting" | "playing" | "failed";
 
 export function FishRunPlayer() {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const filmBox = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const skip = useRef<HTMLButtonElement>(null);
+  const words = useRef<HTMLParagraphElement>(null);
+  const safeArea = useRef<HTMLDivElement>(null);
   const begun = useRef(false);
   const [state, setState] = useState<State>("loading");
   const [bytes, setBytes] = useState(0);
   const [error, setError] = useState("");
   const [idle, setIdle] = useState(false);
+  const [kind, setKind] = useState<Kind>("computer");
 
   const begin = useCallback(async () => {
     if (begun.current) return;
     begun.current = true;
     setState("loading");
+    const phone = isPhone();
+    const kind: Kind = phone ? "phone" : "computer";
+    const TOTAL = total(kind);
     const fail = (err: unknown) => {
       console.error(err);
       setError(err instanceof Error ? err.message : String(err));
@@ -160,6 +234,23 @@ export function FishRunPlayer() {
       if (!document.createElement("canvas").getContext("webgl2")) {
         throw new Error("This browser has no WebGL 2, which the game needs. A current Chrome, Edge, Firefox or Safari has it.");
       }
+      window.fishRun = {
+        phone,
+        safe: () => {
+          const c = getComputedStyle(safeArea.current!);
+          return [c.paddingLeft, c.paddingTop, c.paddingRight, c.paddingBottom].map((v) => parseFloat(v) || 0).join(",");
+        },
+        film: filmPlayer(filmBox.current!, video.current!, skip.current!, words.current!, phone),
+      };
+      if (phone) {
+        // Three pixels to a point is nine times the work for a picture nobody can tell apart.
+        const real = window.devicePixelRatio;
+        Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: () => Math.min(real, 2) });
+      }
+      // The system took the graphics memory away (a phone short of memory does): say so.
+      canvas.current!.addEventListener("webglcontextlost", () =>
+        fail(new Error("The browser ran out of graphics memory. · 浏览器内存不够了")),
+      );
       let sum = 0;
       let shown = 0;
       const onBytes = (n: number) => {
@@ -180,13 +271,13 @@ export function FishRunPlayer() {
           const body = new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"));
           return new Response(body, { headers: { "Content-Type": "application/wasm" } });
         }
-        if (url === "index.pck") return new Response(dataStream(onBytes));
-        // The other rooms and the films: the game asks for them beside this page
-        // (web_packs.gd in the game); they are in the versioned folder.
+        if (url === "index.pck") return new Response(dataStream(kind, onBytes));
+        // The other rooms: the game asks for them beside this page (web_packs.gd in the
+        // game); they are in the versioned folder.
         const later = new URL(url, window.location.href);
-        const file = later.pathname.match(/^\/fish-run\/(rooms\.pck|film\/[\w-]+\.ogv)$/);
+        const file = later.pathname.match(/^\/fish-run\/(room\/\w+\.pck)$/);
         if (file && later.origin === window.location.origin) {
-          const res = await realFetch(`${DIR}/${file[1]}`, init);
+          const res = await realFetch(`${DIR}/${kind}/${file[1]}`, init);
           if (!res.ok || !res.body) return res;
           return new Response(gathered(res.body), { status: res.status, headers: res.headers });
         }
@@ -207,7 +298,7 @@ export function FishRunPlayer() {
         ensureCrossOriginIsolationHeaders: false,
         executable: BASE,
         mainPack: "index.pck",
-        fileSizes: { "index.pck": web.packBytes, [`${BASE}.wasm`]: web.wasmBytes },
+        fileSizes: { "index.pck": web[kind].packBytes, [`${BASE}.wasm`]: web.wasmBytes },
         focusCanvas: true,
         gdextensionLibs: [],
       });
@@ -221,9 +312,14 @@ export function FishRunPlayer() {
   }, []);
 
   useEffect(() => {
-    // The web version has no touch controls: a phone is asked before it downloads anything.
-    const touchOnly = !window.matchMedia("(any-pointer: fine)").matches;
-    const t = setTimeout(() => (touchOnly ? setState("asking") : void begin()), 0);
+    // A phone is asked before it downloads anything (it may be on mobile data), and that tap
+    // is also what lets the page fill the screen and play sound.
+    const t = setTimeout(() => {
+      if (isPhone()) {
+        setKind("phone");
+        setState("asking");
+      } else void begin();
+    }, 0);
     return () => clearTimeout(t);
   }, [begin]);
 
@@ -249,6 +345,18 @@ export function FishRunPlayer() {
     canvas.current?.focus();
   };
 
+  const startOnPhone = () => {
+    video.current?.load(); // (inside a tap: from here on the page may start films with sound)
+    // Android fills the screen and turns the picture; an iPhone's browser can do neither.
+    const root = document.documentElement;
+    void root
+      .requestFullscreen?.({ navigationUI: "hide" })
+      .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.("landscape"))
+      .catch(() => {});
+    void begin();
+  };
+
+  const TOTAL = total(kind);
   const percent = Math.min(100, Math.floor((bytes / TOTAL) * 100));
 
   return (
@@ -262,14 +370,16 @@ export function FishRunPlayer() {
           {state === "asking" && (
             <>
               <p className={styles.pitch}>
-                This version is played with a keyboard or a game controller, so
-                it needs a computer. Open haoqian.co there.
+                Hold your phone sideways and play with your thumbs.
                 <br />
-                网页版要用键盘或手柄，请在电脑上打开。
+                手机横过来，用两个拇指玩。
               </p>
-              <button type="button" className={styles.small} style={{ textDecoration: "underline" }} onClick={() => void begin()}>
-                I have a keyboard or a controller: load it here ({MB(TOTAL)} MB)
+              <button type="button" className={`${styles.play} ${lilita.className}`} onClick={startOnPhone}>
+                Play
               </button>
+              <p className={styles.small} style={{ margin: 0 }}>
+                It downloads {MB(TOTAL)} MB first; Wi-Fi is better. · 先下载 {MB(TOTAL)} MB，最好连上 Wi-Fi
+              </p>
             </>
           )}
           {(state === "loading" || state === "starting") && (
@@ -289,7 +399,7 @@ export function FishRunPlayer() {
                   ? "Waking the fish… · 正在启动"
                   : `Filling the tank: ${MB(bytes)} of ${MB(TOTAL)} MB · 第一次打开要下载一会儿`}
               </p>
-              <div className={styles.keys}>
+              {kind === "computer" && <><div className={styles.keys}>
                 <span><b>Player 1</b> · WASD swim · Space dash, OK</span>
                 <span><b>Player 2</b> · Arrows swim · Enter dash</span>
                 <span>F fire · G special · Q weapon · E up</span>
@@ -297,7 +407,7 @@ export function FishRunPlayer() {
               </div>
               <p className={styles.small} style={{ margin: 0 }}>
                 A game controller works too: plug it in and press any button.
-              </p>
+              </p></>}
             </>
           )}
           {state === "failed" && (
@@ -315,9 +425,20 @@ export function FishRunPlayer() {
           </p>
         </div>
       )}
-      <button type="button" className={`${styles.tool} ${idle ? styles.toolIdle : ""}`} onClick={fullScreen}>
+      <div ref={filmBox} className={styles.film}>
+        <video ref={video} playsInline preload="auto" />
+        <button ref={skip} type="button" className={styles.skip} hidden={kind !== "phone"} />
+        <p ref={words} />
+      </div>
+      <div ref={safeArea} className={styles.safe} aria-hidden />
+      {kind === "phone" && state !== "asking" && (
+        <div className={styles.turn}>
+          <p className={styles.pitch}>Turn your phone sideways<br />把手机横过来</p>
+        </div>
+      )}
+      {kind === "computer" && <button type="button" className={`${styles.tool} ${idle ? styles.toolIdle : ""}`} onClick={fullScreen}>
         Full screen
-      </button>
+      </button>}
     </div>
   );
 }

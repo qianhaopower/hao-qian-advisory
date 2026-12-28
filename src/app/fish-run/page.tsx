@@ -93,10 +93,11 @@ export default function FishRunPage() {
               </tbody>
             </table>
             <p className="mt-5 max-w-[640px] text-[14.5px] leading-[1.65] text-ink-2">
-              It runs on a computer in a current browser. The game
-              starts after about {MB(web.packBytes + web.wasmPackedBytes)} MB; the
-              other rooms and the films, about {MB(web.laterBytes)} MB, come while
-              you play. Your game is saved in that browser. No
+              It runs in a current browser, on a computer, and on a phone with
+              your thumbs. The game starts after about{" "}
+              {MB(web.computer.packBytes + web.wasmPackedBytes)} MB
+              ({MB(web.phone.packBytes + web.wasmPackedBytes)} on a phone); the
+              other rooms and the films come while you play. Your game is saved in that browser. No
               account, no ads, and the game itself collects nothing (
               <Link href="/fish-run/privacy" className="text-accent hover:text-accent-deep">
                 privacy
