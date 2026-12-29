@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import styles from "./phone-test.module.css";
+import styles from "./phone.module.css";
 
 /*
  * What people see while they wait (Hao, 29 Dec 2026: a bar at every wait, "or people think
@@ -77,11 +77,25 @@ const standalone = () =>
   window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches ||
   !!(navigator as unknown as { standalone?: boolean }).standalone;
 
+/** Opened from a WeChat chat or Moments: a browser of its own, with bars that never go away. */
+const weChat = () => /MicroMessenger/i.test(navigator.userAgent);
+const never = () => () => {};
+
+export function InWeChat() {
+  const show = useSyncExternalStore(never, weChat, () => false);
+  if (!show) return null;
+  return (
+    <p className={styles.small} style={{ margin: 0 }}>
+      微信里也能玩。想更顺、画面更大：点右上角「···」→「在浏览器打开」
+    </p>
+  );
+}
+
 /** An iPhone's browser lets no page fill the screen; opened from the Home Screen it does. */
 export function HomeScreenTip() {
   const show = useSyncExternalStore(
-    () => () => {},
-    () => !canFill() && !standalone(),
+    never,
+    () => !canFill() && !standalone() && !weChat(),
     () => false,
   );
   if (!show) return null;
@@ -96,7 +110,7 @@ export function HomeScreenTip() {
 
 /** On its side with the browser's bars showing: how much lower the page is than the screen. */
 function barsShow(): boolean {
-  if (canFill() || standalone()) return false;
+  if (canFill() || standalone() || weChat()) return false;
   return window.innerWidth > window.innerHeight && window.innerHeight < Math.min(screen.width, screen.height) - 24;
 }
 

@@ -150,7 +150,7 @@ export function FishRunHero({ heading = "h2" }: { heading?: "h1" | "h2" }) {
             <span aria-hidden="true">▶</span> Play now
           </a>
           <p className={styles.small}>
-            Free, in your browser, on a computer · 1 or 2 players · 电脑上点开就能玩
+            Free, in your browser, on a computer or a phone · 1 or 2 players · 电脑、手机点开就能玩
             {heading === "h2" && (
               <>
                 {" "}

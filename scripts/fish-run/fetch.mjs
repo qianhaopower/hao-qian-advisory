@@ -3,8 +3,7 @@
  * Puts the Fish Run web build into public/fish-run/web/<version>/ (gitignored) before
  * `next build`: npm runs it by itself ("prebuild"). Downloads the tarball named in
  * src/content/fish-run-web.json from the repo's GitHub release and checks its SHA-256.
- * The phone test build (src/content/fish-run-phone-test.json, served to the unlinked page
- * /fish-run/phone-test) comes the same way, beside it.
+ * The phones' build (src/content/fish-run-phone.json) comes the same way, beside it.
  * A failed download fails the build, so the site that is live stays up as it was.
  */
 import { createHash } from "node:crypto";
@@ -13,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, w
 import { join } from "node:path";
 
 const root = "public/fish-run/web";
-const builds = ["fish-run-web", "fish-run-phone-test"].map((name) =>
+const builds = ["fish-run-web", "fish-run-phone"].map((name) =>
   JSON.parse(readFileSync(`src/content/${name}.json`, "utf8")),
 );
 

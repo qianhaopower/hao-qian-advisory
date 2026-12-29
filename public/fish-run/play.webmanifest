@@ -1,7 +1,7 @@
 {
-  "name": "Fish Run (test)",
+  "name": "Fish Run",
   "short_name": "Fish Run",
-  "start_url": "/fish-run/phone-test",
+  "start_url": "/fish-run/play",
   "scope": "/fish-run/",
   "display": "fullscreen",
   "orientation": "landscape",
@@ -9,7 +9,7 @@
   "theme_color": "#050922",
   "icons": [
     {
-      "src": "/fish-run/phone-test-icon-512.png",
+      "src": "/fish-run/phone-icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

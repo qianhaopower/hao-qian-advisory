@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import web from "@/content/fish-run-web.json";
+import phone from "@/content/fish-run-phone.json";
 import { SiteShell, Container } from "@/components/site/Chrome";
 import { FishRunHero } from "@/components/fish-run/FishRunHero";
 
@@ -93,7 +94,12 @@ export default function FishRunPage() {
               </tbody>
             </table>
             <p className="mt-5 max-w-[640px] text-[14.5px] leading-[1.65] text-ink-2">
-              It runs on a computer in a current browser. The game
+              On a phone, one player: hold it sideways, steer with the left
+              thumb, and press the buttons with the right one. It starts after
+              about {MB(phone.phone.packBytes + phone.wasmPackedBytes)} MB.
+            </p>
+            <p className="mt-5 max-w-[640px] text-[14.5px] leading-[1.65] text-ink-2">
+              On a computer it runs in a current browser. The game
               starts after about {MB(web.packBytes + web.wasmPackedBytes)} MB; the
               other rooms and the films, about {MB(web.laterBytes)} MB, come while
               you play. Your game is saved in that browser. No

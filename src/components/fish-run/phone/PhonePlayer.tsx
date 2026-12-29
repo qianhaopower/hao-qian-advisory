@@ -1,18 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import web from "@/content/fish-run-phone-test.json";
+import web from "@/content/fish-run-phone.json";
 import { track } from "@/lib/analytics";
-import { Bar, HomeScreenTip, StillThere, SwipeUp, painted, sideways } from "./Waiting";
-import styles from "./phone-test.module.css";
+import { Bar, HomeScreenTip, InWeChat, StillThere, SwipeUp, painted, sideways } from "./Waiting";
+import styles from "./phone.module.css";
 import { lilita } from "../font";
 import { installLazyPrograms } from "./lazyPrograms";
+import { lieDown, lying } from "./lying";
 import { musicPlayer, type MusicPlayer } from "./music";
 
 /*
- * TEST COPY for /fish-run/phone-test (29 Dec 2026): the phone build at its own unlinked
- * address, for every visitor; the live game keeps FishRunPlayer.tsx. Delete this folder,
- * the page and fish-run-phone-test.json when branch claude/fish-run-phone goes live.
+ * The touch version for phones and tablets (Hao, 29 Dec 2026: yes); a computer gets
+ * ../FishRunPlayer.tsx, and ../ForThisDevice.tsx chooses.
  *
  * Runs the Godot web build (scripts/fish-run/pack.mjs says how its files are cut).
  * The engine asks for two files, `<base>.wasm` and `index.pck`; both requests are
@@ -215,7 +215,7 @@ const kind: Kind = "phone";
 const phone = true;
 const TOTAL = total(kind);
 
-export function PhoneTestPlayer() {
+export function PhonePlayer() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const filmBox = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -228,6 +228,7 @@ export function PhoneTestPlayer() {
   const [bytes, setBytes] = useState(0);
   const [wait, setWait] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [turned, setTurned] = useState(false);
 
   const begin = useCallback(async () => {
     if (begun.current) return;
@@ -237,7 +238,7 @@ export function PhoneTestPlayer() {
       console.error(err);
       setError(err instanceof Error ? err.message : String(err));
       setState("failed");
-      track("fish_run_failed");
+      track("fish_run_failed", { version: "phone" });
     };
     try {
       if (!document.createElement("canvas").getContext("webgl2")) {
@@ -253,7 +254,10 @@ export function PhoneTestPlayer() {
         wait: (on, part) => setWait((before) => (on ? Math.max(before ?? 0, part) : null)),
         safe: () => {
           const c = getComputedStyle(safeArea.current!);
-          return [c.paddingLeft, c.paddingTop, c.paddingRight, c.paddingBottom].map((v) => parseFloat(v) || 0).join(",");
+          const sides = lying()
+            ? [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft]
+            : [c.paddingLeft, c.paddingTop, c.paddingRight, c.paddingBottom];
+          return sides.map((v) => parseFloat(v) || 0).join(",");
         },
         film: filmPlayer(filmBox.current!, video.current!, skip.current!, words.current!, phone),
         // The first room is prepared (its shaders built): only now the cover goes, so that
@@ -333,7 +337,7 @@ export function PhoneTestPlayer() {
       await Promise.race([ready, new Promise((r) => setTimeout(r, 60000))]);
       setState((s) => (s === "failed" ? s : "playing"));
       canvas.current?.focus();
-      track("fish_run_phone_test_started");
+      track("fish_run_started", { version: "phone" });
     } catch (err) {
       fail(err);
     }
@@ -354,10 +358,12 @@ export function PhoneTestPlayer() {
     video.current?.load(); // (inside a tap: from here on the page may start films with sound)
     // Android fills the screen and turns the picture; an iPhone's browser can do neither.
     const root = document.documentElement;
-    void root
-      .requestFullscreen?.({ navigationUI: "hide" })
-      .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.("landscape"))
-      .catch(() => {});
+    // (some browsers inside apps have the call and give no promise back, or throw)
+    try {
+      void Promise.resolve(root.requestFullscreen?.({ navigationUI: "hide" }))
+        .then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.("landscape"))
+        .catch(() => {});
+    } catch {}
     void begin();
   };
 
@@ -375,7 +381,7 @@ export function PhoneTestPlayer() {
 
   return (
     <>
-    <div className={styles.player}>
+    <div className={`${styles.player} ${turned ? styles.lying : ""}`}>
       <canvas ref={canvas} id="canvas" className={styles.canvas} tabIndex={0} />
       {state !== "playing" && (
         <div className={styles.cover}>
@@ -396,6 +402,7 @@ export function PhoneTestPlayer() {
                 It downloads {MB(TOTAL)} MB first; Wi-Fi is better. · 先下载 {MB(TOTAL)} MB，最好连上 Wi-Fi
               </p>
               <HomeScreenTip />
+              <InWeChat />
             </>
           )}
           {loading && (
@@ -446,6 +453,17 @@ export function PhoneTestPlayer() {
               <p className={styles.small} style={{ margin: 0 }}>{saying}</p>
             </>
           )}
+          <button
+            type="button"
+            className={styles.leave}
+            onClick={() => {
+              lieDown(canvas.current!);
+              setTurned(true);
+            }}
+          >
+            It does not turn? Tap here · 转不过来？点这里直接玩
+          </button>
+          <InWeChat />
         </div>
       )}
       {state !== "asking" && state !== "failed" && (
