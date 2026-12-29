@@ -1,9 +1,9 @@
 {
-  "version": "2026-12-29-bright",
-  "url": "https://github.com/qianhaopower/hao-qian-advisory/releases/download/fish-run-web/fish-run-web-2026-12-29-bright.tar",
-  "sha256": "4193ab8725391f7990b1f51acdaf49c81d0be028f686e8d43c9c9d4f4a940828",
+  "version": "2026-12-29-special",
+  "url": "https://github.com/qianhaopower/hao-qian-advisory/releases/download/fish-run-web/fish-run-web-2026-12-29-special.tar",
+  "sha256": "ffdbea8e15aa33413aa11de9bd4fe8c37ab3829e84c47f5a2ecd31fb465dbea5",
   "parts": 4,
-  "packBytes": 66460588,
+  "packBytes": 66463020,
   "wasmBytes": 32012415,
   "wasmPackedBytes": 9620207,
   "laterBytes": 271271216

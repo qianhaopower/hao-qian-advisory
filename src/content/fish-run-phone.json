@@ -1,12 +1,12 @@
 {
-  "version": "2026-12-29-bright-phone",
-  "url": "https://github.com/qianhaopower/hao-qian-advisory/releases/download/fish-run-web/fish-run-web-2026-12-29-bright-phone.tar",
-  "sha256": "9e822aeefc31193cbacc06d5726140d75fdafb89320a51ffc8f083aac6b0c8ca",
+  "version": "2026-12-29-special-phone",
+  "url": "https://github.com/qianhaopower/hao-qian-advisory/releases/download/fish-run-web/fish-run-web-2026-12-29-special-phone.tar",
+  "sha256": "d07a06b2be56ed513032ad8310fe9e34979629702916e1ecb6fa780924443117",
   "wasmBytes": 32012415,
   "wasmPackedBytes": 9620207,
   "phone": {
     "parts": 3,
-    "packBytes": 40102816,
+    "packBytes": 40105152,
     "laterBytes": 158118969
   }
 }
