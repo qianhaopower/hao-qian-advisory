@@ -100,9 +100,14 @@ function barsShow(): boolean {
   return window.innerWidth > window.innerHeight && window.innerHeight < Math.min(screen.width, screen.height) - 24;
 }
 
-/** Asks for one swipe up, which hides the bars. Asked until it is done or waved away. */
+/**
+ * Asks for one swipe up, which hides the bars. Asked until it is done or waved away. The bars
+ * can come back later (Safari shows them after a tap near the top, for one), and the game
+ * itself takes every finger: a small sign at the top stays there to swipe on while they show.
+ */
 export function SwipeUp({ children }: { children?: ReactNode }) {
   const [over, setOver] = useState(false);
+  const [again, setAgain] = useState(false);
   const bars = useSyncExternalStore(
     (changed) => {
       window.addEventListener("resize", changed);
@@ -114,10 +119,30 @@ export function SwipeUp({ children }: { children?: ReactNode }) {
   const wasAsked = useRef(false);
   useEffect(() => {
     if (bars) wasAsked.current = true;
-    // (on its side, and the bars are gone: never ask again, not in the middle of a fight)
+    // (on its side, and the bars are gone: never ask over the whole picture again, not in a fight)
     else if (wasAsked.current && window.innerWidth > window.innerHeight) setTimeout(() => setOver(true), 0);
   }, [bars]);
-  if (over || !bars) return null;
+  useEffect(() => {
+    if (!again) return;
+    const t = setTimeout(() => setAgain(false), 4000);
+    return () => clearTimeout(t);
+  }, [again]);
+  if (!bars) return null;
+  if (over)
+    return (
+      <>
+        {again && (
+          <div className={`${styles.swipe} ${styles.swipeClear}`}>
+            <div className={styles.arrow} aria-hidden>
+              ↑
+            </div>
+          </div>
+        )}
+        <button type="button" className={styles.swipeSign} onClick={() => setAgain(true)}>
+          <span>↑ Swipe up here for full screen · 在这里往上滑，全屏</span>
+        </button>
+      </>
+    );
   return (
     <div className={styles.swipe} data-swipe>
       <div className={styles.arrow} aria-hidden>

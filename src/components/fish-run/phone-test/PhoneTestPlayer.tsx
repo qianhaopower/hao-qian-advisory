@@ -264,6 +264,10 @@ export function PhoneTestPlayer() {
       // Three pixels to a point is nine times the work for a picture nobody can tell apart.
       const real = window.devicePixelRatio;
       Object.defineProperty(window, "devicePixelRatio", { configurable: true, get: () => Math.min(real, 2) });
+      // The engine puts the focus on its canvas at the start and at every touch. A browser may
+      // scroll the page for that, and scrolling back brings an iPhone's bars back.
+      const focus = canvas.current!.focus.bind(canvas.current!);
+      canvas.current!.focus = () => focus({ preventScroll: true });
       // The system took the graphics memory away (a phone short of memory does): say so.
       canvas.current!.addEventListener("webglcontextlost", () =>
         fail(new Error("The browser ran out of graphics memory. · 浏览器内存不够了")),

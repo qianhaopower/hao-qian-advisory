@@ -1,12 +1,12 @@
 {
-  "version": "2026-12-29-phonetest5",
-  "url": "https://github.com/qianhaopower/hao-qian-advisory/releases/download/fish-run-web/fish-run-web-2026-12-29-phonetest5.tar",
-  "sha256": "e35a0441b68e22580999f464373308502c9a2c8623da4345d9487e804ab6e747",
+  "version": "2026-12-29-phonetest6",
+  "url": "https://github.com/qianhaopower/hao-qian-advisory/releases/download/fish-run-web/fish-run-web-2026-12-29-phonetest6.tar",
+  "sha256": "85b1601c344731b9e67ac392ef9f487eb994be8b25a1ad2323ce6fe3140af68a",
   "wasmBytes": 32012415,
   "wasmPackedBytes": 9620207,
   "phone": {
     "parts": 3,
-    "packBytes": 40101536,
+    "packBytes": 40101888,
     "laterBytes": 158118969
   }
 }
