@@ -449,7 +449,7 @@ export function PhoneTestPlayer() {
         </div>
       )}
       {state !== "asking" && state !== "failed" && (
-        <SwipeUp>
+        <SwipeUp playing={state === "playing"}>
           {loading && (
             <>
               {bar}

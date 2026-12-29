@@ -105,7 +105,7 @@ function barsShow(): boolean {
  * can come back later (Safari shows them after a tap near the top, for one), and the game
  * itself takes every finger: a small sign at the top stays there to swipe on while they show.
  */
-export function SwipeUp({ children }: { children?: ReactNode }) {
+export function SwipeUp({ playing, children }: { playing: boolean; children?: ReactNode }) {
   const [over, setOver] = useState(false);
   const [again, setAgain] = useState(false);
   const bars = useSyncExternalStore(
@@ -128,7 +128,8 @@ export function SwipeUp({ children }: { children?: ReactNode }) {
     return () => clearTimeout(t);
   }, [again]);
   if (!bars) return null;
-  if (over)
+  // (never over a fight: it goes on underneath)
+  if (over || playing)
     return (
       <>
         {again && (
