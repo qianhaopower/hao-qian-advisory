@@ -51,6 +51,9 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      // The page at the end of the Friends Intelligence book. Unlisted (see CLAUDE.md).
+      { source: "/last-page", destination: "/last-page/index.html" },
+      { source: "/last-page/", destination: "/last-page/index.html" },
       { source: "/calla-cups", destination: "/calla-cups/index.html" },
       { source: "/calla-cups/", destination: "/calla-cups/index.html" },
       { source: "/rolfspies", destination: "/rolfspies/index.html" },
