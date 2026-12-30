@@ -28,13 +28,26 @@ h1,h2,p{margin:0;text-wrap:pretty}
 h1,h2.big{font-weight:800;line-height:1.02;text-wrap:balance}
 :focus-visible{outline:3px solid var(--k);outline-offset:2px;border-radius:12px}
 [tabindex="-1"]:focus{outline:0}
-main{flex:1;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:center;padding:24px max(16px,4vw);width:100%;max-width:1280px;margin-inline:auto}
+main{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:center;padding:24px max(16px,4vw);width:100%;max-width:1280px;margin-inline:auto}
 .in{max-width:510px;width:100%;justify-self:end}
-h1{font-size:clamp(40px,5vw,66px);margin-bottom:14px}
-.hi{margin-bottom:26px;max-width:27em}
+h1{font-size:clamp(30px,2.9vw,42px);margin-bottom:8px}
+.hi{margin-bottom:22px}
 .res .hello{display:none}
-.hd{display:flex;justify-content:space-between;gap:12px;font-size:16px;margin-bottom:6px}
-#ask h2{font-size:clamp(21px,2.1vw,27px);line-height:1.24;font-weight:700}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;margin-bottom:10px}
+.hd span{white-space:nowrap}
+.hd b{background:var(--c);border-radius:99px;padding:2px 13px 3px;font-weight:700}
+/* the question is said by one face: a speech bubble, its tail (#tail) reaching for that face */
+.bub{background:#fffdf8;border:3px solid var(--k);border-radius:26px;padding:18px 20px 20px}
+.bub.new{animation:say .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes say{from{transform:scale(.94);opacity:.4}}
+#tail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.an{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+.an button{display:grid;justify-items:center;align-content:start;gap:5px;padding:10px 4px 9px;border:3px solid #0000;border-radius:18px;background:#e6f4ff;font-weight:700;font-size:17px;line-height:1.15;transition:transform .15s,background .15s}
+.an svg{width:50px;height:50px;overflow:visible;display:block}
+.an button:hover{background:#cfeaff}.an button:active{transform:scale(.96)}
+.an .now{border-color:var(--k);background:#ffe48a}
+.hd button{padding:8px 0;margin:-8px 0 -8px 10px;text-decoration:underline;text-underline-offset:4px}
+#ask h2{font-size:clamp(22px,2.2vw,29px);line-height:1.24;font-weight:700}
 #ask h2.big{font-weight:800;font-size:clamp(32px,3.8vw,50px);line-height:1.02;margin-bottom:10px}
 .q h2{min-height:3.72em}
 .b{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
@@ -65,7 +78,13 @@ footer{padding:4px max(16px,4vw) 20px;font-size:15px;line-height:1.4;text-align:
 .c svg,.tip svg{overflow:visible;display:block}
 .c svg{width:min(90%,calc(var(--h)*.94));aspect-ratio:1;transform:translateY(calc((1 - var(--v))*7%)) scale(calc(.8 + .2*var(--v)));transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
 .c.live{z-index:3}.c.live svg{transition:none}
-.c.cur::after{content:"";position:absolute;left:50%;bottom:-1px;width:42%;height:5px;border-radius:4px;translate:-50% 0;background:var(--k)}
+/* whoever is speaking stands out; those not asked yet wait in the back */
+.asking .c.w:not(.cur) svg{opacity:.5}
+.asking .row>span{opacity:.62}.asking .row.on>span{opacity:1}
+.c.cur{z-index:2}
+.c.cur::before{content:"";position:absolute;left:50%;top:50%;height:calc(var(--h)*1.16);aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:#fffdf8}
+.c.cur svg{position:relative}
+.asking .c.cur svg{scale:1.08}
 .ey{transform-box:fill-box;transform-origin:center;transition:transform .07s}
 .wink .ey{transform:scaleY(.1)}
 .c.try{animation:try 1.7s ease-in-out infinite}
@@ -85,9 +104,10 @@ footer{padding:4px max(16px,4vw) 20px;font-size:15px;line-height:1.4;text-align:
 @media(max-width:820px){
   :root{--h:clamp(46px,7.9svh,64px)}
   body{font-size:17px}
-  main{grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;padding:18px 14px 20px}
+  main{grid-template-columns:minmax(0,1fr);align-content:start;gap:22px;padding:14px 14px 20px}
   .in{justify-self:stretch;max-width:none}#g{max-width:none}
-  h1{font-size:38px;margin-bottom:8px}.hi{margin-bottom:14px}
+  h1{font-size:30px;margin-bottom:4px}.hi{margin-bottom:12px;font-size:16px}
+  .bub{padding:12px 14px 14px;border-radius:22px}.an{gap:7px;margin-top:8px}.an button{font-size:14.5px;padding:7px 0;gap:3px}.an svg{width:36px;height:36px}.hd{margin-bottom:7px;font-size:15px}.hd button{margin-left:8px}
   .going .hello{display:none}
   .q h2{min-height:4.96em}
   #ask h2{font-size:20px}#ask h2.big{font-size:33px}
@@ -102,10 +122,11 @@ footer{padding:4px max(16px,4vw) 20px;font-size:15px;line-height:1.4;text-align:
 <main id="m">
   <div class="in">
     <div class="hello"><h1>How’s everyone doing?</h1>
-    <p class="hi">Hello, and thank you for reading the book. These are its thirty-five questions, five for each part of life. Drag a face up if it’s going well, down if it isn’t.</p></div>
+    <p class="hi">Every face has a question for you. Pull it up for yes, down for no.</p></div>
     <div id="ask"></div>
   </div>
   <div id="g"></div>
+  <svg id="tail" aria-hidden="true"></svg>
 </main>
 <footer>Your answers stay in this browser. Nobody else can see them, me included. Visits to the page are counted with Google Analytics. From <em>Friends Intelligence</em> by Hao Qian.</footer>
 <noscript><p style="padding:24px">This page needs JavaScript. The same questions and practices are at the end of each chapter, and a pen works just as well.</p></noscript>
@@ -130,7 +151,7 @@ const ymd=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>St
 const day=s=>{const[y,mo,d]=s.split('-').map(Number);return new Date(y,mo-1,d).toLocaleDateString('en-AU',{day:'numeric',month:'long',...(y===new Date().getFullYear()?{}:{year:'numeric'})})};
 
 /* view: ask, result, one (a single face), back (welcome back). peek: an earlier picture on show */
-let view='ask',cur=0,one=0,peek=null,tips=[],hop=-1;
+let view='ask',cur=0,one=0,peek=null,tips=[],hop=-1,said=-1;
 
 /* a face for any feeling from 0 to 1 */
 function mix(hex,v){const n=parseInt(hex.slice(1),16),g=[208,211,214];return `rgb(${[16,8,0].map((s,i)=>Math.round(((n>>s)&255)*v+g[i]*(1-v))).join()})`}
@@ -153,26 +174,38 @@ function pickTips(W){const t=[];for(const x of PILLARS.map((p,r)=>({r,s:mean(W,r
 
 function picture(){
   const W=peek||S.v,q=view==='ask',first=q&&!S.v.some(v=>v!==null);
-  m.className=(q?'':'res ')+(first?'':'going');
+  m.className=(q?'asking ':'res ')+(first?'':'going');
+  [...G.children].forEach((e,r)=>e.classList.toggle('on',q&&r===row(cur)));
   cells.forEach((c,i)=>{const v=W[i];
-    c.className='c'+(q&&i===cur||view==='one'&&i===one?' cur':'')+(first&&i===cur?' try':'')+(view==='result'&&!peek&&tips.includes(i)?' go':'')+(hop===row(i)||hop===99?' hop':'');
+    c.className='c'+(v===null?' w':'')+(q&&i===cur||view==='one'&&i===one?' cur':'')+(first&&i===cur?' try':'')+(view==='result'&&!peek&&tips.includes(i)?' go':'')+(hop===row(i)||hop===99?' hop':'');
     feel(c,v===null?.5:v/2,v===null);
     c.setAttribute('aria-label',`${name(row(i))}: ${Q(i).q} ${v===null?'No answer yet':WORD[v]}`)});
-  hop=-1}
+  hop=-1;tail()}
 
 const tip=i=>{const q=Q(i),v=S.v[i];return `<div class="tip">${face(v===null?.5:v/2,v===null,COL[row(i)])}<div><small>${name(row(i))}</small>${q.t?`<b>${esc(q.t)}</b><p>${esc(q.d)}</p>`:`<b>${esc(q.d)}</b>`}<details><summary>Why it matters</summary>${esc(q.why)}</details></div></div>`};
 const mini=(v,d,on)=>`<button data-peek="${d}" aria-pressed="${on}"><span>${v.map((x,i)=>`<i style="background:${x===null?'#eee':mix(COL[row(i)],.1+.45*x)}"></i>`).join('')}</span>${day(d)}</button>`;
 
+/* what each answer would do to this face, so nobody has to read how it works */
+const answers=(i,k)=>`<div class="an">${WORD.map((w,x)=>`<button data-${k}="${x}" class="${S.v[i]===x?'now':''}">${face(x/2,false,COL[row(i)])}${w}</button>`).join('')}</div>`;
+const bubble=(i,k,n)=>{const c=said!==i;said=i;return `<div class="bub${c?' new':''}" style="--c:${COL[row(i)]}"><div class="hd"><b>${name(row(i))}</b><span>${n}</span></div><h2>${esc(Q(i).q)}</h2>${answers(i,k)}</div>`};
+/* the tail: from the bubble's edge towards the face that is speaking */
+function tail(){
+  const T=$('tail'),b=A.querySelector('.bub'),c=cells[view==='one'?one:cur];if(!b){T.innerHTML='';said=-1;return}
+  const o=m.getBoundingClientRect(),w=G.getBoundingClientRect(),f=c.getBoundingClientRect(),a={l:A.getBoundingClientRect().left,t:A.getBoundingClientRect().top,w:b.offsetWidth,h:b.offsetHeight},cl=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+  let p;
+  if(w.left>=a.l+a.w){const y=f.top+f.height/2,x=a.l+a.w,q=cl(y,a.t+48,a.t+a.h-48);p=[[x-4,q-20],[x-1,q-20],[w.left-10,y],[x-1,q+20],[x-4,q+20]]}
+  else{const up=w.top<a.t,e=up?a.t:a.t+a.h,d=up?-1:1,x=f.left+f.width/2,q=cl(x,a.l+44,a.l+a.w-44);p=[[q-13,e-4*d],[q-13,e-d],[x,e+20*d],[q+13,e-d],[q+13,e-4*d]]}
+  p=p.map(([x,y])=>[x-o.left,y-o.top].map(n=>n.toFixed(1)).join());
+  T.innerHTML=`<path d="M${p.join('L')}" fill="#fffdf8"/><path d="M${p.slice(1,4).join('L')}" fill="none" stroke="#1f1d1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`}
+addEventListener('resize',tail);document.fonts?.ready.then(tail);
+
 function panel(){
   A.className=view==='ask'?'q':'';
   if(view==='ask'){
-    const n=S.v.filter(v=>v!==null).length,v=S.v[cur];
-    A.innerHTML=`<div class="hd"><span>${name(row(cur))}</span><span>${n?`${n} of 35`:'About three minutes'}</span></div><h2>${esc(Q(cur).q)}</h2>
-      <div class="b">${WORD.map((w,k)=>`<button data-v="${k}" class="${v===k?'y now':''}">${w}</button>`).join('')}${n>9&&n<35?'<button class="t" data-enough>That’ll do for today</button>':''}</div>`;return}
+    const n=S.v.filter(v=>v!==null).length;
+    A.innerHTML=bubble(cur,'v',`${n} of 35${n>9&&n<35?'<button data-enough>That’s enough</button>':''}`);return}
   if(view==='one'){
-    const v=S.v[one];
-    A.innerHTML=`<div class="hd"><span>${name(row(one))}</span></div><h2>${esc(Q(one).q)}</h2><div class="b">${WORD.map((w,k)=>`<button data-set="${k}" class="${v===k?'now y':''}">${w}</button>`).join('')}</div>
-      <div class="tips">${tip(one)}</div><div class="b"><button data-res>Back to the picture</button></div>`;return}
+    A.innerHTML=bubble(one,'set','')+`<div class="tips">${tip(one)}</div><div class="b"><button data-res>Back to the picture</button></div>`;return}
   if(view==='back'){
     const t=pickTips(S.v);
     A.innerHTML=`<h2 class="big" tabindex="-1">You came back!</h2><p>This is how everyone was doing on ${day(S.d)}. ${t.length?`${name(row(t[0]))} was the one that wanted a hand.`:''} Shall we see how they are now?</p>
@@ -188,7 +221,7 @@ function panel(){
     const c=up[1]>.05?`${name(up[0])} has cheered up the most since ${day(last.d)}.`:dn[1]<-.05?`${name(dn[0])} has had a harder time since ${day(last.d)}. It happens.`:`About the same as ${day(last.d)}. Holding steady counts too.`;
     t=c+(tips.length?tips.length>1?' Next, these two would like a word.':' Next, this one would like a word.':'')}
   A.innerHTML=`<h2 class="big" tabindex="-1">${h}</h2><p>${t}</p><div class="tips">${tips.map(tip).join('')}</div>
-    <p class="by">Tap any face to see what might help it.${left?'':' And thank you for answering all thirty-five. That took patience.'}</p>
+    <p class="by">Tap any face to see what might help it.${left?'':' And thank you for reading the book, and for answering all thirty-five.'}</p>
     ${S.past.length?`<div class="past">${[...S.past.slice(-5).map(p=>mini(p.v,p.d,peek===p.v)),mini(S.v,S.d,!peek)].join('')}</div>`:''}
     <div class="b">${left?'<button class="y" data-rest>Finish the rest</button>':''}<button data-again>${left?'Start again':'Ask everyone again'}</button></div>`}
 
@@ -221,7 +254,8 @@ G.addEventListener('pointerdown',e=>{const c=e.target.closest('.c');if(!c||view!
   if(cur!==i){cur=i;panel();picture()}});
 G.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(g.v===null){if(Math.hypot(dx,dy)<7)return;g.c.classList.remove('try');g.c.classList.add('live')}
-  g.v=Math.max(0,Math.min(1,g.from+(dx*.25-dy)/62));feel(g.c,g.v,false)});
+  g.v=Math.max(0,Math.min(1,g.from+(dx*.25-dy)/62));feel(g.c,g.v,false);g.c.classList.remove('w');
+  A.querySelectorAll('.an button').forEach((b,k)=>b.classList.toggle('now',k===Math.round(g.v*2)))});
 G.addEventListener('pointerup',()=>{if(!g)return;const x=g;g=null;if(x.v!==null)answer(x.i,Math.round(x.v*2))});
 G.addEventListener('pointercancel',()=>{g=null;picture()});
 G.addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;const i=+c.dataset.i;
