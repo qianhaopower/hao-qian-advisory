@@ -47,6 +47,10 @@ const nextConfig: NextConfig = {
       // use absolute /friendsintelligence/... paths, so they resolve fine.
       { source: "/friendsintelligence", destination: "/friendsintelligence/index.html", permanent: false },
       { source: "/friendsintelligence/", destination: "/friendsintelligence/index.html", permanent: false },
+      // The faces: the page behind friendsintelligence.net, the address printed
+      // in the book. Static for the same reason; a query (utm_source) is kept.
+      { source: "/faces", destination: "/faces/index.html", permanent: false },
+      { source: "/faces/", destination: "/faces/index.html", permanent: false },
     ];
   },
   async rewrites() {

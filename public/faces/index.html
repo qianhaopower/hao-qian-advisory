@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How’s everyone doing?</title>
+<meta name="description" content="Thirty-five little questions from the book Friends Intelligence.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/icon.svg">
+<meta name="theme-color" content="#9fd8ff">
+<!--
+  The page behind the address printed in Friends Intelligence. The book promises 35 self-assessment
+  questions, practices based on the answers, and a way to "revisit, track, and repeat".
+  Questions, reasons and practices (book.js) are word for word from the published edition.
+  No account and no server: answers live in this browser's localStorage (fi:faces).
+  To look around without answering: #sample-done and #sample-return (never saved).
+-->
+<!-- The visitor counter (src/lib/analytics.ts). friendsintelligence.net arrives with utm_source=friendsintelligence.net. Never send an answer. -->
+<script async src="/visits.js"></script>
+<style>
+@font-face{font-family:Grand;src:url(/faces/grand.woff2) format("woff2");font-weight:500 800;font-display:swap}
+:root{--k:#1f1d1a;--h:clamp(50px,10.6vh,88px)}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:#9fd8ff}
+body{margin:0;min-height:100%;color-scheme:light;color:var(--k);background:#9fd8ff;font:500 18px/1.4 Grand,"Trebuchet MS",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0;text-wrap:pretty}
+h1,h2.big{font-weight:800;line-height:1.02;text-wrap:balance}
+:focus-visible{outline:3px solid var(--k);outline-offset:2px;border-radius:12px}
+[tabindex="-1"]:focus{outline:0}
+main{flex:1;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:center;padding:24px max(16px,4vw);width:100%;max-width:1280px;margin-inline:auto}
+.in{max-width:510px;width:100%;justify-self:end}
+h1{font-size:clamp(40px,5vw,66px);margin-bottom:14px}
+.hi{margin-bottom:26px;max-width:27em}
+.res .hello{display:none}
+.hd{display:flex;justify-content:space-between;gap:12px;font-size:16px;margin-bottom:6px}
+#ask h2{font-size:clamp(21px,2.1vw,27px);line-height:1.24;font-weight:700}
+#ask h2.big{font-weight:800;font-size:clamp(32px,3.8vw,50px);line-height:1.02;margin-bottom:10px}
+.q h2{min-height:3.72em}
+.b{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.b button{min-height:48px;padding:6px 18px;font-weight:700;border:3px solid var(--k);border-radius:16px;background:#fff;transition:transform .15s}
+.b button:active{transform:scale(.96)}
+.b .y{background:#ffd64f}
+.b .now{box-shadow:inset 0 0 0 3px var(--k)}
+.b .t{border-color:#0000;background:none;padding-inline:4px;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+.tips{display:grid;gap:10px;margin-top:16px}
+.tip{background:#fffdf8;border:3px solid var(--k);border-radius:18px;padding:13px 16px 14px;display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;align-items:start;line-height:1.35}
+.tip svg{width:46px;height:46px}
+.tip b{display:block;font-size:20px;line-height:1.22;font-weight:700}
+.tip small{font-size:15px;display:block}
+.tip>div>p{margin-top:3px}
+.tip details{margin-top:4px;font-size:16px}
+summary{cursor:pointer;min-height:36px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px;list-style:none}
+summary::-webkit-details-marker{display:none}
+.by{margin-top:16px}
+footer{padding:4px max(16px,4vw) 20px;font-size:15px;line-height:1.4;text-align:center}
+
+/* the group picture */
+#g{width:100%;max-width:640px;justify-self:start;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.res #g{touch-action:auto}
+.row{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center}
+.row>span{font-weight:700;font-size:17px}
+.row>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.c{position:relative;display:grid;place-items:center;height:var(--h);touch-action:inherit;width:100%}
+.c svg,.tip svg{overflow:visible;display:block}
+.c svg{width:min(90%,calc(var(--h)*.94));aspect-ratio:1;transform:translateY(calc((1 - var(--v))*7%)) scale(calc(.8 + .2*var(--v)));transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.c.live{z-index:3}.c.live svg{transition:none}
+.c.cur::after{content:"";position:absolute;left:50%;bottom:-1px;width:42%;height:5px;border-radius:4px;translate:-50% 0;background:var(--k)}
+.ey{transform-box:fill-box;transform-origin:center;transition:transform .07s}
+.wink .ey{transform:scaleY(.1)}
+.c.try{animation:try 1.7s ease-in-out infinite}
+@keyframes try{0%,55%,100%{transform:none}22%{transform:translateY(-15px)}40%{transform:translateY(7px)}}
+.c.hop{animation:hop .5s ease-out calc(var(--n)*70ms) both}
+@keyframes hop{35%{transform:translateY(-15px)}70%{transform:translateY(2px)}}
+.c.go{animation:go .5s ease-in-out infinite alternate;z-index:2}
+@keyframes go{to{transform:translateY(-8px)}}
+
+/* earlier pictures, small */
+.past{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.past button{font-size:14px;line-height:1.3;text-align:center}
+.past span{display:grid;grid-template-columns:repeat(5,9px);gap:2px;background:#fffdf8;border:3px solid var(--k);border-radius:10px;padding:7px;margin-bottom:3px}
+.past [aria-pressed=true] span{background:#ffd64f}
+.past i{width:9px;height:9px;border-radius:50%}
+
+@media(max-width:820px){
+  :root{--h:clamp(46px,7.9svh,64px)}
+  body{font-size:17px}
+  main{grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;padding:18px 14px 20px}
+  .in{justify-self:stretch;max-width:none}#g{max-width:none}
+  h1{font-size:38px;margin-bottom:8px}.hi{margin-bottom:14px}
+  .going .hello{display:none}
+  .q h2{min-height:4.96em}
+  #ask h2{font-size:20px}#ask h2.big{font-size:33px}
+  .b{margin-top:8px}.res .b{margin-top:14px}.b button{padding:6px 14px}
+  .row{grid-template-columns:96px minmax(0,1fr)}.row>span{font-size:15px}
+  .res #g{order:-1}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="m">
+  <div class="in">
+    <div class="hello"><h1>How’s everyone doing?</h1>
+    <p class="hi">Hello, and thank you for reading the book. These are its thirty-five questions, five for each part of life. Drag a face up if it’s going well, down if it isn’t.</p></div>
+    <div id="ask"></div>
+  </div>
+  <div id="g"></div>
+</main>
+<footer>Your answers stay in this browser. Nobody else can see them, me included. Visits to the page are counted with Google Analytics. From <em>Friends Intelligence</em> by Hao Qian.</footer>
+<noscript><p style="padding:24px">This page needs JavaScript. The same questions and practices are at the end of each chapter, and a pen works just as well.</p></noscript>
+<script src="/faces/book.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),m=$('m'),G=$('g'),A=$('ask');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL=['#ffc21f','#f0699f','#5b93ff','#f4583f','#3dba72','#ff9348','#9280f2'];
+const row=i=>i/5|0,Q=i=>PILLARS[row(i)].q[i%5],name=r=>PILLARS[r].name;
+const WORD=['Not lately','Now and then','Yes'],blank=()=>Array(35).fill(null);
+
+/* S: v answers (null, 0, 1, 2), done, d the day of this picture, past [{d,v}] oldest first */
+const KEY='fi:faces';
+let S={v:blank(),done:false,d:null,past:[]},sample=false;
+const ok=v=>Array.isArray(v)&&v.length===35&&v.every(x=>x===null||x===0||x===1||x===2);
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&ok(s.v)&&Array.isArray(s.past))S={v:s.v,done:!!s.done,d:s.d||null,past:s.past.filter(p=>p&&ok(p.v)&&/^\d{4}-\d\d-\d\d$/.test(p.d))}}catch(e){}
+/* visits only: that somebody finished, or came back, never what they answered */
+const count=e=>{if(!sample)try{window.gtag?.('event',e)}catch(x){}};
+const save=()=>{if(!sample)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ymd=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+const day=s=>{const[y,mo,d]=s.split('-').map(Number);return new Date(y,mo-1,d).toLocaleDateString('en-AU',{day:'numeric',month:'long',...(y===new Date().getFullYear()?{}:{year:'numeric'})})};
+
+/* view: ask, result, one (a single face), back (welcome back). peek: an earlier picture on show */
+let view='ask',cur=0,one=0,peek=null,tips=[],hop=-1;
+
+/* a face for any feeling from 0 to 1 */
+function mix(hex,v){const n=parseInt(hex.slice(1),16),g=[208,211,214];return `rgb(${[16,8,0].map((s,i)=>Math.round(((n>>s)&255)*v+g[i]*(1-v))).join()})`}
+function parts(v,nil,col){const y=33+4*v;return{
+  hd:nil?'#fff':mix(col,.1+.9*v),bl:nil||v<.3?0:1,
+  ey:nil?'M21 27h.1M39 27h.1':v>.8?'M17 27q4-6 8 0M35 27q4-6 8 0':v<.2?'M17 23l8-2M43 23l-8-2M21 28h.1M39 28h.1':'M21 26h.1M39 26h.1',
+  ew:nil||(v<=.8&&v>=.2)?6:3.6,mo:nil?'M26 38h8':`M20 ${y}Q30 ${y+(v-.42)*22} 40 ${y}`}}
+const face=(v,nil,col)=>{const p=parts(v,nil,col);return `<svg viewBox="0 0 60 60" stroke="#1f1d1a" stroke-width="2.8" stroke-linecap="round" fill="none" aria-hidden="true"><circle class="hd" cx="30" cy="30" r="26" fill="${p.hd}"/><g class="bl" fill="#ff7f70" stroke="none" opacity="${p.bl}"><circle cx="14.5" cy="33.5" r="4.2"/><circle cx="45.5" cy="33.5" r="4.2"/></g><path class="ey" d="${p.ey}" stroke-width="${p.ew}"/><path class="mo" d="${p.mo}"/></svg>`};
+function feel(c,v,nil){const p=parts(v,nil,COL[row(+c.dataset.i)]),q=s=>c.querySelector(s);
+  c.style.setProperty('--v',v);q('.hd').setAttribute('fill',p.hd);q('.bl').setAttribute('opacity',p.bl);
+  q('.ey').setAttribute('d',p.ey);q('.ey').setAttribute('stroke-width',p.ew);q('.mo').setAttribute('d',p.mo)}
+
+G.innerHTML=PILLARS.map((p,r)=>`<div class="row"><span>${p.name}</span><div>${p.q.map((q,j)=>`<button class="c" data-i="${r*5+j}" style="--n:${j}">${face(.5,true,COL[r])}</button>`).join('')}</div></div>`).join('');
+const cells=[...G.querySelectorAll('.c')];
+
+const mean=(W,r)=>{const a=W.slice(r*5,r*5+5).filter(v=>v!==null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+/* the two that want a hand: the lowest face in each of the two lowest rows */
+function pickTips(W){const t=[];for(const x of PILLARS.map((p,r)=>({r,s:mean(W,r)})).filter(x=>x.s!==null).sort((a,b)=>a.s-b.s)){
+  if(t.length>1)break;let b=-1;for(let i=x.r*5;i<x.r*5+5;i++)if(W[i]!==null&&W[i]<2&&(b<0||W[i]<W[b]))b=i;if(b>=0)t.push(b)}return t}
+
+function picture(){
+  const W=peek||S.v,q=view==='ask',first=q&&!S.v.some(v=>v!==null);
+  m.className=(q?'':'res ')+(first?'':'going');
+  cells.forEach((c,i)=>{const v=W[i];
+    c.className='c'+(q&&i===cur||view==='one'&&i===one?' cur':'')+(first&&i===cur?' try':'')+(view==='result'&&!peek&&tips.includes(i)?' go':'')+(hop===row(i)||hop===99?' hop':'');
+    feel(c,v===null?.5:v/2,v===null);
+    c.setAttribute('aria-label',`${name(row(i))}: ${Q(i).q} ${v===null?'No answer yet':WORD[v]}`)});
+  hop=-1}
+
+const tip=i=>{const q=Q(i),v=S.v[i];return `<div class="tip">${face(v===null?.5:v/2,v===null,COL[row(i)])}<div><small>${name(row(i))}</small>${q.t?`<b>${esc(q.t)}</b><p>${esc(q.d)}</p>`:`<b>${esc(q.d)}</b>`}<details><summary>Why it matters</summary>${esc(q.why)}</details></div></div>`};
+const mini=(v,d,on)=>`<button data-peek="${d}" aria-pressed="${on}"><span>${v.map((x,i)=>`<i style="background:${x===null?'#eee':mix(COL[row(i)],.1+.45*x)}"></i>`).join('')}</span>${day(d)}</button>`;
+
+function panel(){
+  A.className=view==='ask'?'q':'';
+  if(view==='ask'){
+    const n=S.v.filter(v=>v!==null).length,v=S.v[cur];
+    A.innerHTML=`<div class="hd"><span>${name(row(cur))}</span><span>${n?`${n} of 35`:'About three minutes'}</span></div><h2>${esc(Q(cur).q)}</h2>
+      <div class="b">${WORD.map((w,k)=>`<button data-v="${k}" class="${v===k?'y now':''}">${w}</button>`).join('')}${n>9&&n<35?'<button class="t" data-enough>That’ll do for today</button>':''}</div>`;return}
+  if(view==='one'){
+    const v=S.v[one];
+    A.innerHTML=`<div class="hd"><span>${name(row(one))}</span></div><h2>${esc(Q(one).q)}</h2><div class="b">${WORD.map((w,k)=>`<button data-set="${k}" class="${v===k?'now y':''}">${w}</button>`).join('')}</div>
+      <div class="tips">${tip(one)}</div><div class="b"><button data-res>Back to the picture</button></div>`;return}
+  if(view==='back'){
+    const t=pickTips(S.v);
+    A.innerHTML=`<h2 class="big" tabindex="-1">You came back!</h2><p>This is how everyone was doing on ${day(S.d)}. ${t.length?`${name(row(t[0]))} was the one that wanted a hand.`:''} Shall we see how they are now?</p>
+      <div class="b"><button class="y" data-again>Ask everyone again</button><button data-res>Just looking</button></div>`;return}
+  /* result */
+  tips=pickTips(S.v);
+  const left=S.v.filter(v=>v===null).length,rs=PILLARS.map((p,r)=>[r,mean(S.v,r)]).filter(x=>x[1]!==null).sort((a,b)=>a[1]-b[1]),lo=rs[0],hi=rs[rs.length-1],last=S.past[S.past.length-1];
+  let h,t;
+  if(!tips.length){h=left?'So far, so good.':'Everyone’s happy!';t=left?'Not one long face among the ones you asked.':'Not one long face. There is nothing to fix here, so go and enjoy it.'}
+  else{h=lo[1]===hi[1]?'A steady bunch.':`${name(lo[0])} could use a hand.`;
+    t=(lo[1]===hi[1]?'Nobody is far behind. ':`${name(hi[0])} is in good shape. `)+(tips.length>1?'Leave the rest alone. These two would like a word.':'Just this one would like a word.')}
+  if(last){const d=rs.map(([r,s])=>[r,s-(mean(last.v,r)??s)]).sort((a,b)=>b[1]-a[1]),up=d[0],dn=d[d.length-1];
+    const c=up[1]>.05?`${name(up[0])} has cheered up the most since ${day(last.d)}.`:dn[1]<-.05?`${name(dn[0])} has had a harder time since ${day(last.d)}. It happens.`:`About the same as ${day(last.d)}. Holding steady counts too.`;
+    t=c+(tips.length?tips.length>1?' Next, these two would like a word.':' Next, this one would like a word.':'')}
+  A.innerHTML=`<h2 class="big" tabindex="-1">${h}</h2><p>${t}</p><div class="tips">${tips.map(tip).join('')}</div>
+    <p class="by">Tap any face to see what might help it.${left?'':' And thank you for answering all thirty-five. That took patience.'}</p>
+    ${S.past.length?`<div class="past">${[...S.past.slice(-5).map(p=>mini(p.v,p.d,peek===p.v)),mini(S.v,S.d,!peek)].join('')}</div>`:''}
+    <div class="b">${left?'<button class="y" data-rest>Finish the rest</button>':''}<button data-again>${left?'Start again':'Ask everyone again'}</button></div>`}
+
+const show=(v,focus)=>{view=v;if(v!=='result')peek=null;panel();picture();if(focus){if(v!=='ask'||innerWidth<=820)scrollTo({top:0});A.querySelector('[tabindex="-1"]')?.focus({preventScroll:true})}};
+
+function answer(i,v){
+  const before=S.v.slice(i-i%5,i-i%5+5).includes(null);S.v[i]=v;S.d=ymd();
+  if(view==='one'){save();show('one');return}
+  if(before&&!S.v.slice(i-i%5,i-i%5+5).includes(null))hop=row(i);
+  cur=i;let n=1;while(n<=35&&S.v[(i+n)%35]!==null)n++;
+  if(n>35){S.done=true;hop=99;save();count('faces_done');show('result',true)}else{cur=(i+n)%35;save();show('ask')}}
+
+function again(){ /* keep the old picture, one per day, then start fresh */
+  if(S.v.some(v=>v!==null)&&S.d&&S.done){if(S.past.length&&S.past[S.past.length-1].d===S.d)S.past.pop();S.past.push({d:S.d,v:S.v});S.past=S.past.slice(-24)}
+  S.v=blank();S.done=false;S.d=null;cur=0;save();show('ask',true)}
+
+A.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('v' in d)answer(cur,+d.v);
+  else if('set' in d)answer(one,+d.set);
+  else if('enough' in d){S.done=true;save();count('faces_done');show('result',true)}
+  else if('rest' in d){S.done=false;cur=S.v.indexOf(null);save();show('ask',true)}
+  else if('again' in d){if(view==='back')count('faces_again');again()}
+  else if('res' in d)show('result',true);
+  else if('peek' in d){const p=S.past.find(p=>p.d===d.peek);peek=p&&peek!==p.v?p.v:null;panel();picture();if(innerWidth<=820)scrollTo({top:0,behavior:'smooth'})}});
+
+/* drag up is better, down is worse; a tap only chooses the face */
+let g=null;
+G.addEventListener('pointerdown',e=>{const c=e.target.closest('.c');if(!c||view!=='ask'||e.button)return;const i=+c.dataset.i;
+  g={c,i,x:e.clientX,y:e.clientY,from:S.v[i]===null?.5:S.v[i]/2,v:null};c.setPointerCapture(e.pointerId);
+  if(cur!==i){cur=i;panel();picture()}});
+G.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(g.v===null){if(Math.hypot(dx,dy)<7)return;g.c.classList.remove('try');g.c.classList.add('live')}
+  g.v=Math.max(0,Math.min(1,g.from+(dx*.25-dy)/62));feel(g.c,g.v,false)});
+G.addEventListener('pointerup',()=>{if(!g)return;const x=g;g=null;if(x.v!==null)answer(x.i,Math.round(x.v*2))});
+G.addEventListener('pointercancel',()=>{g=null;picture()});
+G.addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;const i=+c.dataset.i;
+  if(view!=='ask'){one=i;show('one');if(innerWidth<=820)A.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  else if(cur!==i&&!e.detail){cur=i;show('ask')}});
+G.addEventListener('keydown',e=>{const c=e.target.closest('.c'),k={ArrowUp:1,ArrowDown:-1}[e.key];if(!c||!k||view!=='ask')return;e.preventDefault();
+  const i=+c.dataset.i,v=Math.max(0,Math.min(2,(S.v[i]??1)+k));S.v[i]=v;S.d=ymd();cur=i;save();panel();picture()});
+
+/* they blink */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(document.hidden)return;const c=cells[Math.random()*35|0];c.classList.add('wink');setTimeout(()=>c.classList.remove('wink'),130)},650);
+
+function open(){
+  const h=location.hash;
+  if(h==='#sample-done'||h==='#sample-return'){sample=true;
+    const a=[2,0,2,1,2, 2,2,1,2,2, 1,0,1,2,1, 2,1,2,0,2, 1,2,2,2,1, 2,2,2,1,2, 0,1,0,2,0],b=a.map((v,i)=>i>29?Math.min(2,v+(i%2?1:2)):i%6===1?Math.min(2,v+1):i%11===4?Math.max(0,v-1):v),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+    S=h==='#sample-done'?{v:a,done:true,d:ymd(),past:[]}:{v:b,done:true,d:ymd(),past:[{d:ago(34),v:a}]}}
+  if(S.done&&S.d)show(S.d<ymd()?'back':'result');
+  else{const n=S.v.indexOf(null);cur=n<0?0:n;show('ask')}}
+addEventListener('hashchange',open);open();
+}
+</script>
+</body>
+</html>
