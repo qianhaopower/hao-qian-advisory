@@ -228,7 +228,7 @@ function ps(){
 function home(){
   const dots=PILLARS.map(p=>{
     const l=LOOK[p.id],g=mem.dogs[p.id],a=mem.answers[p.id];
-    const n=g?g.days.length:0,note=g&&n>=7?`${NUM[(g.made||0)+1]||g.made+1} ${g.made?'dogs':'dog'}`:n?`${NUM[n]} ${n>1?'twists':'twist'}`:a?`${NUM[a.filter(Boolean).length]} of five`:'';
+    const n=g?g.days.length:0,note=g&&n>=7?`${NUM[(g.made||0)+1]||g.made+1} ${g.made?'dogs':'dog'}`:n?`${NUM[n]} ${n>1?'twists':'twist'}`:a&&a.some(Boolean)?`${NUM[a.filter(Boolean).length]} of five`:'';
     return `<button data-go="${p.id}" style="left:${l.x/9}%;top:${l.y/8.6}%;width:${l.r/4.5}%;background:${l.dot}">${icon(p.id)}<span class="ui">${p.name}${note?`<small>${note}</small>`:''}</span></button>`}).join('');
   const lines=LINES.map(([a,b])=>`<line x1="${LOOK[a].x}" y1="${LOOK[a].y}" x2="${LOOK[b].x}" y2="${LOOK[b].y}"/>`).join('');
   app.innerHTML=`<div class="view home">
