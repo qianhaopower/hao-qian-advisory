@@ -47,13 +47,14 @@ const nextConfig: NextConfig = {
       // use absolute /friendsintelligence/... paths, so they resolve fine.
       { source: "/friendsintelligence", destination: "/friendsintelligence/index.html", permanent: false },
       { source: "/friendsintelligence/", destination: "/friendsintelligence/index.html", permanent: false },
+      // The page at the end of the Friends Intelligence book. Unlisted (see CLAUDE.md).
+      // A redirect, not a rewrite: on Amplify a rewrite to a static file 404s.
+      { source: "/last-page", destination: "/last-page/index.html", permanent: false },
+      { source: "/last-page/", destination: "/last-page/index.html", permanent: false },
     ];
   },
   async rewrites() {
     return [
-      // The page at the end of the Friends Intelligence book. Unlisted (see CLAUDE.md).
-      { source: "/last-page", destination: "/last-page/index.html" },
-      { source: "/last-page/", destination: "/last-page/index.html" },
       { source: "/calla-cups", destination: "/calla-cups/index.html" },
       { source: "/calla-cups/", destination: "/calla-cups/index.html" },
       { source: "/rolfspies", destination: "/rolfspies/index.html" },
