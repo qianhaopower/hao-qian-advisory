@@ -353,3 +353,34 @@ body {
     }
   }
 }
+
+/* The balloon collection (from littlewowballoons.com): a piece lifts under
+   the pointer, and floats a little on its own page. */
+.balloon-lightbox:not([open]) {
+  display: none;
+}
+.balloon-lightbox::backdrop {
+  background: transparent;
+}
+.balloon-thumb {
+  transition: transform 0.5s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover > .balloon-thumb,
+  a:hover > span > .balloon-thumb {
+    transform: translateY(-3%) scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .balloon-float {
+    animation: balloon-float 9s ease-in-out infinite alternate;
+  }
+  @keyframes balloon-float {
+    from {
+      transform: translateY(1.6%);
+    }
+    to {
+      transform: translateY(-1.6%);
+    }
+  }
+}

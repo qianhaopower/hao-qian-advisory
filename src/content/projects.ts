@@ -263,16 +263,15 @@ export const PROJECTS: Project[] = [
     years: "2025 · ongoing",
     oneLiner:
       "My balloon studio — live twisting for parties and festivals, delivered bundles across Melbourne.",
-    status: "Live at littlewowballoons.com · taking bookings",
+    status: "The studio’s own site, 2025–2026 · the balloons now live in the balloon room",
     links: [
-      { label: "The studio", href: "https://littlewowballoons.com" },
       { label: "The balloon room", href: "/balloons" },
       { label: "Source on GitHub", href: "https://github.com/qianhaopower/lwbv2" },
     ],
     facts: ["Vite + React single-page site · AWS Amplify"],
     screenshot: {
       src: "/projects/little-wow-balloons.jpg",
-      caption: "littlewowballoons.com — unforgettable balloons, real photos, real bookings.",
+      caption: "The studio’s booking site as it was — unforgettable balloons, real photos, real bookings.",
     },
     sections: [
       {

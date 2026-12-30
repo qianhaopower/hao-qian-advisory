@@ -10,6 +10,8 @@ import {
 } from "@/components/site/Chrome";
 import { BalloonDrift } from "@/components/site/BalloonDrift";
 import { BalloonGallery } from "@/components/site/BalloonGallery";
+import { Collection } from "@/components/balloons/Collection";
+import { pieces } from "@/content/balloon-pieces";
 import {
   BALLOON_ARCHIVE_ITEMS,
   BALLOON_ARCHIVE_PROFILE,
@@ -19,7 +21,7 @@ import {
 export const metadata: Metadata = {
   title: "Balloons",
   description:
-    "Balloon art by Hao Qian — Little Wow Balloons. Twisted at markets, parties and festivals across Melbourne, archived here for good.",
+    "Balloon art by Hao Qian — Little Wow Balloons. Eighteen sculptures sorted by how hard they are to make, and the stand at markets, parties and festivals across Melbourne.",
 };
 
 export default function BalloonsPage() {
@@ -39,6 +41,28 @@ export default function BalloonsPage() {
               zh="我的气球小摊：在墨尔本的生日会、集市和节庆上现场扭气球。"
             />
           </Lede>
+        </section>
+
+        <section id="collection" className="mt-12 scroll-mt-6">
+          <Kicker>
+            <T en="The Little Wow Collection" zh="Little Wow 作品集" />
+          </Kicker>
+          <h2 className="display mt-3 text-[30px] leading-[1.05] text-ink min-[900px]:text-[44px]">
+            <T en="Air, held in shape." zh="把空气扭成形状。" />
+          </h2>
+          <p className="mt-3 max-w-[640px] text-[17px] leading-[1.5] text-ink-2">
+            <T
+              en={`${pieces.length} balloon sculptures, twisted by hand in Melbourne. Pick one to see it up close.`}
+              zh={`${pieces.length} 件气球作品，都是在墨尔本一个个手扭出来的。点一个看大图。`}
+            />
+          </p>
+          <Collection />
+          <p className="mt-8 max-w-[640px] text-[15px] leading-[1.6] text-ink-2">
+            <T
+              en="It starts with a straight line of latex and a breath of air. Each piece is photographed on its own, so the colour and the twist are all there is to look at. Films of the making are on their way, one piece at a time."
+              zh="一切从一根直直的乳胶气球和一口气开始。每件作品都单独拍，只看颜色和扭法。制作过程的视频会一件一件补上。"
+            />
+          </p>
         </section>
 
         {BALLOON_STREET_ITEMS.length > 0 && (
@@ -73,8 +97,7 @@ export default function BalloonsPage() {
         {BALLOON_ARCHIVE_ITEMS.length > 0 && (
           <section className="mt-12">
             <h2 className="meta !text-[11px]">
-              The works · {BALLOON_ARCHIVE_ITEMS.length} archived from
-              Instagram
+              From Instagram · {BALLOON_ARCHIVE_ITEMS.length} photos
             </h2>
             <BalloonGallery items={BALLOON_ARCHIVE_ITEMS} />
           </section>
@@ -82,12 +105,6 @@ export default function BalloonsPage() {
 
         <div className="mt-14 flex max-w-[640px] flex-wrap items-baseline gap-x-8 gap-y-3 rounded-[14px] bg-surface px-6 py-4">
           <span className="meta !text-[11px] text-connect">The studio</span>
-          <a
-            href="https://littlewowballoons.com"
-            className="text-[13.5px] text-accent transition-colors duration-[250ms] hover:text-accent-deep"
-          >
-            littlewowballoons.com ↗
-          </a>
           <Link
             href="/projects/little-wow-balloons"
             className="text-[13.5px] text-accent transition-colors duration-[250ms] hover:text-accent-deep"

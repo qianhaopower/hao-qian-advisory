@@ -5,6 +5,7 @@ import { T } from "@/components/site/Lang";
 import { TodayTile } from "@/components/site/TodayTile";
 import { MORE_ROOMS } from "@/content/site";
 import { BOOKS } from "@/content/books";
+import { pieces as balloonPieces } from "@/content/balloon-pieces";
 import {
   getLatestEpisodes,
   getLiveSeries,
@@ -162,7 +163,10 @@ export default function HomePage() {
                   Little Wow<span className="hidden min-[700px]:inline"> Balloons</span>
                 </span>
                 <span className="mt-1.5 text-[13px] [text-shadow:0_1px_6px_rgba(0,0,0,0.7)] min-[1000px]:text-[15px]">
-                  <T en="Twisted by hand at Melbourne markets" zh="墨尔本集市上现场扭的气球" />
+                  <T
+                    en={`${balloonPieces.length} pieces to look at`}
+                    zh={`${balloonPieces.length} 件作品`}
+                  />
                 </span>
               </span>
             </Link>

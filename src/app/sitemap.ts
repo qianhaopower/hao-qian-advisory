@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getEssays } from "@/lib/essays";
 import { BOOKS } from "@/content/books";
+import { pieces } from "@/content/balloon-pieces";
 import { getPublishedEpisodes, getPublishedEditions } from "@/lib/videos";
 
 const SITE_URL = "https://haoqian.co";
@@ -42,5 +43,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: e.publishedAt,
   }));
 
-  return [...staticRoutes, ...bookRoutes, ...essayRoutes, ...episodeRoutes];
+  const balloonRoutes = pieces.map((p) => ({
+    url: `${SITE_URL}/balloons/${p.slug}`,
+  }));
+
+  return [...staticRoutes, ...bookRoutes, ...balloonRoutes, ...essayRoutes, ...episodeRoutes];
 }

@@ -12,6 +12,7 @@ import { BOOKS } from "@/content/books";
 import { PROJECTS } from "@/content/projects";
 import { IDEAS } from "@/content/garden";
 import { BALLOON_ARCHIVE_ITEMS } from "@/content/balloon-archive";
+import { difficultyName, pieceNumber, pieces } from "@/content/balloon-pieces";
 import { getPublishedEpisodes, getSeries } from "@/lib/videos";
 
 export const metadata: Metadata = {
@@ -103,10 +104,17 @@ function buildRecords(): SearchRecord[] {
     {
       kind: "Balloons",
       title: "Little Wow Balloons — the balloon room",
-      meta: `${BALLOON_ARCHIVE_ITEMS.length} works · archived from Instagram`,
+      meta: `${pieces.length} pieces · ${BALLOON_ARCHIVE_ITEMS.length} photos from Instagram`,
       href: "/balloons",
       hay: "balloons balloon art twisting little wow balloons studio markets parties festivals melbourne instagram street box hill twilight southbank mario luigi 气球",
     },
+    ...pieces.map((p, i) => ({
+      kind: "Balloons" as const,
+      title: `${p.name} ${p.nameZh}`,
+      meta: `Balloon No. ${pieceNumber(i)} · ${p.form} · ${difficultyName(p.difficulty)}`,
+      href: `/balloons/${p.slug}`,
+      hay: `${p.name} ${p.nameZh} ${p.form} ${p.note} ${p.noteZh} ${p.palette.name} balloon 气球`.toLowerCase(),
+    })),
   ];
 
   return [...games, ...essays, ...books, ...projects, ...ideas, ...episodes, ...balloons];
