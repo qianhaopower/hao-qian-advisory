@@ -1,24 +1,34 @@
 @import "tailwindcss";
 
 /*
- * HaoQian.co Design Foundations v1.0 — "A library, not a website."
- * Source of truth: claude.ai/design project 072c5a47 (Design System.dc.html)
+ * HaoQian.co, redesigned 2026-12-30 (Hao: the plain white page was made for
+ * essays; the site now holds a game, films and a daily card). Bright paper,
+ * colour tiles, a chunky display face; long reading pages keep the serif.
  * Light-first; the dark theme below follows the system setting (2026-11-11).
  */
 :root {
-  --paper: #fbfaf7;
-  --surface: #f4f2ed;
-  --line: #e5e2da;
-  --hairline: #eeebe3;
-  --ink: #1f1d1a;
-  --ink-2: #57534a;
-  --ink-faint: #8a857a;
-  --border-btn: #c9c4b8;
-  --accent: oklch(0.5 0.07 245);
-  --accent-deep: oklch(0.42 0.08 245);
-  --connect: oklch(0.5 0.07 160);
-  --connect-deep: oklch(0.42 0.08 160);
-  --selection: oklch(0.9 0.03 245);
+  --paper: #fffdf8;
+  --surface: #f3eee2;
+  --line: #e6e0d2;
+  --hairline: #efeadd;
+  --ink: #1b1a17;
+  --ink-2: #55514a;
+  --ink-faint: #736e64;
+  --border-btn: #cfc8b8;
+  --accent: oklch(0.5 0.13 250);
+  --accent-deep: oklch(0.42 0.14 250);
+  --connect: oklch(0.5 0.1 160);
+  --connect-deep: oklch(0.42 0.1 160);
+  --selection: #ffe58a;
+  /* Tile colours (2026-12-30 redesign): one per door. They are printed
+     colours — the same in both themes — and always carry --tile-ink. */
+  --sun: #ffd43b;
+  --sun-edge: #b8860b;
+  --coral: #ff8a65;
+  --mint: #8ee3b4;
+  --sky: #8fd3ff;
+  --lilac: #c9b8ff;
+  --tile-ink: #1b1a17;
 }
 
 /*
@@ -32,19 +42,19 @@
 @media (prefers-color-scheme: dark) {
   :root:has(.library) {
     color-scheme: dark;
-    --paper: #171613;
-    --surface: #211f1b;
-    --line: #37342e;
-    --hairline: #2a2823;
-    --ink: #efebe3;
-    --ink-2: #bdb7ab;
-    --ink-faint: #8f897d;
-    --border-btn: #4d493f;
-    --accent: oklch(0.76 0.09 245);
-    --accent-deep: oklch(0.84 0.08 245);
-    --connect: oklch(0.76 0.09 160);
-    --connect-deep: oklch(0.84 0.08 160);
-    --selection: oklch(0.38 0.06 245);
+    --paper: #12131c;
+    --surface: #1e2030;
+    --line: #2f3142;
+    --hairline: #24263a;
+    --ink: #f6f3ea;
+    --ink-2: #c2bfb6;
+    --ink-faint: #9a978f;
+    --border-btn: #4a4d63;
+    --accent: oklch(0.8 0.1 250);
+    --accent-deep: oklch(0.88 0.08 250);
+    --connect: oklch(0.8 0.1 160);
+    --connect-deep: oklch(0.88 0.08 160);
+    --selection: #6b5a00;
   }
 }
 
@@ -65,6 +75,90 @@
     "Noto Serif SC", "Source Han Serif SC", serif;
   --font-sans: var(--font-instrument);
   --font-mono: var(--font-plex-mono);
+  --font-display: var(--font-bricolage), var(--font-noto-sans-sc), "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --color-sun: var(--sun);
+  --color-sun-edge: var(--sun-edge);
+  --color-coral: var(--coral);
+  --color-mint: var(--mint);
+  --color-sky: var(--sky);
+  --color-lilac: var(--lilac);
+  --color-tile-ink: var(--tile-ink);
+}
+
+/* Two languages, one page (2026-12-30). The shell's words are written twice
+   and the page shows one set: <html data-lang> is set before first paint by
+   the script in layout.tsx (the visitor's choice, else the browser's
+   language). With no script the page reads in English. */
+html[data-lang="zh"] [data-l="en"],
+html:not([data-lang="zh"]) [data-l="zh"] {
+  display: none !important;
+}
+
+/* The display voice: chunky, friendly, for titles and buttons. */
+.display {
+  font-family: var(--font-bricolage), var(--font-noto-sans-sc), "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+[data-l="zh"].display,
+.display [data-l="zh"] {
+  letter-spacing: 0;
+}
+
+/* A button with a solid bottom edge — the game's Play button, everywhere. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 14px;
+  background: var(--tile-ink);
+  color: #fff;
+  box-shadow: 0 4px 0 #000;
+  font-weight: 600;
+  font-size: 16px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.btn:hover {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 #000;
+}
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #000;
+}
+.btn-sun {
+  background: var(--sun);
+  color: var(--tile-ink);
+  box-shadow: 0 5px 0 var(--sun-edge);
+}
+.btn-sun:hover {
+  box-shadow: 0 4px 0 var(--sun-edge);
+}
+.btn-sun:active {
+  box-shadow: 0 0 0 var(--sun-edge);
+}
+@media (prefers-color-scheme: dark) {
+  :root:has(.library) .btn-onpaper {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 4px 0 #8d8a82;
+  }
+}
+
+/* A tile lifts a little under the pointer. */
+.tile {
+  transition: transform 0.25s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a.tile:hover,
+  .tile-hover:hover {
+    transform: translateY(-3px);
+  }
 }
 
 html {
@@ -89,11 +183,12 @@ body {
   outline-offset: 2px;
 }
 
-/* Meta label — mono, uppercase, tracked. The system's only ornament. */
+/* Meta label — small caps in the UI face (mono until 2026-12-30). */
 .meta {
-  font-family: var(--font-plex-mono), monospace;
+  font-family: var(--font-instrument), var(--font-noto-sans-sc), sans-serif;
+  font-weight: 600;
   font-size: 12px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-faint);
 }

@@ -10,7 +10,7 @@ export function Connections({ id }: { id: string }) {
   if (refs.length === 0) return null;
 
   return (
-    <aside className="rounded-[2px] border border-line bg-surface px-7 py-6">
+    <aside className="rounded-[14px] border border-line bg-surface px-7 py-6">
       <div className="meta mb-3 !text-[11px] text-connect">Connected</div>
       <div className="flex flex-col">
         {refs.map((r, i) => (

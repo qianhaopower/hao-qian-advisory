@@ -65,7 +65,7 @@ export default async function ProjectPage({
         </header>
 
         {/* Status + links */}
-        <div className="mt-10 flex max-w-[640px] flex-wrap items-baseline gap-x-8 gap-y-3 rounded-[2px] bg-surface px-6 py-4">
+        <div className="mt-10 flex max-w-[640px] flex-wrap items-baseline gap-x-8 gap-y-3 rounded-[14px] bg-surface px-6 py-4">
           <span className="meta !text-[11px] text-connect">Current status</span>
           <span className="text-[14.5px] text-ink-2">{project.status}</span>
           {project.links?.map((l) =>
@@ -92,7 +92,7 @@ export default async function ProjectPage({
         {/* Screenshot */}
         {project.screenshot && (
           <figure className="mt-10 max-w-[880px]">
-            <div className="overflow-hidden rounded-[2px] border border-line">
+            <div className="overflow-hidden rounded-[14px] border border-line">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={project.screenshot.src}

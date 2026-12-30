@@ -143,7 +143,7 @@ export default async function BookPage({
                   data-ga-slug={book.slug}
                   data-ga-label={book.buy.label}
                   data-ga-link-url={book.buy.href}
-                  className="inline-flex items-center rounded-[2px] bg-ink px-6 py-3 text-[14px] font-medium text-paper transition-colors duration-[250ms] hover:bg-ink-2"
+                  className="inline-flex items-center rounded-[14px] bg-ink px-6 py-3 text-[14px] font-medium text-paper transition-colors duration-[250ms] hover:bg-ink-2"
                 >
                   {book.buy.label} ↗
                 </a>
@@ -247,7 +247,7 @@ export default async function BookPage({
               <div className="flex flex-col gap-8">
                 {book.figures.map((f) => (
                   <figure key={f.src}>
-                    <div className="overflow-hidden rounded-[2px] border border-line bg-white">
+                    <div className="overflow-hidden rounded-[14px] border border-line bg-white">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={f.src} alt={f.caption} className="block w-full" loading="lazy" />
                     </div>
@@ -269,7 +269,7 @@ export default async function BookPage({
               <figure>
                 <TrackedVideo
                   ga={{ slug: book.slug, series: "book", title: book.video.heading }}
-                  className="block aspect-[9/16] w-full max-w-[400px] rounded-[2px] border border-line bg-surface object-contain"
+                  className="block aspect-[9/16] w-full max-w-[400px] rounded-[14px] border border-line bg-surface object-contain"
                   controls
                   playsInline
                   preload="metadata"

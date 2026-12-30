@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/site/Lang";
 import {
   SiteShell,
   Container,
@@ -47,7 +48,7 @@ function EpisodeCard({ e, series }: { e: VideoEpisode; series: VideoSeries }) {
         lang={series.language}
         className="group block"
       >
-        <div className="aspect-[4/5] overflow-hidden rounded-[2px] border border-line bg-surface transition-colors duration-[250ms] group-hover:border-faint">
+        <div className="aspect-[4/5] overflow-hidden rounded-[14px] border border-line bg-surface transition-colors duration-[250ms] group-hover:border-faint">
           {e.poster && (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -174,33 +175,29 @@ export default function VideosPage() {
   return (
     <SiteShell current="/videos">
       <Container>
-        <section className="pt-16 min-[900px]:pt-20">
+        <section className="pt-8 min-[900px]:pt-12">
           <Kicker>
-            Videos
-            {live.length > 0 ? ` · ${live.length} series` : ""}
-            {all.length > 0
-              ? ` · ${all.length} episode${all.length === 1 ? "" : "s"}`
-              : ""}
+            <T
+              en={`${live.length} series · ${all.length} films`}
+              zh={`${live.length} 个系列 · ${all.length} 条视频`}
+            />
           </Kicker>
-          <PageTitle>The ideas, spoken.</PageTitle>
+          <PageTitle>
+            <T en="Short films, one idea each." zh="短视频，一条讲一件事。" />
+          </PageTitle>
           <Lede>
-            Short films, one idea each. Friends Intelligence in Chinese — the
-            book, one everyday practice at a time; Working Theory in English —
-            the theories, face to camera.
-            {pianoLive &&
-              " And one series without words: at the piano, one unbroken take per film."}
-            {funLive &&
-              " Now and then, a film made just for fun."}{" "}
-            Every episode lives here first, with its captions and transcript;
-            小红书 and LinkedIn are where it travels.
+            <T
+              en="Friends Intelligence is in Chinese, Working Theory in English."
+              zh="Friends Intelligence 是中文，Working Theory 是英文。"
+            />
           </Lede>
           {live.length > 1 && (
-            <div className="meta mt-8 flex flex-wrap gap-x-6 gap-y-2 !text-[11px]">
+            <div className="mt-6 flex flex-wrap gap-2.5">
               {live.map((s) => (
                 <a
                   key={s.id}
                   href={`#${s.id}`}
-                  className="transition-colors duration-[250ms] hover:text-accent"
+                  className="inline-flex min-h-[44px] items-center rounded-full border-2 border-ink px-4 text-[15px] font-semibold transition-colors duration-[250ms] hover:bg-ink hover:text-paper"
                 >
                   {s.name} ↓
                 </a>

@@ -6,6 +6,7 @@ import {
   PageTitle,
   Lede,
 } from "@/components/site/Chrome";
+import { T } from "@/components/site/Lang";
 import { getEssays, monthLabel } from "@/lib/essays";
 import { WritingIndex, type EssayListItem } from "@/components/site/WritingIndex";
 import { RandomTheory } from "@/components/site/RandomTheory";
@@ -32,14 +33,21 @@ export default function WritingPage() {
   return (
     <SiteShell current="/writing">
       <Container>
-        <section className="pt-16 min-[900px]:pt-20">
-          <Kicker>Working Theory · № 1–52 · Jan–Jul 2026 · complete</Kicker>
-          <PageTitle>One theory at a time.</PageTitle>
+        <section className="pt-8 min-[900px]:pt-12">
+          <Kicker>
+            <T
+              en="Working Theory · № 1–52 · Jan–Jul 2026 · complete"
+              zh="Working Theory · 第 1–52 篇 · 2026 年 1–7 月 · 已写完"
+            />
+          </Kicker>
+          <PageTitle>
+            <T en="One theory at a time." zh="一次讲一个道理。" />
+          </PageTitle>
           <Lede>
-            A numbered essay series on AI, engineering, systems thinking and
-            leadership — fifty-two theories serialised on LinkedIn through the
-            first half of 2026, kept here in full. The series continues on
-            camera, in the Working Theory videos.
+            <T
+              en="Fifty-two short essays on AI, engineering and leading teams. The series goes on in the Working Theory films."
+              zh="52 篇短文，讲 AI、工程和带团队，原文是英文。这个系列现在接着拍成视频。"
+            />
           </Lede>
           <div className="mt-7">
             <RandomTheory slugs={essays.map((e) => e.slug)} />

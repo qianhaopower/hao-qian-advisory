@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import styles from "./fish-run.module.css";
 import { lilita } from "./font";
+import { T } from "@/components/site/Lang";
 
 /*
  * The game, at the top of the home page (Hao, 2026-12-28: the front page may be flashy,
@@ -17,7 +18,14 @@ const SWIMMERS = [
   { name: "goldie", top: "60%", width: "clamp(80px, 10vw, 150px)", dur: 26, delay: 14 },
 ];
 
-export function FishRunHero({ heading = "h2" }: { heading?: "h1" | "h2" }) {
+export function FishRunHero({
+  heading = "h2",
+  tile = false,
+}: {
+  heading?: "h1" | "h2";
+  /** The home page's Play tile (2026-12-30): the same picture, fish and bubbles in a rounded tile. */
+  tile?: boolean;
+}) {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const Heading = heading;
@@ -100,7 +108,7 @@ export function FishRunHero({ heading = "h2" }: { heading?: "h1" | "h2" }) {
   }, []);
 
   return (
-    <section ref={root} className={styles.hero} aria-label="Fish Run, the game">
+    <section ref={root} className={`${styles.hero} ${tile ? styles.tile : ""}`} aria-label="Fish Run, the game">
       <div className={styles.art}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -132,14 +140,24 @@ export function FishRunHero({ heading = "h2" }: { heading?: "h1" | "h2" }) {
       <div className={styles.inner}>
         <div>
           <div className={`meta !text-[11px] ${styles.eyebrow}`} style={{ color: "#cfe6ff" }}>
-            A game by Hao Qian
+            <T en="A game by Hao Qian" zh="Hao 做的游戏" />
           </div>
           <Heading className={`${styles.title} ${lilita.className}`}>Fish Run</Heading>
         </div>
         <div>
           <p className={styles.pitch}>
-            King Mosquito has taken Stingy. Seven pet fish leave the tank and swim
-            through the house at night to bring their friend home.
+            <T
+              en={
+                tile
+                  ? "Seven pet fish, one big house at night."
+                  : "King Mosquito has taken Stingy. Seven pet fish leave the tank and swim through the house at night to bring their friend home."
+              }
+              zh={
+                tile
+                  ? "七条小鱼，夜闯大房子，去救朋友。"
+                  : "蚊子大王抓走了 Stingy。七条小鱼游出鱼缸，趁夜穿过整栋房子，把朋友救回来。"
+              }
+            />
           </p>
           {/* A plain link on purpose: the game gets a page of its own, loaded fresh. */}
           <a
@@ -147,14 +165,17 @@ export function FishRunHero({ heading = "h2" }: { heading?: "h1" | "h2" }) {
             className={`${styles.play} ${lilita.className}`}
             data-ga="fish_run_play_click"
           >
-            <span aria-hidden="true">▶</span> Play now
+            <span aria-hidden="true">▶</span> <T en="Play now" zh="开始玩" />
           </a>
           <p className={styles.small}>
-            Free, in your browser, on a computer or a phone · 1 or 2 players · 电脑、手机点开就能玩
+            <T
+              en="Free, in your browser, on a computer or a phone · 1 or 2 players"
+              zh="免费，电脑、手机点开就能玩 · 一个人或两个人"
+            />
             {heading === "h2" && (
               <>
                 {" "}
-                · <a href="/fish-run">About the game</a>
+                · <a href="/fish-run"><T en="About the game" zh="游戏介绍" /></a>
               </>
             )}
           </p>

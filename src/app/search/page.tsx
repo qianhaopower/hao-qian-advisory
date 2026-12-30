@@ -5,6 +5,7 @@ import {
   Kicker,
   PageTitle,
 } from "@/components/site/Chrome";
+import { T } from "@/components/site/Lang";
 import { SearchClient, type SearchRecord } from "@/components/site/SearchClient";
 import { getEssays, formatDate } from "@/lib/essays";
 import { BOOKS } from "@/content/books";
@@ -116,9 +117,13 @@ export default function SearchPage() {
   return (
     <SiteShell current="/search">
       <Container>
-        <section className="pt-16 min-[900px]:pt-20">
-          <Kicker>Search · {records.length} works indexed</Kicker>
-          <PageTitle>Find it on the shelves.</PageTitle>
+        <section className="pt-8 min-[900px]:pt-12">
+          <Kicker>
+            <T en={`${records.length} works indexed`} zh={`收录 ${records.length} 件作品`} />
+          </Kicker>
+          <PageTitle>
+            <T en="Search." zh="搜索。" />
+          </PageTitle>
         </section>
         <SearchClient records={records} />
       </Container>

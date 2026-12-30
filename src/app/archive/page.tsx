@@ -6,6 +6,7 @@ import {
   PageTitle,
   Lede,
 } from "@/components/site/Chrome";
+import { T } from "@/components/site/Lang";
 
 export const metadata: Metadata = {
   title: "Archive",
@@ -44,13 +45,18 @@ export default function ArchivePage() {
   return (
     <SiteShell>
       <Container>
-        <section className="pt-16 min-[900px]:pt-20">
-          <Kicker>Archive</Kicker>
-          <PageTitle>How things were made.</PageTitle>
+        <section className="pt-8 min-[900px]:pt-12">
+          <Kicker>
+            <T en="Archive" zh="存档" />
+          </Kicker>
+          <PageTitle>
+            <T en="How things were made." zh="东西是怎么做出来的。" />
+          </PageTitle>
           <Lede>
-            Libraries keep their records. Drafts, past versions, retired
-            chapters and the occasional failed experiment live here — the
-            process, preserved alongside the work.
+            <T
+              en="Drafts, old versions and retired pages, kept beside the work."
+              zh="草稿、旧版本和退役的页面，都留在这里。"
+            />
           </Lede>
         </section>
 

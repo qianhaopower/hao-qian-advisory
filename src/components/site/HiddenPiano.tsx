@@ -107,11 +107,11 @@ export function HiddenPiano() {
 
   return (
     <div className="pointer-events-none fixed bottom-7 left-1/2 z-50 -translate-x-1/2">
-      <div className="flex items-end gap-1 rounded-[2px] border border-line bg-paper px-3 py-2.5 shadow-[0_4px_18px_rgba(31,29,26,0.10)]">
+      <div className="flex items-end gap-1 rounded-[14px] border border-line bg-paper px-3 py-2.5 shadow-[0_4px_18px_rgba(31,29,26,0.10)]">
         {NOTES.map((n) => (
           <div
             key={n.key}
-            className={`flex flex-col items-center justify-end rounded-[2px] border font-mono text-[9px] uppercase transition-colors duration-100 ${
+            className={`flex flex-col items-center justify-end rounded-[14px] border font-mono text-[9px] uppercase transition-colors duration-100 ${
               n.black
                 ? "h-8 w-5 -mx-0.5 z-10 border-[#1F1D1A] bg-[#1F1D1A] text-[#FBFAF7]"
                 : "h-11 w-6 border-[#C9C4B8] bg-[#FBFAF7] text-[#8A857A]"

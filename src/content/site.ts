@@ -29,85 +29,44 @@ export type SectionEntry = {
   blurb: string;
 };
 
-/* Header navigation — seven doors (trimmed to six 2026-11-09: Projects, Talks
- * and the Garden keep their rooms and their place in the home index, but the
- * top bar only carries the shelves that are alive; Today joined 2026-11-11 —
- * Hao: from the front page there was nothing to click; the Game leads since
- * 2026-12-28). */
-export const NAV: { href: string; label: string }[] = [
-  { href: "/fish-run", label: "Game" },
-  { href: "/books", label: "Books" },
-  { href: "/videos", label: "Videos" },
-  { href: "/today", label: "Today" },
-  { href: "/writing", label: "Writing" },
-  { href: "/balloons", label: "Balloons" },
-  { href: "/about", label: "About" },
-  { href: "/search", label: "Search" },
+/* The five doors (2026-12-30 redesign; Hao: tidy it up, it is a site with a
+ * game, films and a daily card now). The site is sorted by what a visitor can
+ * do, not by kind of content: play, watch, do, read, and who made it. Every
+ * older room keeps its address; the quiet ones are reached from About.
+ * `under` lists the rooms that light a door up. */
+export type Door = {
+  id: "play" | "watch" | "today" | "read" | "about";
+  href: string;
+  /** Where the door goes in the English edition, when it differs. */
+  hrefEn?: string;
+  /** One character that says it. */
+  glyph: string;
+  en: string;
+  zh: string;
+  under: string[];
+};
+
+export const DOORS: Door[] = [
+  { id: "play", href: "/fish-run", glyph: "玩", en: "Play", zh: "游戏", under: ["/fish-run"] },
+  { id: "watch", href: "/videos", glyph: "看", en: "Watch", zh: "视频", under: ["/videos"] },
+  { id: "today", href: "/today", hrefEn: "/today/en", glyph: "做", en: "Today", zh: "今天", under: ["/today"] },
+  { id: "read", href: "/read", glyph: "读", en: "Read", zh: "阅读", under: ["/read", "/books", "/writing"] },
+  {
+    id: "about",
+    href: "/about",
+    glyph: "我",
+    en: "About",
+    zh: "关于",
+    under: ["/about", "/balloons", "/projects", "/garden", "/talks", "/archive", "/map"],
+  },
 ];
 
-/* Home index — every room of the library, with honest counts. Order since
- * 2026-11-09: the living shelves first, the quiet rooms after. */
-export const HOME_INDEX: SectionEntry[] = [
-  {
-    href: "/fish-run",
-    label: "Fish Run",
-    meta: "a game · play it here",
-    blurb: "Seven pet fish, one big house at night — a 3D adventure in your browser, for one or two players.",
-  },
-  {
-    href: "/videos",
-    label: "Videos",
-    /* meta is computed live on the home page from published episodes */
-    meta: "3 series",
-    blurb: "Friends Intelligence in Chinese, Working Theory in English, and one film at the piano — published here first.",
-  },
-  {
-    href: "/today",
-    label: "One thing today",
-    /* meta is computed live on the home page from the deck */
-    meta: "one card a day",
-    blurb: "今天只做一件事 — every Friends Intelligence episode leaves one small action, printed as a card.",
-  },
-  {
-    href: "/books",
-    label: "Books",
-    meta: "2 published · 1 planned",
-    blurb: "Friends Intelligence, Fish Fun, and the book the essays may one day become.",
-  },
-  {
-    href: "/balloons",
-    label: "Balloons",
-    meta: "16 works · archived",
-    blurb: "Little Wow Balloons — real balloon art, twisted by hand, kept for good.",
-  },
-  {
-    href: "/writing",
-    label: "Writing",
-    meta: "Working Theory · 52 essays · Jan–Jul 2026",
-    blurb: "The numbered essay series on AI, engineering, systems and leadership — complete, and kept in full.",
-  },
-  {
-    href: "/projects",
-    label: "Projects",
-    meta: "8 kept",
-    blurb: "Software worth keeping, with the thinking behind it.",
-  },
-  {
-    href: "/garden",
-    label: "Digital Garden",
-    meta: "4 ideas · resting",
-    blurb: "Numbered ideas, tended over years, never finished.",
-  },
-  {
-    href: "/talks",
-    label: "Talks",
-    meta: "collecting",
-    blurb: "Public thinking — conferences, meetups, podcasts, recordings.",
-  },
-  {
-    href: "/about",
-    label: "About",
-    meta: "who & why",
-    blurb: "Who I am, why I build, and what I am trying to achieve.",
-  },
+/* The rooms behind About — real rooms with real things in them. Talks joins
+ * when there is a talk to show (its page stays at /talks meanwhile). */
+export const MORE_ROOMS: { href: string; en: string; zh: string }[] = [
+  { href: "/balloons", en: "Balloons", zh: "气球" },
+  { href: "/projects", en: "Projects", zh: "项目" },
+  { href: "/map", en: "Star map", zh: "星图" },
+  { href: "/garden", en: "Garden", zh: "花园" },
+  { href: "/archive", en: "Archive", zh: "存档" },
 ];

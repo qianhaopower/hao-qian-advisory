@@ -129,9 +129,43 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* The home page's Play tile (2026-12-30): the hero, cut to a rounded tile. */
+.tile {
+  height: 100%;
+  min-height: 380px;
+  border-radius: 28px;
+}
+.tile .eyebrow {
+  display: none;
+}
+.tile .inner {
+  align-items: flex-start;
+  padding: 76px 28px 28px;
+  text-align: left;
+}
+.tile .title {
+  font-size: clamp(60px, 8vw, 108px);
+}
+.tile .pitch {
+  margin: 0 0 16px;
+  font-size: clamp(16px, 1.5vw, 19px);
+}
+.tile .play {
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+.tile .small {
+  margin-top: 16px;
+  font-size: 13px;
+}
 @media (max-width: 799px) {
   .hero {
     height: 82svh;
+  }
+  .hero.tile {
+    height: 100%;
+  }
+  .tile .inner {
+    padding: 64px 20px 20px;
   }
   .art img {
     object-position: 46% 50%;

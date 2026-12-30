@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/site/Lang";
 import {
   SiteShell,
   Container,
@@ -20,13 +21,18 @@ export default function GardenPage() {
   return (
     <SiteShell current="/garden">
       <Container>
-        <section className="pt-16 min-[900px]:pt-20">
-          <Kicker>Digital Garden · {IDEAS.length} ideas · growing</Kicker>
-          <PageTitle>Ideas that are still growing.</PageTitle>
+        <section className="pt-8 min-[900px]:pt-12">
+          <Kicker>
+            <T en={`${IDEAS.length} ideas · growing`} zh={`${IDEAS.length} 个想法 · 还在长`} />
+          </Kicker>
+          <PageTitle>
+            <T en="Ideas that are still growing." zh="还在长的想法。" />
+          </PageTitle>
           <Lede>
-            Not a blog. These are working ideas from a private numbered log —
-            planted, revised without ceremony, and never declared finished.
-            Only the ones worth tending surface here.
+            <T
+              en="Working ideas from my numbered notes. Never finished."
+              zh="从我的编号笔记里挑出来的想法，永远没写完。内容是英文。"
+            />
           </Lede>
         </section>
 

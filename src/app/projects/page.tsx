@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/site/Lang";
 import {
   SiteShell,
   Container,
@@ -19,13 +20,18 @@ export default function ProjectsPage() {
   return (
     <SiteShell current="/projects">
       <Container>
-        <section className="pt-16 min-[900px]:pt-20">
-          <Kicker>Projects · {PROJECTS.length} kept</Kicker>
-          <PageTitle>Software worth keeping.</PageTitle>
+        <section className="pt-8 min-[900px]:pt-12">
+          <Kicker>
+            <T en={`${PROJECTS.length} projects`} zh={`${PROJECTS.length} 个项目`} />
+          </Kicker>
+          <PageTitle>
+            <T en="Software worth keeping." zh="值得留下的软件。" />
+          </PageTitle>
           <Lede>
-            Not a showcase — a record. Each project carries its full story:
-            the problem, the context, the design, the implementation, and the
-            lessons that outlasted the code.
+            <T
+              en="Each one with its story: the problem, the build, and what it taught me."
+              zh="每个项目都有来龙去脉：要解决什么，怎么做的，学到了什么。内容是英文。"
+            />
           </Lede>
         </section>
 

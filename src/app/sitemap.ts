@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
     "/fish-run",
+    "/read",
+    "/map",
     "/books",
     "/writing",
     "/videos",

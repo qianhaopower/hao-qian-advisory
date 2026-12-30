@@ -90,7 +90,7 @@ export default async function EssayPage({
               {essay.images.map((src, i) => (
                 <figure
                   key={src}
-                  className="overflow-hidden rounded-[2px] border border-line"
+                  className="overflow-hidden rounded-[14px] border border-line"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -123,7 +123,7 @@ export default async function EssayPage({
           {older ? (
             <Link
               href={`/writing/${older.slug}`}
-              className="group rounded-[2px] border border-line p-5 transition-colors duration-[250ms] hover:border-faint"
+              className="group rounded-[14px] border border-line p-5 transition-colors duration-[250ms] hover:border-faint"
             >
               <div className="meta !text-[11px]">← Earlier · № {older.no}</div>
               <div className="mt-2 font-serif text-[17px] leading-[1.4] group-hover:text-accent">
@@ -136,7 +136,7 @@ export default async function EssayPage({
           {newer ? (
             <Link
               href={`/writing/${newer.slug}`}
-              className="group rounded-[2px] border border-line p-5 text-right transition-colors duration-[250ms] hover:border-faint"
+              className="group rounded-[14px] border border-line p-5 text-right transition-colors duration-[250ms] hover:border-faint"
             >
               <div className="meta !text-[11px]">Later · № {newer.no} →</div>
               <div className="mt-2 font-serif text-[17px] leading-[1.4] group-hover:text-accent">

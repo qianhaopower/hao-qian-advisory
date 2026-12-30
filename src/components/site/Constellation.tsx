@@ -426,7 +426,7 @@ export function Constellation({ data }: { data: StarData }) {
         <canvas ref={canvasRef} aria-hidden="true" />
         {hover && hoverNode && (
           <div
-            className="pointer-events-none absolute z-10 max-w-[260px] -translate-x-1/2 rounded-[2px] border border-line bg-paper px-3.5 py-2.5 shadow-[0_2px_12px_rgba(31,29,26,0.08)]"
+            className="pointer-events-none absolute z-10 max-w-[260px] -translate-x-1/2 rounded-[14px] border border-line bg-paper px-3.5 py-2.5 shadow-[0_2px_12px_rgba(31,29,26,0.08)]"
             style={{
               left: Math.min(Math.max(hover.x, 130), (wrapRef.current?.clientWidth ?? 300) - 130),
               top: Math.max(hover.y - 74, 6),
@@ -462,7 +462,7 @@ export function Constellation({ data }: { data: StarData }) {
           every line is real
           <button
             onClick={() => posterRef.current?.()}
-            className="rounded-[2px] border border-btnline px-2.5 py-1 uppercase tracking-[0.12em] text-ink-2 transition-colors duration-[250ms] hover:border-ink hover:text-ink"
+            className="rounded-[14px] border border-btnline px-2.5 py-1 uppercase tracking-[0.12em] text-ink-2 transition-colors duration-[250ms] hover:border-ink hover:text-ink"
           >
             ↓ poster
           </button>

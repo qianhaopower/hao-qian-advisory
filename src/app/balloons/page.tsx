@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/site/Lang";
 import {
   SiteShell,
   Container,
@@ -27,15 +28,16 @@ export default function BalloonsPage() {
   return (
     <SiteShell current="/balloons">
       <Container>
-        <section className="pt-16 min-[900px]:pt-20">
-          <Kicker>Balloons · Little Wow Balloons</Kicker>
-          <PageTitle>Turning air into WOW moments.</PageTitle>
+        <section className="pt-8 min-[900px]:pt-12">
+          <Kicker>Little Wow Balloons</Kicker>
+          <PageTitle>
+            <T en="Turning air into WOW moments." zh="把空气变成一声“哇”。" />
+          </PageTitle>
           <Lede>
-            Not everything I make is software. Little Wow Balloons is my
-            balloon studio — live twisting at kids&apos; parties, markets,
-            festivals and on the street across Melbourne. The same hands that
-            manage engineering teams make swords and flowers out of latex, and
-            those works belong in the library too.
+            <T
+              en="My balloon studio: twisting live at kids’ parties, markets and festivals across Melbourne."
+              zh="我的气球小摊：在墨尔本的生日会、集市和节庆上现场扭气球。"
+            />
           </Lede>
         </section>
 
@@ -78,7 +80,7 @@ export default function BalloonsPage() {
           </section>
         )}
 
-        <div className="mt-14 flex max-w-[640px] flex-wrap items-baseline gap-x-8 gap-y-3 rounded-[2px] bg-surface px-6 py-4">
+        <div className="mt-14 flex max-w-[640px] flex-wrap items-baseline gap-x-8 gap-y-3 rounded-[14px] bg-surface px-6 py-4">
           <span className="meta !text-[11px] text-connect">The studio</span>
           <a
             href="https://littlewowballoons.com"

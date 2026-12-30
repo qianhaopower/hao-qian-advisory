@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "@/components/site/Lang";
 import {
   SiteShell,
   Container,
   Kicker,
   PageTitle,
-  Lede,
 } from "@/components/site/Chrome";
 import { BOOKS } from "@/content/books";
 import { SITE } from "@/content/site";
@@ -20,14 +20,13 @@ export default function BooksPage() {
   return (
     <SiteShell current="/books">
       <Container>
-        <section className="pt-16 min-[900px]:pt-20">
-          <Kicker>Books · 2 published · 1 planned</Kicker>
-          <PageTitle>The shelf so far.</PageTitle>
-          <Lede>
-            Books are the slowest, most permanent thing I make. Each one has a
-            home here: why it exists, what is inside, and every edition it
-            grows.
-          </Lede>
+        <section className="pt-8 min-[900px]:pt-12">
+          <Kicker>
+            <T en="2 published · 1 planned" zh="已出版 2 本 · 计划中 1 本" />
+          </Kicker>
+          <PageTitle>
+            <T en="The shelf so far." zh="目前的书架。" />
+          </PageTitle>
           <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[13.5px]">
             <a
               href={SITE.amazonAuthor}
@@ -49,7 +48,7 @@ export default function BooksPage() {
             <Link
               key={book.slug}
               href={`/books/${book.slug}`}
-              className="group flex flex-col gap-7 rounded-[2px] border border-line bg-paper p-7 transition-colors duration-[250ms] hover:border-faint min-[700px]:flex-row min-[900px]:p-8"
+              className="group flex flex-col gap-7 rounded-[14px] border border-line bg-paper p-7 transition-colors duration-[250ms] hover:border-faint min-[700px]:flex-row min-[900px]:p-8"
             >
               {book.cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -80,7 +79,7 @@ export default function BooksPage() {
                   {book.oneLiner}
                 </p>
                 <span className="mt-auto pt-2 text-[13.5px] text-accent">
-                  Open the book page →
+                  <T en="Open the book" zh="打开这本书" /> →
                 </span>
               </div>
             </Link>

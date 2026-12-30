@@ -58,7 +58,7 @@ export function SearchClient({ records }: { records: SearchRecord[] }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Search theories, books, projects, ideas…"
-        className="mt-10 w-full rounded-[2px] border border-btnline bg-paper px-5 py-4 font-serif text-[19px] text-ink placeholder:text-faint focus:border-ink focus:outline-none"
+        className="mt-10 w-full rounded-[14px] border border-btnline bg-paper px-5 py-4 font-serif text-[19px] text-ink placeholder:text-faint focus:border-ink focus:outline-none"
       />
 
       {results === null ? (

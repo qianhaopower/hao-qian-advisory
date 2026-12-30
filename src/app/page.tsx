@@ -1,270 +1,224 @@
 import Link from "next/link";
 import { FishRunHero } from "@/components/fish-run/FishRunHero";
-import { SiteShell, Container } from "@/components/site/Chrome";
-import { Constellation } from "@/components/site/Constellation";
-import { HOME_INDEX, SITE } from "@/content/site";
+import { SiteShell, Container, Chip } from "@/components/site/Chrome";
+import { T } from "@/components/site/Lang";
+import { TodayTile } from "@/components/site/TodayTile";
+import { MORE_ROOMS } from "@/content/site";
 import { BOOKS } from "@/content/books";
-import { getStarData } from "@/lib/constellation";
 import {
   getLatestEpisodes,
+  getLiveSeries,
+  getPublishedEpisodes,
   getPublishedEpisodesBySeries,
   getSeries,
-  videosIndexMeta,
 } from "@/lib/videos";
-import { VIDEO_SERIES } from "@/content/videos";
-import { formatDate } from "@/lib/essays";
-import { getDeck, todayIndexMeta } from "@/lib/today";
-import { CardBack } from "@/components/today/ActionCard";
+import { getEssays } from "@/lib/essays";
+import { getDeck } from "@/lib/today";
 
-/* The home page (Hao, 2026-09-21): the flagship is a book, a piano and
- * balloons on the street; work is what LinkedIn is for. Masthead + sky,
- * one band of three, one line about weekdays, then every room. Quiet on
- * purpose — no new colour, no motion, nothing to click but the work.
+/* The home page, rebuilt 2026-12-30 (Hao: the site had grown messy — long
+ * paragraphs and link lists nobody reads, a quiet white page made for essays
+ * that now holds a game, films and a daily card; "重构重构").
  *
- * 2026-11-09: the middle card became the book's video line (Friends
- * Intelligence on 小红书 — the shelf that actually grows every week; the
- * piano film stays on /videos), and a "Latest" strip under the three cards
- * shows the newest episodes across every series, computed from the data.
- *
- * 2026-12-28: Fish Run, the game, opens the page (Hao: make the front page
- * flashy, the game first, one press and people play; take nothing away).
- * Everything under it is as it was. */
-type Flagship = {
-  href: string;
-  label: string;
-  title: string;
-  line: string;
-  img: { src: string; alt: string; fit: string };
-};
-
+ * One screen of tiles, sorted by what a visitor can do: play, do today's
+ * card, watch, read — then the balloons, the piano and who made it. Every
+ * number is computed. The star chart that used to sit here has its own room
+ * at /map; nothing was thrown away. History: 2026-09-21 "a book, a piano and
+ * balloons on the street"; 2026-11-09 the living shelves first; 2026-12-28
+ * the game opens the page. */
 export default function HomePage() {
-  const stars = getStarData();
   const book = BOOKS.find((b) => b.slug === "friends-intelligence")!;
-
-  const fi = VIDEO_SERIES["friends-intelligence"];
-  const fiEpisodes = getPublishedEpisodesBySeries("friends-intelligence");
-  const fiLatest = fiEpisodes[0];
+  const booksOut = BOOKS.filter((b) => b.status === "published").length;
+  const essays = getEssays().length;
+  const films = getPublishedEpisodes().length;
   const latest = getLatestEpisodes(4);
-  const deckSize = getDeck().length;
+  const deck = getDeck();
+  const pianoFilms = getLiveSeries().some((s) => s.id === "piano")
+    ? getPublishedEpisodesBySeries("piano").length
+    : 0;
 
-  const flagships: Flagship[] = [
-    {
-      href: "/books/friends-intelligence",
-      label: "The book",
-      title: book.title,
-      line: `${book.oneLiner} ${book.heldIn ?? ""}`,
-      img: {
-        src: book.cover!.src,
-        alt: book.cover!.alt,
-        fit: "object-contain p-2 min-[800px]:p-7",
-      },
-    },
-    {
-      href: "/videos#friends-intelligence",
-      label: "On camera",
-      title: fi.name,
-      line: `The book's seven intelligences, spoken in Chinese — ${fiEpisodes.length} short films so far, published here first and on 小红书 as 「${fi.platformHandle}」.`,
-      img: {
-        src: fiLatest?.poster ?? "/videos/fi-sleep-daylight/poster.jpg",
-        alt: fiLatest
-          ? `${fiLatest.title} — the latest Friends Intelligence film`
-          : "Friends Intelligence on camera",
-        fit: "object-cover object-[50%_40%]",
-      },
-    },
-    {
-      href: "/balloons",
-      label: "On the street",
-      title: "Little Wow Balloons",
-      line: "Balloon animals twisted by hand at Melbourne's markets and festivals.",
-      img: {
-        src: "/projects/balloons/street-2.jpg",
-        alt: "Hao at his balloon stand at a Melbourne street market",
-        fit: "object-cover object-[28%_50%]",
-      },
-    },
-  ];
+  const photoTile =
+    "tile relative flex h-[200px] overflow-hidden rounded-[28px] bg-[#26324A] text-white min-[1000px]:h-[280px]";
 
   return (
-    <SiteShell>
-      <FishRunHero />
+    <SiteShell current="/">
       <Container>
-        {/* Masthead: the words and the sky */}
-        <section className="grid grid-cols-1 items-center gap-x-12 gap-y-10 pt-14 min-[1000px]:grid-cols-[minmax(380px,44%)_1fr] min-[1000px]:pt-20">
-          <div>
-            <div className="meta">Hao Qian · Melbourne · A library, not a website</div>
-            <h1 className="mt-7 font-serif text-[40px] font-normal leading-[1.1] tracking-[-0.015em] min-[900px]:text-[56px] min-[900px]:leading-[1.08]">
-              {SITE.tagline}
-            </h1>
-            <p className="mt-6 max-w-[560px] font-serif text-[19px] leading-[1.55] text-ink-2 min-[900px]:text-[21px] min-[900px]:leading-[1.5]">
-              {SITE.intro}
-            </p>
+        <section className="pb-6 pt-3 min-[900px]:pb-9 min-[900px]:pt-7">
+          <h1 className="display text-[40px] leading-none min-[900px]:text-[76px]">
+            <T en="Hi, I’m Hao." zh="嗨，我是 Hao。" />{" "}
+            <br className="min-[900px]:hidden" />
+            <T en="Pick one." zh="挑一个玩。" />
+          </h1>
+          <p className="mt-3 text-[17px] leading-[1.4] text-ink-2 min-[900px]:text-[22px]">
+            <T
+              en={`A game, ${films} short films, a card a day, ${booksOut} books, and balloons on the street.`}
+              zh={`一个游戏、${films} 条视频、每天一张小卡片、${booksOut} 本书，还有街头的气球。`}
+            />
+          </p>
+        </section>
+
+        <div className="grid grid-cols-1 gap-[14px] min-[1000px]:grid-cols-12 min-[1000px]:gap-5">
+          {/* 玩 Play */}
+          <div className="relative min-h-[380px] min-[1000px]:col-span-8 min-[1000px]:min-h-[460px]">
+            <FishRunHero tile />
+            <span className="pointer-events-none absolute left-5 top-5 min-[900px]:left-7 min-[900px]:top-7">
+              <Chip glyph="玩" className="bg-sun text-tile-ink">
+                <T en="Play" zh="游戏" />
+              </Chip>
+            </span>
           </div>
-          <Constellation data={stars} />
-        </section>
 
-        {/* The three things */}
-        <section className="mt-14 grid grid-cols-1 gap-x-8 gap-y-10 border-t border-ink pt-8 min-[800px]:grid-cols-3 min-[900px]:mt-20">
-          {flagships.map((f) => (
-            <Link
-              key={f.href}
-              href={f.href}
-              className="group grid grid-cols-[116px_1fr] items-start gap-x-5 min-[800px]:block"
-            >
-              <div className="aspect-[4/5] overflow-hidden rounded-[2px] border border-line bg-surface transition-colors duration-[250ms] group-hover:border-faint">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={f.img.src}
-                  alt={f.img.alt}
-                  className={`block h-full w-full ${f.img.fit}`}
-                  loading="lazy"
-                />
-              </div>
-              <div>
-                <div className="meta !text-[11px] min-[800px]:mt-5">{f.label}</div>
-                <div className="mt-2 font-serif text-[22px] leading-[1.25] transition-colors duration-[250ms] group-hover:text-accent min-[800px]:text-[26px]">
-                  {f.title}
-                </div>
-                <p className="mt-2 max-w-[340px] text-[14.5px] leading-[1.65] text-ink-2">
-                  {f.line}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </section>
-
-        {/* Today — the deck's door on the front page (2026-11-11) */}
-        {deckSize > 0 && (
-          <section className="mt-14 grid grid-cols-1 gap-x-12 gap-y-4 border-t border-line pt-6 min-[900px]:grid-cols-[220px_1fr]">
-            <div className="meta">Today</div>
-            <Link href="/today" className="group flex items-center gap-5">
-              <div className="w-[58px] flex-none -rotate-[4deg]">
-                <CardBack />
-              </div>
-              <div>
-                <div
-                  lang="zh-Hans"
-                  className="zh-display text-[22px] leading-[1.25] transition-colors duration-[250ms] group-hover:text-accent min-[900px]:text-[24px]"
-                >
-                  今天只做一件事
-                </div>
-                <p className="mt-1 max-w-[600px] font-serif text-[17px] leading-[1.5] text-ink-2 min-[900px]:text-[19px]">
-                  One small thing a day, on a card — {deckSize} cards drawn
-                  from the Friends Intelligence films, in Chinese and English.{" "}
-                  <span className="text-accent transition-colors duration-[250ms] group-hover:text-accent-deep">
-                    Turn over today’s →
-                  </span>
-                </p>
-              </div>
-            </Link>
-          </section>
-        )}
-
-        {/* Latest — the newest films across every series, straight from the data */}
-        {latest.length > 0 && (
-          <section className="mt-14 grid grid-cols-1 gap-x-12 gap-y-5 border-t border-line pt-6 min-[900px]:grid-cols-[220px_1fr]">
-            <div>
-              <div className="meta">Latest</div>
-              <Link
-                href="/videos"
-                className="mt-2 block text-[13.5px] text-accent transition-colors duration-[250ms] hover:text-accent-deep"
-              >
-                All episodes →
-              </Link>
+          {/* 做 Today */}
+          {deck.length > 0 && (
+            <div className="min-[1000px]:col-span-4">
+              <TodayTile deck={deck} />
             </div>
-            <ul className="grid grid-cols-2 gap-x-5 gap-y-6 min-[700px]:grid-cols-4">
+          )}
+
+          {/* 看 Watch */}
+          <section className="flex flex-col gap-[18px] rounded-[28px] bg-coral p-5 text-tile-ink min-[900px]:p-8 min-[1000px]:col-span-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Chip glyph="看">
+                <T en="Watch" zh="视频" />
+              </Chip>
+              <div className="text-[15px] font-semibold">
+                <T en={`${films} films · 中文 + English`} zh={`${films} 条视频 · 中文 + 英文`} />
+              </div>
+            </div>
+            <ul className="grid grid-cols-2 gap-3 min-[700px]:grid-cols-4 min-[1000px]:gap-4">
               {latest.map((e) => {
                 const series = getSeries(e);
                 return (
                   <li key={e.slug}>
-                    <Link
-                      href={`/videos/${e.slug}`}
-                      lang={series.language}
-                      className="group block"
-                    >
+                    <Link href={`/videos/${e.slug}`} className="tile flex flex-col gap-2">
                       {e.poster && (
-                        <div className="aspect-[4/5] overflow-hidden rounded-[2px] border border-line bg-surface transition-colors duration-[250ms] group-hover:border-faint">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={e.poster}
-                            alt={`${e.title} — poster`}
-                            className="block h-full w-full object-cover object-[50%_40%]"
-                            loading="lazy"
-                          />
-                        </div>
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={e.poster}
+                          alt={`${e.titleEn ?? e.title} — poster`}
+                          className="block aspect-[4/5] w-full rounded-[16px] object-cover object-[50%_40%]"
+                          loading="lazy"
+                        />
                       )}
-                      <div className="meta mt-3 !text-[10.5px]" lang="en">
-                        {series.name} · Ep. {e.sequence}
-                        {e.publishedAt ? ` · ${formatDate(e.publishedAt)}` : ""}
-                      </div>
-                      <div className="mt-1 font-serif text-[16px] leading-[1.3] transition-colors duration-[250ms] group-hover:text-accent">
-                        {e.title}
-                      </div>
+                      <span className="text-[13px] font-semibold">
+                        {series.name} · {e.sequence}
+                      </span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
+            <Link href="/videos" className="btn self-start">
+              <T en="All films" zh="全部视频" />
+            </Link>
           </section>
-        )}
 
-        {/* Work, in one line */}
-        <section className="mt-14 grid grid-cols-1 gap-x-12 gap-y-3 border-t border-line pt-6 min-[900px]:grid-cols-[220px_1fr]">
-          <div className="meta">On weekdays</div>
-          <p className="max-w-[640px] font-serif text-[19px] leading-[1.55] text-ink-2">
-            I lead software engineering teams, and I talk about work where work
-            is talked about —{" "}
-            <a
-              href={SITE.linkedin}
-              className="text-accent transition-colors duration-[250ms] hover:text-accent-deep"
-            >
-              on LinkedIn
-            </a>
-            . The theories that survived the work are kept here as{" "}
-            <Link
-              href="/writing"
-              className="text-accent transition-colors duration-[250ms] hover:text-accent-deep"
-            >
-              Working Theory
-            </Link>
-            {" "}— fifty-two essays, and now the{" "}
-            <Link
-              href="/videos#working-theory"
-              className="text-accent transition-colors duration-[250ms] hover:text-accent-deep"
-            >
-              films
-            </Link>
-            .
-          </p>
-        </section>
+          {/* 读 Read */}
+          <Link
+            href="/read"
+            className="tile flex flex-col gap-[18px] rounded-[28px] bg-mint p-5 text-tile-ink min-[900px]:p-8 min-[1000px]:col-span-4"
+          >
+            <Chip glyph="读">
+              <T en="Read" zh="书和文章" />
+            </Chip>
+            <div className="flex flex-1 items-center gap-[18px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={book.cover!.src}
+                alt={book.cover!.alt}
+                className="block w-[120px] flex-none rotate-3 rounded-[6px] border-[3px] border-tile-ink shadow-[0_6px_0_var(--tile-ink)] min-[900px]:w-[150px]"
+                loading="lazy"
+              />
+              <div className="flex flex-col gap-2">
+                <div className="display text-[26px] leading-[1.1]">{book.title}</div>
+                <div className="text-[15px] leading-[1.45]">
+                  <T en={`${booksOut} books`} zh={`${booksOut} 本书`} />
+                  <br />
+                  <T en={`${essays} essays`} zh={`${essays} 篇文章（英文）`} />
+                </div>
+              </div>
+            </div>
+            <span className="btn self-start">
+              <T en="Books & essays" zh="书和文章" />
+            </span>
+          </Link>
 
-        {/* Index of the library */}
-        <nav className="mt-14 border-t border-ink min-[900px]:mt-16">
-          {HOME_INDEX.map((entry) => (
-            <Link
-              key={entry.href}
-              href={entry.href}
-              className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-b border-hairline py-5 transition-colors duration-[250ms] hover:bg-surface min-[900px]:grid-cols-[220px_1fr_auto] min-[900px]:py-6"
-            >
-              <span className="meta order-2 col-span-2 min-[900px]:order-none min-[900px]:col-span-1">
-                {entry.href === "/videos"
-                  ? videosIndexMeta()
-                  : entry.href === "/today"
-                    ? todayIndexMeta()
-                    : entry.meta}
-              </span>
-              <span className="font-serif text-[26px] leading-[1.25] min-[900px]:text-[28px]">
-                {entry.label}
-                <span className="ml-4 hidden text-[15px] text-ink-2 min-[900px]:inline">
-                  {entry.blurb}
+          {/* 气球 + 琴 */}
+          <div className="grid grid-cols-2 gap-3 min-[1000px]:col-span-8 min-[1000px]:gap-5">
+            <Link href="/balloons" className={photoTile}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/projects/balloons/street-2.jpg"
+                alt="Hao at his balloon stand at a Melbourne street market"
+                className="absolute inset-0 h-full w-full object-cover object-[28%_50%]"
+                loading="lazy"
+              />
+              <span className="absolute inset-0 bg-[rgba(10,12,24,0.38)]" />
+              <span className="relative flex w-full flex-col p-4 min-[1000px]:p-7">
+                <Chip className="bg-white text-tile-ink">
+                  <T en="Balloons" zh="气球" />
+                </Chip>
+                <span className="flex-1" />
+                <span className="display text-[22px] leading-[1.1] [text-shadow:0_1px_8px_rgba(0,0,0,0.6)] min-[1000px]:text-[30px]">
+                  Little Wow<span className="hidden min-[700px]:inline"> Balloons</span>
+                </span>
+                <span className="mt-1.5 text-[13px] [text-shadow:0_1px_6px_rgba(0,0,0,0.7)] min-[1000px]:text-[15px]">
+                  <T en="Twisted by hand at Melbourne markets" zh="墨尔本集市上现场扭的气球" />
                 </span>
               </span>
-              <span className="text-[15px] text-faint transition-colors duration-[250ms] group-hover:text-accent">
-                →
+            </Link>
+            <Link href={pianoFilms > 0 ? "/videos#piano" : "/about"} className={photoTile}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/home/at-the-piano.jpg"
+                alt="Hao playing his upright piano"
+                className="absolute inset-0 h-full w-full object-cover object-[50%_30%]"
+                loading="lazy"
+              />
+              <span className="absolute inset-0 bg-[rgba(10,12,24,0.38)]" />
+              <span className="relative flex w-full flex-col p-4 min-[1000px]:p-7">
+                <Chip className="bg-white text-tile-ink">
+                  <T en="Piano" zh="钢琴" />
+                </Chip>
+                <span className="flex-1" />
+                <span className="display text-[22px] leading-[1.1] [text-shadow:0_1px_8px_rgba(0,0,0,0.6)] min-[1000px]:text-[30px]">
+                  <T en="At the piano" zh="弹琴" />
+                </span>
+                {pianoFilms > 0 && (
+                  <span className="mt-1.5 text-[13px] [text-shadow:0_1px_6px_rgba(0,0,0,0.7)] min-[1000px]:text-[15px]">
+                    <T
+                      en={`${pianoFilms} film${pianoFilms === 1 ? "" : "s"} so far`}
+                      zh={`目前 ${pianoFilms} 条`}
+                    />
+                  </span>
+                )}
               </span>
             </Link>
-          ))}
-        </nav>
+          </div>
+
+          {/* 我 About */}
+          <section className="flex flex-col gap-4 rounded-[28px] bg-surface p-5 min-[900px]:p-7 min-[1000px]:col-span-4">
+            <Chip glyph="我" className="bg-lilac text-tile-ink">
+              <T en="About" zh="关于" />
+            </Chip>
+            <p className="text-[16px] leading-[1.5] text-ink-2">
+              <T
+                en="I lead software engineering teams on weekdays. Melbourne."
+                zh="平时带软件工程团队，住在墨尔本。"
+              />
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              {[{ href: "/about", en: "About me", zh: "关于我" }, ...MORE_ROOMS.filter((r) => r.href !== "/balloons")].map((r) => (
+                <Link
+                  key={r.href}
+                  href={r.href}
+                  className="inline-flex min-h-[44px] items-center rounded-full border-2 border-ink px-4 text-[15px] font-semibold transition-colors duration-[250ms] hover:bg-ink hover:text-paper"
+                >
+                  <T en={r.en} zh={r.zh} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
       </Container>
     </SiteShell>
   );

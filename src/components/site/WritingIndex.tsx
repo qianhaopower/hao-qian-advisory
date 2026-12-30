@@ -37,7 +37,7 @@ export function WritingIndex({ essays }: { essays: EssayListItem[] }) {
       <div className="mt-10 flex flex-wrap items-baseline gap-x-2 gap-y-2">
         <button
           onClick={() => setTopic(null)}
-          className={`rounded-[2px] border px-3 py-1 text-[13px] transition-colors duration-[250ms] ${
+          className={`rounded-[14px] border px-3 py-1 text-[13px] transition-colors duration-[250ms] ${
             topic === null
               ? "border-ink bg-ink text-paper"
               : "border-btnline text-ink-2 hover:border-ink hover:text-ink"
@@ -49,7 +49,7 @@ export function WritingIndex({ essays }: { essays: EssayListItem[] }) {
           <button
             key={t}
             onClick={() => setTopic(topic === t ? null : t)}
-            className={`rounded-[2px] border px-3 py-1 text-[13px] transition-colors duration-[250ms] ${
+            className={`rounded-[14px] border px-3 py-1 text-[13px] transition-colors duration-[250ms] ${
               topic === t
                 ? "border-ink bg-ink text-paper"
                 : "border-btnline text-ink-2 hover:border-ink hover:text-ink"

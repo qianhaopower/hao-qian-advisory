@@ -66,7 +66,7 @@ export function Wordmark() {
       <Link
         href="/"
         onClick={onClick}
-        className="mr-4 shrink-0 whitespace-nowrap font-serif text-[19px] font-medium tracking-[0.01em] text-ink transition-colors duration-[250ms] hover:text-accent"
+        className="display shrink-0 whitespace-nowrap text-[22px] text-ink transition-colors duration-[250ms] hover:text-accent min-[900px]:text-[26px]"
       >
         {SITE.name}
       </Link>
@@ -107,7 +107,7 @@ export function Wordmark() {
       )}
 
       {toast && (
-        <div className="pointer-events-none fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-[2px] border border-line bg-paper px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-2 shadow-[0_4px_18px_rgba(31,29,26,0.10)]">
+        <div className="pointer-events-none fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-[14px] border border-line bg-paper px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-2 shadow-[0_4px_18px_rgba(31,29,26,0.10)]">
         Little Wow — the librarian also twists balloons 🎈
         </div>
       )}

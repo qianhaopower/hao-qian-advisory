@@ -70,7 +70,7 @@ export function BalloonGallery({
               type="button"
               onClick={() => setOpen(i)}
               aria-label={`View balloon work ${i + 1} of ${items.length} full size`}
-              className="block w-full cursor-zoom-in overflow-hidden rounded-[2px] border border-line transition-colors duration-[250ms] hover:border-ink-3"
+              className="block w-full cursor-zoom-in overflow-hidden rounded-[14px] border border-line transition-colors duration-[250ms] hover:border-ink-3"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -117,7 +117,7 @@ export function BalloonGallery({
             <img
               src={current.src}
               alt={current.caption || "Balloon work by Little Wow Balloons"}
-              className="max-h-[78vh] max-w-full rounded-[2px] border border-line object-contain"
+              className="max-h-[78vh] max-w-full rounded-[14px] border border-line object-contain"
             />
             <div className="mt-4 flex items-baseline gap-6">
               <button

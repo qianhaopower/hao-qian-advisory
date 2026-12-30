@@ -43,7 +43,7 @@ export function Analytics() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-[2px] border border-line bg-paper px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-2"
+      className="pointer-events-none fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-[14px] border border-line bg-paper px-5 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-2"
     >
       {me === "1"
         ? "This device is no longer counted"

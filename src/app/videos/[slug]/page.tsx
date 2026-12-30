@@ -83,7 +83,7 @@ function VideoBlock({ episode }: { episode: VideoEpisode }) {
     return (
       <div className={frame}>
         <div
-          className={`${ratio} flex items-center justify-center rounded-[2px] border border-line bg-surface`}
+          className={`${ratio} flex items-center justify-center rounded-[14px] border border-line bg-surface`}
         >
           <span className="meta">Video in production</span>
         </div>
@@ -96,7 +96,7 @@ function VideoBlock({ episode }: { episode: VideoEpisode }) {
       <div className={frame}>
         <TrackedVideo
           ga={{ slug: episode.slug, series: episode.series, title: episode.title }}
-          className={`${ratio} w-full rounded-[2px] border border-line bg-surface object-contain`}
+          className={`${ratio} w-full rounded-[14px] border border-line bg-surface object-contain`}
           controls
           playsInline
           preload="metadata"
@@ -125,7 +125,7 @@ function VideoBlock({ episode }: { episode: VideoEpisode }) {
     return (
       <div className={frame}>
         <iframe
-          className={`${ratio} w-full rounded-[2px] border border-line bg-surface`}
+          className={`${ratio} w-full rounded-[14px] border border-line bg-surface`}
           src={episode.videoUrl}
           title={episode.title}
           allow="encrypted-media; picture-in-picture"
@@ -272,7 +272,7 @@ export default async function EpisodePage({
           </div>
 
           {episode.keyPoints && episode.keyPoints.length > 0 && (
-            <div className="mt-10 rounded-[2px] bg-surface px-6 py-5">
+            <div className="mt-10 rounded-[14px] bg-surface px-6 py-5">
               <div className="meta !text-[11px]">The idea to keep</div>
               <ul className="mt-3 flex flex-col gap-2">
                 {episode.keyPoints.map((point) => (
@@ -290,7 +290,7 @@ export default async function EpisodePage({
           {card && (
             <Link
               href={`/today?card=${card.episode}`}
-              className="group mt-10 grid grid-cols-[132px_1fr] items-center gap-x-6 rounded-[2px] border border-line p-5 transition-colors duration-[250ms] hover:border-faint min-[700px]:grid-cols-[168px_1fr] min-[700px]:gap-x-8"
+              className="group mt-10 grid grid-cols-[132px_1fr] items-center gap-x-6 rounded-[14px] border border-line p-5 transition-colors duration-[250ms] hover:border-faint min-[700px]:grid-cols-[168px_1fr] min-[700px]:gap-x-8"
             >
               <ActionCard card={card} variant="mini" />
               <div>
@@ -319,7 +319,7 @@ export default async function EpisodePage({
                 {episode.supportingVisuals.map((v) => (
                   <figure
                     key={v.src}
-                    className="overflow-hidden rounded-[2px] border border-line"
+                    className="overflow-hidden rounded-[14px] border border-line"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -414,7 +414,7 @@ export default async function EpisodePage({
             {earlier ? (
               <Link
                 href={`/videos/${earlier.slug}`}
-                className="group rounded-[2px] border border-line p-5 transition-colors duration-[250ms] hover:border-faint"
+                className="group rounded-[14px] border border-line p-5 transition-colors duration-[250ms] hover:border-faint"
               >
                 <div className="meta !text-[11px]" lang="en">
                   ← Earlier · Ep. {earlier.sequence}
@@ -429,7 +429,7 @@ export default async function EpisodePage({
             {later ? (
               <Link
                 href={`/videos/${later.slug}`}
-                className="group rounded-[2px] border border-line p-5 text-right transition-colors duration-[250ms] hover:border-faint"
+                className="group rounded-[14px] border border-line p-5 text-right transition-colors duration-[250ms] hover:border-faint"
               >
                 <div className="meta !text-[11px]" lang="en">
                   Later · Ep. {later.sequence} →
