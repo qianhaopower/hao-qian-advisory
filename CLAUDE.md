@@ -67,6 +67,10 @@ Hao: "首页弄得炫酷一点…让大家可以直接打开以后玩就行了",
 - **Phones and tablets** (Hao, 29 Dec 2026: "放你正式吧"): `/fish-run/play` is one address with two players. `ForThisDevice.tsx` gives a computer `FishRunPlayer.tsx`, and a device whose main pointer is a finger `phone/PhonePlayer.tsx`: touch, a lighter build (`tools/export-web.sh phone` in the fish-run repo), its own tarball on the same release, named in `src/content/fish-run-phone.json`. `phone/lying.ts` turns the picture when the phone will not turn the page (portrait lock, WeChat). `/fish-run/phone-test` sends people on to `/fish-run/play`.
 - Pictures of the game here follow the game's privacy rules: no photos of the home, no names but the fish's.
 
+## Daybreak 《破晓》, the second game (since 2027-01-01)
+
+- `/daybreak/privacy`: privacy policy and support in English and Chinese, for the App Store and the game's own ABOUT page. Unlisted, like Fish Run's. **Keep the address**: it is built into the app.
+
 ## Toys (kept truthful)
 
 - `⚂ Read one at random` on /writing (`RandomTheory.tsx`) — serendipity over the 52.
