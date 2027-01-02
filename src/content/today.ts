@@ -572,4 +572,16 @@ export const TODAY_CARDS: TodayCard[] = [
       when: "Cooking chicken",
     },
   },
+  {
+    episode: "fi-spice-bottle",
+    pillar: "nutrition",
+    do: "擦厨房时，\n把调料瓶\n也擦一遍。",
+    why: "炒菜时摸过生肉的手一拿瓶子，细菌就留在上面。一项 371 人的厨房研究里，调料瓶的污染是 48%，其他表面大多不超过 20%。",
+    when: "擦厨房时",
+    en: {
+      do: "Wipe the spice bottles when you wipe the kitchen.",
+      why: "Hands that touched raw meat leave bacteria on every bottle they grab. In a study of 371 home cooks, 48% of spice containers were contaminated; most other surfaces stayed at or under 20%.",
+      when: "Cleaning the kitchen",
+    },
+  },
 ];
